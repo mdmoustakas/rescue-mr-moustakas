@@ -670,7 +670,7 @@ function spikesUp(t){return(t/1000)%3.2<1.4}
 class Engine{
  constructor(opt,out){this.words=opt.words;this.mult=opt.mult;this.out=out;this.players={};this.nextN=1;this.banned=new Set();this.phase="lobby";this.paused=false;this.feed=[];this.enemies=[];this.coins=[];this.epBuf=[];this.shBuf=[];this.eid=1;this.cid=1;this.room=-1;this.onChange=()=>{};this.onSnap=()=>{};this.result=null}
  send(pid,m){this.out(pid,m)}
- all(m){for(const pid in this.players)if(this.players[pid].on)this.send(pid,m)}
+ all(m){if(this.bcast){this.bcast(m);return}for(const pid in this.players)if(this.players[pid].on)this.send(pid,m)}
  handle(pid,m){
   if(!m||typeof m!=="object")return;
   if(m.t==="join")return this.join(pid,m);
@@ -717,7 +717,7 @@ class Engine{
   let v=ET[e.t].coins;while(v>0){const c=Math.min(5,v);v-=c;this.coins.push({id:this.cid++,x:e.x+(Math.random()-.5)*34,y:e.y+(Math.random()-.5)*34,v:c})}
   this.onChange();
  }
- start(){this.phase="play";this.setRoom(0);clearInterval(this.simT);clearInterval(this.bcT);let last=performance.now();this.simT=setInterval(()=>{const now=performance.now();this.sim(Math.min(.1,(now-last)/1000),now);last=now},33);this.bcT=setInterval(()=>this.broadcast(),100)}
+ start(){this.phase="play";this.setRoom(0);clearInterval(this.simT);clearInterval(this.bcT);let last=performance.now();this.simT=setInterval(()=>{const now=performance.now();this.sim(Math.min(.1,(now-last)/1000),now);last=now},33);this.bcT=setInterval(()=>this.broadcast(),this.bcast?200:100)}
  setRoom(i){
   const R=ROOMS[i];this.room=i;this.grid=buildGrid(i);this.gateOpen=!R.gate;this.open=false;this.flowT=0;this.flow=null;this.postI=0;this.enemies=[];this.coins=[];this.epBuf=[];
   this.wave=-1;this.nextWave=performance.now()+1800;this.keys=0;this.t0=performance.now();this.phase="play";
@@ -852,6 +852,7 @@ function dmgNum(V,x,y,txt,col){V.fx.push({k:"t",x,y,vy:-40,life:.8,txt,col})}
 function applySnap(V,s){
  if(s.r!==V.room)viewerRoom(V,s.r);
  const g=!!s.g,o=!!s.o;if(g!==V.gate||o!==V.open){V.gate=g;V.open=o;V.bg=null}
+ for(const key of["p","e","c","ep","sh"])if(!Array.isArray(s[key]))s[key]=s[key]?Object.values(s[key]):[];if(!Array.isArray(s.wv))s.wv=[1,1];
  V.info=s;
  const seen=new Set();
  for(const[id,ti,x,y,hp,sh]of s.e){seen.add(id);let e=V.enemies.get(id);if(!e){e={id,t:ETK[ti],x,y,flash:0};V.enemies.set(id,e);puff(V,x,y,"rgba(255,255,255,.7)",6)}e.tx=x;e.ty=y;if(hp<e.hp)e.flash=.12;e.hp=hp;e.sh=sh}
@@ -865,7 +866,7 @@ function applySnap(V,s){
  for(const[n,x,y,a,w]of s.sh){if(n===V.myN)continue;const Wp=WEAPONS[w]||WEAPONS[0];for(let k=0;k<Wp.n;k++){const aa=a+(k-(Wp.n-1)/2)*Wp.spread;V.vb.push({x,y,vx:Math.cos(aa)*Wp.spd,vy:Math.sin(aa)*Wp.spd,r:Wp.r,col:Wp.col,life:1.5})}}
 }
 function updViewer(V,dt){
- const k=Math.min(1,dt*12);
+ const k=Math.min(1,dt*9);
  for(const e of V.enemies.values()){e.x+=(e.tx-e.x)*k;e.y+=(e.ty-e.y)*k;e.flash=Math.max(0,e.flash-dt)}
  for(const p of V.others.values()){p.x+=(p.tx-p.x)*k;p.y+=(p.ty-p.y)*k}
  const step=(arr,hitEnemies)=>{for(const b of arr){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(solidT(tileAt(V.grid,b.x,b.y),V.gate,false)){b.life=0;puff(V,b.x,b.y,b.col||"#ddd",3)}if(hitEnemies&&b.life>0)for(const e of V.enemies.values())if(hyp(e.x-b.x,e.y-b.y)<ET[e.t].r+b.r){b.life=0;break}}};
@@ -1039,44 +1040,74 @@ function drawPlayer(ctx,p,now){
 }
 
 /* ================= NETWORK ================= */
-const PREFIX="rescue-mr-m-";
+const FB_CONFIG={apiKey:"AIzaSyBn3-Fx1mbGt0bzkWVhjTb8qfEV6SEAhtg",authDomain:"rescue-mr-moustakas.firebaseapp.com",databaseURL:"https://rescue-mr-moustakas-default-rtdb.firebaseio.com",projectId:"rescue-mr-moustakas",storageBucket:"rescue-mr-moustakas.firebasestorage.app",messagingSenderId:"411111322472",appId:"1:411111322472:web:d68e541c8383e164b1dcdd"};
+const FORCE_FB=/[?&]fb=1/.test(location.search);
+const withTimeout=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r("__timeout"),ms))]);
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
-let peerLib=null;
-async function loadPeer(){if(window.Peer)return true;if(!peerLib)peerLib=(async()=>{for(const src of["https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js","https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"]){try{await loadScript(src);if(window.Peer)return true}catch(e){}}return false})();return peerLib}
+let fbLib=null;
+function loadFirebase(){
+ if(!fbLib)fbLib=(async()=>{
+  for(const base of["https://www.gstatic.com/firebasejs/10.12.2/","https://cdn.jsdelivr.net/npm/firebase@10.12.2/"]){
+   try{if(!(window.firebase&&firebase.initializeApp))await loadScript(base+"firebase-app-compat.js");if(!(window.firebase&&firebase.database))await loadScript(base+"firebase-database-compat.js");if(window.firebase&&firebase.database){if(!firebase.apps.length)firebase.initializeApp(FB_CONFIG);return true}}catch(e){}
+  }
+  return false;
+ })();
+ return fbLib;
+}
+const fdb=()=>firebase.database();
+// Host side: Firebase relay (any device) + BroadcastChannel (tabs in this same browser)
 function hostNetwork(code,onMsg,onLeave,status){
- const routes={};let bc=null,peer=null;
- const api={send(pid,m){const r=routes[pid];if(r)try{r(m)}catch(e){}},close(){try{bc&&bc.close()}catch(e){}try{peer&&peer.destroy()}catch(e){}}};
- try{bc=new BroadcastChannel("bbr-"+code);bc.onmessage=e=>{const d=e.data||{};if(d.to!=="host")return;if(d.m&&d.m.t==="ping"){bc.postMessage({to:d.from,from:"host",m:{t:"pong"}});return}if(d.m&&d.m.t==="join")routes[d.from]=m=>bc.postMessage({to:d.from,from:"host",m});onMsg(d.from,d.m)}}catch(e){}
+ const routes={};let bc=null,base=null;const offs=[];let pruneT=null;
+ const api={
+  send(pid,m){const r=routes[pid];if(r)try{r(m)}catch(e){}},
+  bcast(m){for(const pid in routes)if(routes[pid].local)try{routes[pid](m)}catch(e){}
+   if(!base)return;if(m.t==="w")base.child("s").set(m).catch(()=>{});else base.child("b").push({m,ts:Date.now()}).catch(()=>{})},
+  close(){try{bc&&bc.close()}catch(e){}for(const f of offs)try{f()}catch(e){}clearInterval(pruneT);if(base)base.remove().catch(()=>{})}
+ };
+ try{bc=new BroadcastChannel("bbr-"+code);bc.onmessage=e=>{const d=e.data||{};if(d.to!=="host")return;if(d.m&&d.m.t==="ping"){bc.postMessage({to:d.from,from:"host",m:{t:"pong"}});return}if(d.m&&d.m.t==="join"){const f=m=>bc.postMessage({to:d.from,from:"host",m});f.local=true;routes[d.from]=f}onMsg(d.from,d.m)}}catch(e){}
  return{api,ready:(async()=>{
-  const ok=await loadPeer();if(!ok){status("offline");return false}
-  return new Promise(res=>{
-   let done=false;const fin=v=>{if(!done){done=true;clearTimeout(to);res(v)}};
-   const to=setTimeout(()=>{status("offline");fin(false)},12000);
-   try{peer=new Peer(PREFIX+code,{debug:0})}catch(e){status("offline");return fin(false)}
-   peer.on("open",()=>{status("online");fin(true)});
-   peer.on("error",e=>{if(e&&e.type==="unavailable-id"){status("taken");fin("taken")}else if(!done){status("offline");fin(false)}});
-   peer.on("disconnected",()=>{try{peer.reconnect()}catch(e){}});
-   peer.on("connection",c=>{let pid=null;c.on("data",m=>{if(m&&m.t==="join"&&m.pid){pid=String(m.pid).slice(0,20);routes[pid]=x=>c.send(x)}if(pid)onMsg(pid,m)});c.on("close",()=>{if(pid)onLeave(pid)})});
-  });
+  if(!(await loadFirebase())){status("offline");return false}
+  base=fdb().ref("g/"+code);
+  const meta=await withTimeout(base.child("meta").get(),10000);
+  if(meta==="__timeout"){status("offline");base=null;return false}
+  if(meta.exists()&&Date.now()-(meta.val().t||0)<6*3600e3){base=null;return"taken"}
+  await base.set({meta:{t:Date.now()}});
+  fdb().ref("g").orderByChild("meta/t").endAt(Date.now()-12*3600e3).limitToFirst(25).get().then(sn=>sn.forEach(c=>{c.ref.remove()})).catch(()=>{});
+  const inRef=base.child("in"),dead={};let flushT=null;
+  const onIn=sn=>{dead[sn.key]=null;if(!flushT)flushT=setTimeout(()=>{const d=Object.assign({},dead);for(const k in d)delete dead[k];flushT=null;inRef.update(d).catch(()=>{})},400);
+   const v=sn.val();if(!v||!v.pid||!v.m)return;const pid=String(v.pid).slice(0,24);
+   if(v.m.t==="join"&&!(routes[pid]&&routes[pid].local)){const to=base.child("to/"+pid);routes[pid]=m=>to.push(m).catch(()=>{})}
+   onMsg(pid,v.m)};
+  inRef.on("child_added",onIn);offs.push(()=>inRef.off("child_added",onIn));
+  const onRef=base.child("on"),onGone=sn=>onLeave(sn.key);onRef.on("child_removed",onGone);offs.push(()=>onRef.off("child_removed",onGone));
+  pruneT=setInterval(()=>{base.child("b").orderByChild("ts").endAt(Date.now()-20000).limitToFirst(200).get().then(sn=>{const d={};sn.forEach(c=>{d[c.key]=null});if(Object.keys(d).length)base.child("b").update(d)}).catch(()=>{})},10000);
+  status("online");return true;
  })()};
 }
 function tryLocal(code,pid){
  return new Promise(res=>{
   let bc;try{bc=new BroadcastChannel("bbr-"+code)}catch(e){return res(null)}
   const to=setTimeout(()=>{bc.close();res(null)},700);let handler=null;
-  bc.onmessage=e=>{const d=e.data||{};if(d.to!==pid)return;if(d.m.t==="pong"){clearTimeout(to);res({send:m=>bc.postMessage({to:"host",from:pid,m}),onMessage:f=>handler=f,onClose:()=>{}});return}handler&&handler(d.m)};
+  bc.onmessage=e=>{const d=e.data||{};if(d.to!==pid)return;if(d.m.t==="pong"){clearTimeout(to);res({send:m=>bc.postMessage({to:"host",from:pid,m}),onMessage:f=>handler=f,onClose:()=>{},close(){bc.close()}});return}handler&&handler(d.m)};
   bc.postMessage({to:"host",from:pid,m:{t:"ping"}});
  });
 }
 async function connectHost(code,pid){
- const local=await tryLocal(code,pid);if(local)return local;
- if(!(await loadPeer()))throw"nolib";
- return new Promise((res,rej)=>{
-  let done=false,peer;const to=setTimeout(()=>{if(!done){done=true;try{peer.destroy()}catch(e){}rej("timeout")}},12000);
-  try{peer=new Peer({debug:0})}catch(e){return rej("nolib")}
-  peer.on("open",()=>{const c=peer.connect(PREFIX+code,{reliable:true});let h=null,cl=null;c.on("open",()=>{if(done)return;done=true;clearTimeout(to);res({send:m=>{try{c.send(m)}catch(e){}},onMessage:f=>h=f,onClose:f=>cl=f})});c.on("data",m=>h&&h(m));c.on("close",()=>cl&&cl())});
-  peer.on("error",e=>{if(done)return;done=true;clearTimeout(to);rej(e&&e.type==="peer-unavailable"?"nocode":"net")});
- });
+ if(!FORCE_FB){const local=await tryLocal(code,pid);if(local)return local}
+ if(!(await loadFirebase()))throw"nolib";
+ const base=fdb().ref("g/"+code);
+ const meta=await withTimeout(base.child("meta").get(),10000);
+ if(meta==="__timeout")throw"timeout";
+ if(!meta.exists())throw"nocode";
+ let h=null,cl=null;const offs=[];
+ const onRef=base.child("on/"+pid);onRef.set(true).catch(()=>{});onRef.onDisconnect().remove();
+ const toRef=base.child("to/"+pid);await toRef.remove().catch(()=>{});
+ const onTo=sn=>{const m=sn.val();sn.ref.remove().catch(()=>{});if(m&&h)h(m)};toRef.on("child_added",onTo);offs.push(()=>toRef.off("child_added",onTo));
+ const startKey=base.child("b").push().key;const bq=base.child("b").orderByKey().startAfter(startKey);
+ const onB=sn=>{const v=sn.val();if(v&&v.m&&h)h(v.m)};bq.on("child_added",onB);offs.push(()=>bq.off("child_added",onB));
+ const sRef=base.child("s"),onS=sn=>{const v=sn.val();if(v&&h)h(v)};sRef.on("value",onS);offs.push(()=>sRef.off("value",onS));
+ const mRef=base.child("meta"),onM=sn=>{if(!sn.exists()&&cl)cl("ended")};mRef.on("value",onM);offs.push(()=>mRef.off("value",onM));
+ return{send:m=>base.child("in").push({pid,m}).catch(()=>{}),onMessage:f=>h=f,onClose:f=>cl=f,close(){for(const f of offs)try{f()}catch(e){}onRef.remove().catch(()=>{})}};
 }
 
 /* ================= PLAYER STATE ================= */
@@ -1100,9 +1131,9 @@ async function doJoin(ev){
  $("joinBtn").disabled=true;$("joinMsg").textContent="Connecting…";
  try{
   const nt=await connectHost(code,P.pid);P.net=nt;P.code=code;
-  nt.onMessage(onHostMsg);nt.onClose(()=>{toast("Lost connection. Trying to rejoin…",4000);setTimeout(rejoin,1500)});
+  nt.onMessage(onHostMsg);nt.onClose(why=>{if(why==="ended"){if(P.playing||curView==="wait")toast("Your teacher closed this game.",5000);return}toast("Lost connection. Trying to rejoin…",4000);setTimeout(rejoin,1500)});
   nt.send({t:"join",pid:P.pid,name:P.name,skin:P.skin});$("joinMsg").textContent="";
- }catch(err){$("joinMsg").textContent=err==="nocode"?"No game with that code. Check the board.":err==="nolib"?"Can't reach the game server from this page. Ask your teacher for the game link.":"Couldn't connect. Check the code and try again."}
+ }catch(err){$("joinMsg").textContent=err==="nocode"?"No game with that code. Check the board.":err==="nolib"?"Can't load the game server (Google Firebase). Tell your teacher.":err==="timeout"?"The game server isn't answering. Check your Wi-Fi and try again.":"Couldn't connect. Check the code and try again."}
  $("joinBtn").disabled=false;
 }
 async function rejoin(){if(!P.code)return;try{const nt=await connectHost(P.code,P.pid);P.net=nt;nt.onMessage(onHostMsg);nt.onClose(()=>setTimeout(rejoin,2000));nt.send({t:"join",pid:P.pid,name:P.name,skin:P.skin});toast("Reconnected!")}catch(e){setTimeout(rejoin,3000)}}
@@ -1224,7 +1255,7 @@ function frame(now){
    drawOverlay(cx2,now);
    if(ME.cdHit>0){cx2.setTransform(1,0,0,1,0,0);cx2.fillStyle=`rgba(229,56,59,${ME.cdHit})`;cx2.fillRect(0,0,cv.width,cv.height)}
   }
-  if(now-net.lastSend>=100&&P.net&&ME.x!=null){net.lastSend=now;
+  if(now-net.lastSend>=(P.solo?100:200)&&P.net&&ME.x!=null){net.lastSend=now;
    const m={t:"p",r:V.room,x:Math.round(ME.x),y:Math.round(ME.y),a:Math.round(ME.a*100)/100,hp:Math.round(100*ME.hp/ME.max),f:ME.down?1:0,w:P.w,ar:P.ar};
    if(net.hits.length)m.h=net.hits.splice(0);if(net.shots.length)m.s=net.shots.splice(0);if(net.picks.size){m.pk=[...net.picks];net.picks.clear()}
    if(now-net.lastSt>2000){net.lastSt=now;m.st=stPayload()}
@@ -1342,8 +1373,8 @@ async function openHost(words,mult){
  const eng=new Engine({words,mult},(pid,m)=>H.net.api.send(pid,m));
  const hv=newViewer();
  H={eng,code,net:null,V:hv,lastUi:0};
- const status=s=>{$("hNet").textContent=s==="online"?"Live: students on any device can join with this code.":s==="offline"?"Couldn't reach the multiplayer server from this page, so only tabs in this same browser can join. Open the hosted game link for class play.":""};
- H.net=hostNetwork(code,(pid,m)=>eng.handle(pid,m),pid=>eng.leave(pid),status);
+ const status=s=>{$("hNet").textContent=s==="online"?"Live: students on any device can join with this code.":s==="offline"?"Couldn't reach the game server (Google Firebase) from this page, so only tabs in this same browser can join. Open the hosted game link for class play.":""};
+ H.net=hostNetwork(code,(pid,m)=>eng.handle(pid,m),pid=>eng.leave(pid),status);eng.bcast=m=>H.net.api.bcast(m);
  const r=await Promise.race([H.net.ready,new Promise(res=>setTimeout(()=>res("slow"),2500))]);
  if(r==="taken"){H.net.api.close();return openHost(words,mult)}
  if(r==="slow")$("hNet").textContent="Connecting to the multiplayer server…";
@@ -1406,7 +1437,7 @@ $("copyRes").onclick=()=>{const ps=Object.values(H.eng.players);copyText(["Playe
 $("copySent").onclick=()=>{const ps=Object.values(H.eng.players);copyText(["Player\tWord\tScore\tSentence",...ps.flatMap(p=>p.list.map(l=>[p.name,l.word,l.score,l.text.replace(/\t|\n/g," ")].join("\t")))].join("\n"))};
 
 /* ================= NAV / BOOT ================= */
-document.addEventListener("click",e=>{if(e.target.closest("[data-home]")){if(H){H.eng.finish&&H.eng.phase!=="over"&&(clearInterval(H.eng.simT),clearInterval(H.eng.bcT));H.net.api.close();H=null;lastRoomUi=-2}soloEngine&&(clearInterval(soloEngine.simT),clearInterval(soloEngine.bcT));soloEngine=null;P.net=null;P.playing=false;window.onbeforeunload=null;show("home")}});
+document.addEventListener("click",e=>{if(e.target.closest("[data-home]")){if(H){H.eng.finish&&H.eng.phase!=="over"&&(clearInterval(H.eng.simT),clearInterval(H.eng.bcT));H.net.api.close();H=null;lastRoomUi=-2}soloEngine&&(clearInterval(soloEngine.simT),clearInterval(soloEngine.bcT));soloEngine=null;try{P.net&&P.net.close&&P.net.close()}catch(e){}P.net=null;P.playing=false;window.onbeforeunload=null;show("home")}});
 $("goJoin").onclick=()=>{P.solo=false;$("codeRow").classList.remove("hide");$("joinBtn").textContent="Join!";show("join");$("jCode").focus()};
 $("goSolo").onclick=()=>{P.solo=true;$("codeRow").classList.add("hide");$("joinBtn").textContent="Start practice";show("join");$("jName").focus()};
 $("goHost").onclick=()=>show("hostSetup");
@@ -1415,8 +1446,8 @@ $("heroPic").style.backgroundImage=`url(${MEDIA.hero})`;$("waitVid").src=MEDIA.v
 const me=store.get("bbr-me");if(me){$("jName").value=me.name||"";P.skin=me.skin||"honu"}
 buildSkins();buildSets();
 if(location.hash==="#join")$("goJoin").click();if(location.hash==="#host")$("goHost").click();
-loadPeer();
-window.__game={level,ROOMS,COLS,ROWS,Engine,scoreSentence,W,P,ME,getV:()=>V,getH:()=>H,getS:()=>soloEngine,keys};
+loadFirebase();
+window.__game={fdb:()=>window.firebase&&firebase.database(),level,ROOMS,COLS,ROWS,Engine,scoreSentence,W,P,ME,getV:()=>V,getH:()=>H,getS:()=>soloEngine,keys};
 }
 </script>
 </body>
