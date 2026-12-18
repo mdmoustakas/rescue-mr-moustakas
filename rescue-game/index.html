@@ -1968,87 +1968,136 @@ $("copyRes").onclick=()=>{const ps=Object.values(H.eng.players);copyText(["Playe
 $("copySent").onclick=()=>{const ps=Object.values(H.eng.players);copyText([H.eng.mode==="math"?"Player\tProblem\tScore\tAnswer given":"Player\tWord\tScore\tSentence",...ps.flatMap(p=>p.list.map(l=>[p.name,l.word,l.score,l.text.replace(/\t|\n/g," ")].join("\t")))].join("\n"))};
 
 /* ================= RACE TO THE TOP ================= */
-const RW=640,RSH=1700,RNS=5;
-const RPH={g:2300,run:255,acc:2600,air:1700,jump:730,dj:660,maxFall:980,w:22,h:28};
-const RNAMES={castle:["Garden Wall","Spike Battlements","Moving Bridges","Crumbling Tower","Barnaby's Rooftop"],volcano:["Lava Foothills","Spiky Slopes","Floating Rocks","Crumbling Crater","Fire Peak"],space:["Launch Pad","Laser Spikes","Drifting Panels","Asteroid Crumble","Satellite Summit"]};
-const RKINDS=["easy","spikes","move","crumble","saw"];
-const RTHEME={castle:{sky1:"#6fb7e8",sky2:"#2b2d6b",wall:"#6d7380",wall2:"#565b66",plat:"#8b5a2b",plat2:"#6b4423",floor:"#7d8491",cr:"#c9a66b",sp:"#d9dde3",acc:"#ffd43b"},
- volcano:{sky1:"#ff7b00",sky2:"#2b0a0a",wall:"#3a3330",wall2:"#2b2523",plat:"#4a3f3a",plat2:"#2b2523",floor:"#3d3634",cr:"#8a5a44",sp:"#ff6d00",acc:"#ff6d00"},
- space:{sky1:"#1a1446",sky2:"#02010a",wall:"#3a4152",wall2:"#232838",plat:"#8a96a3",plat2:"#4a5568",floor:"#5c677d",cr:"#b8c0cc",sp:"#f72585",acc:"#4cc9f0"}};
+const RW=640,RSH=1600,RNS=5;
+const RPH={g:2900,run:215,acc:2200,air:1500,jump:820,dj:730,maxFall:1000,w:22,h:28,wallJ:780,wallKick:235,spring:1250};
+const RNAMES={castle:["Garden Wall","Spike Battlements","Clockwork Tower","Crumbling Keep","Barnaby's Rooftop"],volcano:["Lava Foothills","Spiky Slopes","Steam Vents","Crumbling Crater","Fire Peak"],space:["Launch Pad","Laser Spikes","Gravity Lab","Asteroid Belt","Satellite Summit"]};
+const RPOOLS=[["steps","cross_spikes","spring","cross_conv","elevator","blink"],["steps_spike","cross_mace","spring","cross_saw","steps_ice","cross_fire","firebar"],["hmover","cross_mover","elevator","fan","cross_cannon","blink","cross_conv"],["steps_crumble","cross_bees","rocks","chimney","cross_spikes","steps_ice","fan"],["firebar","cross_cannon","chimney","cross_mace","blink","cross_fire","steps_crumble","cross_saw"]];
+const RTHEME={castle:{sky1:"#8fd0f5",sky2:"#2b2d6b",wall:"#6d7380",wall2:"#565b66",plat:"#8b5a2b",plat2:"#6b4423",floor:"#7d8491",cr:"#c9a66b",sp:"#d9dde3",acc:"#ffd43b",fire:"#ff8800"},
+ volcano:{sky1:"#ff7b00",sky2:"#2b0a0a",wall:"#3a3330",wall2:"#2b2523",plat:"#5a4a42",plat2:"#2b2523",floor:"#3d3634",cr:"#8a5a44",sp:"#ff6d00",acc:"#ff6d00",fire:"#ffbd00"},
+ space:{sky1:"#1a1446",sky2:"#02010a",wall:"#3a4152",wall2:"#232838",plat:"#8a96a3",plat2:"#4a5568",floor:"#5c677d",cr:"#b8c0cc",sp:"#f72585",acc:"#4cc9f0",fire:"#f72585"}};
 function genTower(seed){
- const r=rng(seed),R=(a,b)=>a+r()*(b-a),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+ const r=rng(seed),R=(a,b)=>a+r()*(b-a),RI=(a,b)=>Math.floor(R(a,b+1)),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),pick=a=>a[Math.floor(r()*a.length)];
  const top0=420,Htot=top0+RNS*RSH+60;
- const T={plats:[],spikes:[],springs:[],bees:[],saws:[],coins:[],cps:[],floors:[],hatches:[],stages:[],H:Htot,finish:null};
+ const T={plats:[],walls:[],spikes:[],springs:[],bees:[],saws:[],maces:[],bars:[],rocks:[],cannons:[],fans:[],coins:[],cps:[],floors:[],hatches:[],stages:[],signs:[],H:Htot,finish:null};
  const floorY=s=>Htot-60-s*RSH;let id=0;
  T.floors.push({y:Htot-60,segs:[[0,RW]]});
  let start={x:110,y:Htot-60};T.cps.push({id:id++,x:110,y:Htot-60,stage:0,start:1});
+ const coin=(x,y)=>T.coins.push({id:id++,x,y});
  for(let s=0;s<RNS;s++){
-  const kind=RKINDS[s],base=floorY(s),top=floorY(s+1);T.stages.push({y0:base,y1:top,kind});
-  let cur={x:start.x,y:start.y,w:160},mid=false,n=0;
-  const ledgeY=top+98;
-  const mk=(y,w,x,o={})=>{const p={id:id++,x:cl(x,w/2+12,RW-w/2-12)-w/2,y,w,kind:"static",stage:s,...o};T.plats.push(p);return p};
-  while(cur.y-ledgeY>215){
-   let dy=R(74,100);if(s>=1&&n>2&&r()<.16)dy=R(138,160);
-   if(cur.y-dy-ledgeY<110)dy=cur.y-ledgeY-110;
-   const w=s===0?R(110,160):R(84,130);
-   let cx=cur.x+cur.w/2+(r()<.5?-1:1)*R(60,165);if(cx<70||cx>RW-70)cx=cur.x+cur.w/2-(cx-(cur.x+cur.w/2));
-   const y=cur.y-dy;let p;
-   const isMid=!mid&&base-y>RSH*.48;
-   if(isMid){p=mk(y,150,cx);mid=true;T.cps.push({id:id++,x:p.x+p.w/2,y,stage:s});}
-   else if(kind==="move"&&r()<.62){const amp=R(50,120);p=mk(y,w,cl(cx,amp+w/2+12,RW-amp-w/2-12),{kind:"move",amp,spd:R(.9,1.7),ph:R(0,6.28)})}
-   else if(kind==="crumble"&&r()<.55)p=mk(y,w,cx,{kind:"crumble"});
-   else p=mk(y,w,cx);
-   if(!isMid){
-    if(kind==="spikes"&&p.kind==="static"&&p.w>=95&&r()<.6){const sw=Math.min(48,p.w-56);const left=r()<.5;T.spikes.push({x:left?p.x:p.x+p.w-sw,y:p.y,w:sw})}
-    if((kind==="easy"||kind==="saw")&&p.kind==="static"&&r()<.14)T.springs.push({x:p.x+p.w/2-12,y:p.y,w:24});
-    if(kind==="crumble"&&r()<.33)T.bees.push({x0:R(80,RW-80),y:y+dy*.5,amp:R(80,200),spd:R(1,1.8),ph:R(0,6)});
-    if(kind==="saw"&&r()<.4)T.saws.push({x0:RW/2,y:y+dy*.5,amp:R(120,250),spd:R(.8,1.5),ph:R(0,6),r:17});
-    if(kind==="spikes"&&r()<.18)T.bees.push({x0:R(100,RW-100),y:y+dy*.5,amp:R(60,140),spd:R(1,1.6),ph:R(0,6)});
-   }
-   if(r()<.5)T.coins.push({id:id++,x:p.x+p.w/2,y:p.y-34});
-   if(r()<.15)T.coins.push({id:id++,x:p.x+p.w/2+(r()<.5?-1:1)*90,y:p.y-dy*.6});
-   cur=p;n++;
-  }
-  // step up to ledge
-  const hx=cl(cur.x+cur.w/2+(r()<.5?-1:1)*R(50,140),70,RW-70);
-  if(cur.y-ledgeY>110){const y=(cur.y+ledgeY)/2;cur=mk(y,110,(cur.x+cur.w/2+hx)/2)}
-  const ledge=mk(ledgeY,130,hx,{ledge:1,gate:s+1});
-  // gate floor with hatch
+  const base=floorY(s),top=floorY(s+1);T.stages.push({y0:base,y1:top});
+  const ledgeY=top+98;let mid=false;
+  const mk=(x,y,w,o={})=>{const p={id:id++,x:cl(x,14,RW-w-14),y,w,kind:"static",stage:s,...o};T.plats.push(p);return p};
+  // place next platform relative to cur: dy up, edge gap, side
+  const next=(cur,dy,gap,w,o={},side)=>{side=side||(r()<.5?-1:1);let x=side>0?cur.x+cur.w+gap:cur.x-gap-w;
+   if(x<14||x+w>RW-14){side=-side;x=side>0?cur.x+cur.w+gap:cur.x-gap-w}
+   if(x<14||x+w>RW-14)x=cl(cur.x+cur.w/2-w/2+(r()<.5?-1:1)*40,14,RW-w-14);
+   return mk(x,cur.y-dy,w,o)};
+  const room=y=>y-ledgeY;
+  let cur={x:start.x-80,y:start.y,w:160};
+  const M={
+   steps(c,kind){let p=c;const n=RI(3,4);for(let i=0;i<n;i++){const big=s>=1&&r()<.12&&i===1;const dy=big?R(125,145):R(62,88),gap=big?R(5,35):R(15,55);const w=R(96,130);
+     const o=kind==="conv"?{kind:"conv",dir:r()<.5?-1:1}:kind==="ice"?{kind:"ice"}:kind==="crumble"&&i<n-1?{kind:"crumble"}:{};
+     p=next(p,dy,gap,w,o);if(kind==="spike"&&p.w>=110&&i<n-1){const sw=36,left=r()<.5;T.spikes.push({x:left?p.x:p.x+p.w-sw,y:p.y,w:sw})}
+     if(r()<.45)coin(p.x+p.w/2,p.y-34)}
+    return p.kind==="static"?p:next(p,R(60,80),R(15,40),120)},
+   spring(c){const sp=next(c,R(55,75),R(15,35),110);T.springs.push({x:sp.x+sp.w/2-13,y:sp.y,w:26});
+    const ex=mk(sp.x+sp.w/2-60+(r()<.5?-1:1)*R(20,70),sp.y-R(215,235),120);coin(sp.x+sp.w/2,sp.y-130);coin(sp.x+sp.w/2,sp.y-170);
+    if(s>=1)T.bees.push({x0:sp.x+sp.w/2,y:sp.y-120,amp:R(90,140),spd:R(1.1,1.6),ph:R(0,6)});return ex},
+   elevator(c){const side=c.x+c.w/2<RW/2?1:-1;const yb=c.y-30,amp=R(95,115);const w=90;let x=side>0?c.x+c.w+28:c.x-28-w;x=cl(x,14,RW-w-14);
+    const e=mk(x,yb-amp,w,{kind:"elev",amp,spd:R(.8,1.1),ph:R(0,6)});const yt=yb-2*amp;
+    let nx=side>0?e.x+e.w+28:e.x-28-120;if(nx<14||nx+120>RW-14)nx=side>0?e.x-28-120:e.x+e.w+28;nx=cl(nx,14,RW-134);
+    coin(e.x+w/2,yt-40);return mk(nx,yt-R(60,75),120)},
+   blink(c){let p=c;const ph0=R(0,3);for(let i=0;i<3;i++){p=next(p,R(62,80),R(20,45),R(90,110),{kind:"blink",per:3.4,on:2.1,ph:ph0+i*.8},i%2?1:-1)}return next(p,R(62,78),R(20,40),120)},
+   hmover(c){const side=c.x+c.w/2<RW/2?1:-1;const far=side>0?RW-140:20;const ex=mk(far,c.y-R(30,45),120);
+    const a=side>0?c.x+c.w+8:ex.x+ex.w+8,b=side>0?ex.x-8-80:c.x-8-80;const lo=Math.min(a,b),hi=Math.max(a,b);
+    if(hi-lo<60)return M.steps(c,"");mk((lo+hi)/2,c.y-18,80,{kind:"move",amp:(hi-lo)/2,spd:R(.9,1.3),ph:R(0,6),cx:1});coin((lo+hi)/2+40,c.y-60);return ex},
+   fan(c){const f=next(c,R(55,72),R(15,35),104);const cx=f.x+f.w/2;T.fans.push({x:cx-34,w:68,y0:f.y-12,y1:f.y-300});
+    const side=cx<RW/2?1:-1;const ex=mk(side>0?cx+40:cx-40-120,f.y-R(268,282),120);coin(cx,f.y-160);coin(cx,f.y-220);return ex},
+   chimney(c){const cx=cl(c.x+c.w/2+(r()<.5?-1:1)*R(40,110),110,RW-110);const en=next(c,R(55,70),0,140,{},Math.sign(cx-(c.x+c.w/2))||1);const ec=en.x+en.w/2;
+    const gap=96,wt=22,H=R(270,320),wb=en.y-75,wtop=wb-H;
+    T.walls.push({x:ec-gap/2-wt,y:wtop,w:wt,h:H,grip:1},{x:ec+gap/2,y:wtop,w:wt,h:H,grip:1});T.signs.push({x:ec,y:wb+30,t:"WALL JUMP!"});
+    const side=ec<RW/2?1:-1;const ex=mk(side>0?ec+gap/2+wt:ec-gap/2-wt-120,wtop,120);coin(ec,wtop+H/2);coin(ec,wtop+H/4);return ex},
+   mace(c){const side=c.x+c.w/2<RW/2?1:-1;const a=next(c,R(40,55),R(15,30),100,{},side);const b=next(a,R(20,35),R(80,92),110,{},side);
+    const px=side>0?(a.x+a.w+b.x)/2:(b.x+b.w+a.x)/2;T.maces.push({x:px,y:b.y-170,len:140,amp:R(.9,1.15),spd:R(1.6,2.1),ph:R(0,6),r:17});return b},
+   firebar(c){const p=next(c,R(60,78),R(15,40),210);T.bars.push({x:p.x+p.w/2,y:p.y-20,len:R(70,82),spd:(r()<.5?-1:1)*R(1.3,1.8),ph:R(0,6)});
+    return next(p,R(62,80),R(15,40),110)},
+   traverse(c,haz){const side=c.x+c.w/2<RW/2?1:-1;let p=c;const ys=[];for(let i=0;i<3;i++){p=next(p,R(15,40),R(55,80),100,{},side);ys.push(p.y);if(r()<.6)coin(p.x+p.w/2,p.y-34)}
+    const ly=Math.min(...ys)-22;
+    if(haz==="cannon")T.cannons.push({x:side>0?RW-8:8,y:ly,dir:-side,per:R(2.2,2.8),spd:R(230,280),ph:R(0,3)});
+    else T.saws.push({x0:RW/2,y:ly-6,amp:R(180,240),spd:R(.9,1.3),ph:R(0,6),r:17});
+    return next(p,R(62,80),R(15,40),120)},
+   cross(c,haz){ // run sideways across the tower past obstacles
+    const side=c.x+c.w/2<RW/2?1:-1;let p=c;const plats=[];
+    if(haz==="spikes"){const w=R(400,460);const x=side>0?c.x+c.w+R(20,40):c.x-R(20,40)-w;p=mk(x,c.y-R(15,30),w);const n=Math.floor((p.w-90)/105);for(let i=0;i<n;i++){const sx=p.x+60+i*105+R(0,15);T.spikes.push({x:sx,y:p.y,w:R(34,46)})}
+     for(let i=0;i<n;i++)coin(p.x+60+i*105+20,p.y-60);T.signs.push({x:p.x+p.w/2,y:p.y+34,t:side>0?"RUN ➜":"⬅ RUN"});
+     return next(p,R(62,80),R(15,35),120,{},side)}
+    let guard=0;while(guard++<6){const fw=haz==="fire"?190:R(90,112);const o=haz==="conv"?{kind:"conv",dir:-side}:haz==="mover"&&plats.length%2===0?{}:{};
+     let q;if(haz==="mover"&&plats.length%2===1){const gx=side>0?p.x+p.w+8:p.x-8-160;q=mk(gx,p.y-R(5,20),80,{kind:"move",amp:40,spd:R(1,1.4),ph:R(0,6)});q.w=80;const after=mk(side>0?gx+160+8+40:gx-40-8-110,q.y-R(0,15),110);plats.push(q,after);p=after}
+     else{q=next(p,R(0,25),R(58,85),fw,o,side);plats.push(q);p=q}
+     if(r()<.5)coin(p.x+p.w/2,p.y-34);
+     if(side>0?p.x+p.w>RW-130:p.x<130)break}
+    T.signs.push({x:plats[0].x+plats[0].w/2,y:plats[0].y+34,t:side>0?"GO ➜":"⬅ GO"});
+    const ly=Math.min(...plats.map(q=>q.y))-24;
+    if(haz==="saw")T.saws.push({x0:RW/2,y:ly-4,amp:R(200,250),spd:R(.8,1.15),ph:R(0,6),r:17});
+    if(haz==="cannon")T.cannons.push({x:side>0?RW-8:8,y:ly,dir:-side,per:R(2.2,2.7),spd:R(230,270),ph:R(0,3)});
+    if(haz==="mace"){let prev=c;for(const q of plats){const a=prev,b=q;const gx=side>0?(a.x+a.w+b.x)/2:(b.x+b.w+a.x)/2;if(Math.abs((side>0?b.x-(a.x+a.w):a.x-(b.x+b.w)))>40&&r()<.75)T.maces.push({x:gx,y:Math.min(a.y,b.y)-165,len:140,amp:R(.85,1.1),spd:R(1.6,2.1),ph:R(0,6),r:16});prev=q}}
+    if(haz==="fire")for(const q of plats)if(q.w>=180)T.bars.push({x:q.x+q.w/2,y:q.y-22,len:60,spd:(r()<.5?-1:1)*R(1.3,1.7),ph:R(0,6)});
+    if(haz==="bees")for(let i=0;i<plats.length-1;i++){const q=plats[i];T.bees.push({x0:q.x+q.w/2+side*70,y:q.y-55,amp:R(40,70),spd:R(1.2,1.8),ph:R(0,6),vert:1})}
+    return next(p,R(62,80),R(15,35),120,{},side)},
+   rocks(c){let p=c;for(let i=0;i<3;i++){p=next(p,R(62,82),R(15,45),R(105,125));T.rocks.push({x:p.x+p.w/2,y0:p.y-260,y1:p.y,per:R(2.4,3.0),ph:R(0,3)})}return next(p,R(62,80),R(15,40),120)},
+   bees(c){let p=c;for(let i=0;i<3;i++){p=next(p,R(65,85),R(15,45),R(100,125));T.bees.push({x0:p.x+p.w/2,y:p.y-50,amp:R(70,130),spd:R(1,1.6),ph:R(0,6)})}return next(p,R(62,80),R(15,40),120)}
+  };
+  const run=k=>k==="steps"?M.steps(cur,""):k==="steps_conv"?M.steps(cur,"conv"):k==="steps_ice"?M.steps(cur,"ice"):k==="steps_spike"?M.steps(cur,"spike"):k==="steps_crumble"?M.steps(cur,"crumble"):k.startsWith("cross_")?M.cross(cur,k.slice(6)):M[k](cur);
+  const pool=RPOOLS[s].slice();for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  let k=0;
+  while(room(cur.y)>420){const nc=run(pool[k%pool.length]);k++;
+   if(room(nc.y)<110){T.plats=T.plats.filter(p=>p.id<=cur.id||p.y>=ledgeY+110);break} // safety (rare)
+   cur=nc;if(!mid&&base-cur.y>RSH*.45){mid=true;T.cps.push({id:id++,x:cur.x+cur.w/2,y:cur.y,stage:s})}}
+  // simple steps to ledge
+  while(room(cur.y)>170){cur=next(cur,Math.min(R(65,85),room(cur.y)-80),R(15,45),R(100,125))}
+  const hx=cl(cur.x+cur.w/2+(r()<.5?-1:1)*R(20,80),70,RW-70);
+  if(room(cur.y)>88)cur=mk(cur.x+cur.w/2+(hx-(cur.x+cur.w/2))/2-55,(cur.y+ledgeY)/2,110);
+  const ledge=mk(hx-65,ledgeY,130,{ledge:1,gate:s+1});
   const hw=84,hl=cl(hx-hw/2,8,RW-hw-8);
   T.floors.push({y:top,segs:[[0,hl],[hl+hw,RW]]});
   T.hatches.push({x:hl,w:hw,y:top,stage:s+1,need:s===RNS-1?3:2,ledge:ledge.id});
-  start={x:hl+hw/2,y:top};
-  if(s<RNS-1)T.cps.push({id:id++,x:start.x,y:top,stage:s+1,start:1});
+  start={x:hl+hw/2,y:top};if(s<RNS-1)T.cps.push({id:id++,x:start.x,y:top,stage:s+1,start:1});
  }
- const ft=floorY(RNS);T.finish={x:RW/2,y:ft};T.coins.push({id:id++,x:RW/2-120,y:ft-40},{id:id++,x:RW/2+120,y:ft-40});
+ const ft=floorY(RNS);T.finish={x:RW/2,y:ft};coin(RW/2-120,ft-40);coin(RW/2+120,ft-40);
  return T;
 }
 const RC={T:null,on:false,seed:0,ghosts:new Map(),list:[],tl:-1,fin:0,place:0,parts:[]};
-const RP={x:0,y:0,vx:0,vy:0,ground:null,coy:0,buf:0,dj:false,face:1,dead:0,inv:0,cp:null,jh:false,crumb:{},got:new Set(),gate:{},opened:new Set(),best:0,stg:0,lastDJT:0,ledgeAt:{}};
+const RP={x:0,y:0,vx:0,vy:0,ground:null,coy:0,buf:0,dj:false,face:1,dead:0,inv:0,cp:null,jh:false,crumb:{},got:new Set(),gate:{},opened:new Set(),best:0,stg:0,lastDJT:0,ledgeAt:{},wall:0};
 function raceStage(y){const T=RC.T;for(let s=0;s<T.stages.length;s++){if(y<=T.stages[s].y0+1&&y>T.stages[s].y1)return s}return y<=T.finish.y?RNS:0}
 function raceProg(y){const T=RC.T;return Math.max(0,Math.min(1,(T.H-60-y)/(T.H-60-T.finish.y)))}
 function raceStart(m){
  RC.T=genTower(m.seed);RC.seed=m.seed;RC.on=true;RC.fin=0;RC.place=0;RC.ghosts.clear();RC.list=[];RC.tl=m.time>0?m.time:-1;RC.tlAt=performance.now();
- Object.assign(RP,{vx:0,vy:0,ground:null,dj:false,dead:0,inv:0,crumb:{},got:new Set(),gate:{},opened:new Set(),best:0,stg:0,ledgeAt:{}});
+ Object.assign(RP,{vx:0,vy:0,ground:null,dj:false,dead:0,inv:0,crumb:{},got:new Set(),gate:{},opened:new Set(),best:0,stg:0,ledgeAt:{},wall:0});
  RP.cp=RC.T.cps[0];RP.x=RP.cp.x+(Math.random()-.5)*60;RP.y=RP.cp.y;
  if(m.world){setWorld(m.world)}
  P.e=6;P.playing=true;V.grid=null;document.body.classList.add("racing");
  show("play");$("pAv").innerHTML=skinSVG(P.skin);if(!P.q)nextQ();if(!P.sWord)newSWord();resize();setTimeout(()=>$("cv").focus(),50);
- $("keyHelp").textContent=isTouch?"":"A/D or ←/→ move · W/↑/Space jump · jump again in the air to DOUBLE JUMP (costs 1 ⚡) · 1-4 answer";
- overlay(`<h2>Race to the Top!</h2><p>Climb ${RNS} stages to reach Mr. Moustakas at the top of ${WORLD==="volcano"?"the volcano":WORLD==="space"?"the space tower":"Barnaby's tower"}.</p><p><b>Double jump</b> costs 1 ⚡. Answer questions to earn more. Gates between stages open when you answer questions. Flags are save points.</p>${RC.tl>0?`<p>Time limit: <b>${Math.round(RC.tl/60)} minutes</b></p>`:""}`,4500);
+ $("keyHelp").textContent=isTouch?"":"A/D or ←/→ move · W/↑/Space jump · jump again in the air to DOUBLE JUMP (costs 1 ⚡) · jump off WALL JUMP walls · 1-4 answer";
+ overlay(`<h2>Race to the Top!</h2><p>Climb ${RNS} stages to reach Mr. Moustakas at the top of ${WORLD==="volcano"?"the volcano":WORLD==="space"?"the space tower":"Barnaby's tower"}.</p><p>Watch out for swinging maces, fire bars, cannons, falling rocks, saws and blinking platforms. Ride elevators and fans, and wall-jump up chimneys.</p><p><b>Double jump</b> costs 1 ⚡. Answer questions to earn more. Gates between stages open when you answer questions. 🚩 Flags are save points.</p>${RC.tl>0?`<p>Time limit: <b>${Math.round(RC.tl/60)} minutes</b></p>`:""}`,6000);
 }
 function hatchOpen(h){return RP.opened.has(h.stage)}
-function raceSolid(x,y0,y1,goingDown){ // returns landing surface y between y0..y1 (feet) for one-way & floors
- const T=RC.T,now=performance.now()/1000;let best=null;
- const test=(px,pw,py,obj)=>{if(x+RPH.w/2>px&&x-RPH.w/2<px+pw&&y0<=py+.01&&y1>=py&&(best===null||py<best.y))best={y:py,obj}};
- for(const p of T.plats){if(p.kind==="crumble"&&RP.crumb[p.id]&&RP.crumb[p.id].gone)continue;test(platX(p,now),p.w,p.y,p)}
+function platX(p,t){return p.kind==="move"?p.x+Math.sin(t*p.spd+p.ph)*p.amp:p.x}
+function platY(p,t){return p.kind==="elev"?p.y+Math.sin(t*p.spd+p.ph)*p.amp:p.y}
+function blinkOn(p,t){if(p.kind!=="blink")return true;return((t+p.ph)%p.per)<p.on}
+function raceSolid(x,y0,y1,t){
+ const T=RC.T;let best=null;
+ const test=(px,pw,py,obj,tol)=>{if(x+RPH.w/2>px&&x-RPH.w/2<px+pw&&y0<=py+(tol||.01)&&y1>=py&&(best===null||py<best.y))best={y:py,obj}};
+ for(const p of T.plats){if(p.kind==="crumble"&&RP.crumb[p.id]&&RP.crumb[p.id].gone)continue;if(!blinkOn(p,t))continue;test(platX(p,t),p.w,platY(p,t),p,p.kind==="elev"?12:0)}
  for(const f of T.floors)for(const[a,b]of f.segs)test(a,b-a,f.y,{floor:1});
  for(const h of T.hatches)test(h.x,h.w,h.y,{hatch:h});
- for(const s of T.springs)test(s.x,s.w,s.y-10,{spring:1,y:s.y});
+ for(const w of T.walls)test(w.x,w.w,w.y,{wallTop:1});
+ for(const s of T.springs)test(s.x,s.w,s.y-10,{spring:1});
  return best}
-function platX(p,t){return p.kind==="move"?p.x+Math.sin(t*p.spd+p.ph)*p.amp:p.x}
 function raceDie(why){if(RP.inv>0||RP.dead>0)return;RP.dead=.7;beep("hurt");shakeT=.25;for(let k=0;k<14;k++)RC.parts.push({x:RP.x,y:RP.y-14,vx:(Math.random()-.5)*300,vy:-Math.random()*300,t:.7,c:"#ff5a5f"});if(why)toast(why,1500)}
-function raceRespawn(){const c=RP.cp;RP.x=c.x+(Math.random()-.5)*30;RP.y=c.y;RP.vx=0;RP.vy=0;RP.inv=1;RP.dj=false}
+function raceRespawn(){const c=RP.cp;RP.x=c.x+(Math.random()-.5)*30;RP.y=c.y;RP.vx=0;RP.vy=0;RP.inv=1.2;RP.dj=false;RP.ground=null}
+function maceEnd(m,t){const a=Math.sin(t*m.spd+m.ph)*m.amp;return[m.x+Math.sin(a)*m.len,m.y+Math.cos(a)*m.len]}
+function rockY(k,t){const c=(t+k.ph)%k.per,hang=k.per-.75;if(c<hang)return{y:k.y0,shake:c>hang-.5};const f=c-hang;const y=k.y0+.5*2200*f*f;return{y:Math.min(y,k.y1),fall:1,gone:y>=k.y1}}
+function cannonBalls(c,t){const out=[];const travel=RW/c.spd;for(let k=0;k<3;k++){const ph=((t+c.ph)%c.per)+k*c.per;if(ph<travel){out.push(c.x+c.dir*(20+c.spd*ph))}}return out}
 function raceStep(dt,now){
  const T=RC.T,t=now/1000;
  if(RP.dead>0){RP.dead-=dt;if(RP.dead<=0)raceRespawn();return}
@@ -2056,56 +2105,65 @@ function raceStep(dt,now){
  let mx=0;if(keys.has("KeyA")||keys.has("ArrowLeft"))mx--;if(keys.has("KeyD")||keys.has("ArrowRight"))mx++;mx+=joy.x;mx=Math.max(-1,Math.min(1,mx));
  const jh=keys.has("Space")||keys.has("KeyW")||keys.has("ArrowUp")||keys.has("KeyK")||RC.tj;
  if(jh&&!RP.jh)RP.buf=.13;RP.jh=jh;RP.buf-=dt;
- const acc=RP.ground?RPH.acc:RPH.air;const target=mx*RPH.run;
+ const g0=RP.ground;
+ // ride platforms
+ if(g0&&g0.kind==="move"){RP.x+=platX(g0,t)-platX(g0,t-dt)}
+ if(g0&&g0.kind==="elev"){RP.y=platY(g0,t)}
+ if(g0&&g0.kind==="conv"){RP.x+=g0.dir*85*dt}
+ const ice=g0&&g0.kind==="ice";
+ const acc=g0?(ice?700:RPH.acc):RPH.air;const target=mx*RPH.run;
  if(Math.abs(mx)>.1){RP.vx+=Math.sign(target-RP.vx)*Math.min(Math.abs(target-RP.vx),acc*dt);RP.face=Math.sign(mx)}
- else RP.vx*=RP.ground?Math.max(0,1-dt*14):Math.max(0,1-dt*2);
- // carried by moving platform
- if(RP.ground&&RP.ground.kind==="move"){const dx=platX(RP.ground,t)-platX(RP.ground,t-dt);RP.x+=dx}
- if(RP.ground)RP.coy=.1;else RP.coy-=dt;
+ else RP.vx*=g0?(ice?Math.max(0,1-dt*1.2):Math.max(0,1-dt*14)):Math.max(0,1-dt*2);
+ if(g0)RP.coy=.1;else RP.coy-=dt;
+ // wall contact
+ RP.wall=0;for(const w of T.walls){if(!w.grip)continue;if(RP.y>w.y+6&&RP.y-RPH.h<w.y+w.h){if(Math.abs((RP.x-RPH.w/2)-(w.x+w.w))<3)RP.wall=-1;if(Math.abs((RP.x+RPH.w/2)-w.x)<3)RP.wall=1}}
  if(RP.buf>0){
   if(RP.coy>0){RP.vy=-RPH.jump;RP.ground=null;RP.coy=0;RP.buf=0;RP.dj=false;beep("shot")}
+  else if(RP.wall){RP.vy=-RPH.wallJ;RP.vx=-RP.wall*RPH.wallKick;RP.face=-RP.wall;RP.buf=0;RP.dj=false;beep("shot");for(let k=0;k<6;k++)RC.parts.push({x:RP.x+RP.wall*11,y:RP.y-14,vx:-RP.wall*80,vy:(Math.random()-.5)*80,t:.3,c:"#fff"})}
   else if(!RP.dj){if(P.e>=1){P.e-=1;RP.vy=-RPH.dj;RP.dj=true;RP.buf=0;beep("good");for(let k=0;k<8;k++)RC.parts.push({x:RP.x,y:RP.y,vx:(Math.random()-.5)*160,vy:Math.random()*120,t:.4,c:"#7cc8f5"})}
    else{RP.buf=0;if(now-RP.lastDJT>1500){RP.lastDJT=now;toast("Out of ⚡! Answer a question to double jump.",1800);beep("bad")}}}
  }
- if(!jh&&RP.vy<-300)RP.vy+=RPH.g*dt*1.2; // short hop
+ if(RP.vy>=0)RP.boost=0;if(!jh&&!RP.boost&&RP.vy<-300)RP.vy+=RPH.g*dt*1.3;
  RP.vy=Math.min(RPH.maxFall,RP.vy+RPH.g*dt);
- const oy=RP.y;RP.x+=RP.vx*dt;RP.x=Math.max(RPH.w/2,Math.min(RW-RPH.w/2,RP.x));
+ if(RP.wall&&RP.vy>130&&mx*RP.wall>0)RP.vy=130; // wall slide
+ // fans
+ for(const f of T.fans)if(RP.x>f.x&&RP.x<f.x+f.w&&RP.y>f.y1&&RP.y-RPH.h<f.y0){RP.vy=Math.max(-470,RP.vy-4200*dt);RP.dj=false;RP.boost=1}
+ const oy=RP.y,ox=RP.x;RP.x+=RP.vx*dt;RP.x=Math.max(RPH.w/2,Math.min(RW-RPH.w/2,RP.x));
+ // walls horizontal
+ for(const w of T.walls){if(RP.y>w.y+2&&RP.y-RPH.h<w.y+w.h&&RP.x+RPH.w/2>w.x&&RP.x-RPH.w/2<w.x+w.w){if(ox<=w.x+w.w/2)RP.x=w.x-RPH.w/2;else RP.x=w.x+w.w+RPH.w/2;RP.vx=0}}
  let ny=RP.y+RP.vy*dt;
- // ceiling: closed hatches + floors from below
  if(RP.vy<0){const head0=oy-RPH.h,head1=ny-RPH.h;
-  const hit=(a,w,fy)=>RP.x+RPH.w/2>a&&RP.x-RPH.w/2<a+w&&head0>=fy+20&&head1<fy+20;
-  for(const f of T.floors)for(const[a,b]of f.segs)if(hit(a,b-a,f.y)){ny=f.y+20+RPH.h;RP.vy=0}
-  for(const h of T.hatches)if(!hatchOpen(h)&&hit(h.x,h.w,h.y)){ny=h.y+20+RPH.h;RP.vy=0;if(now-(RP.lastHatch||0)>1500){RP.lastHatch=now;toast(`The gate is locked! Answer ${h.need} questions while you stand on the ledge below.`,2500)}}}
+  const hit=(a,w,fy)=>RP.x+RPH.w/2>a&&RP.x-RPH.w/2<a+w&&head0>=fy-.01&&head1<fy;
+  for(const f of T.floors)for(const[a,b]of f.segs)if(hit(a,b-a,f.y+20)){ny=f.y+20+RPH.h;RP.vy=0}
+  for(const h of T.hatches)if(!hatchOpen(h)&&hit(h.x,h.w,h.y+20)){ny=h.y+20+RPH.h;RP.vy=0;if(now-(RP.lastHatch||0)>1500){RP.lastHatch=now;toast(`The gate is locked! Answer ${h.need} questions while you stand on the ledge below.`,2500)}}
+  for(const w of T.walls)if(hit(w.x,w.w,w.y+w.h)){ny=w.y+w.h+RPH.h;RP.vy=0}}
  RP.ground=null;
- if(RP.vy>=0){const L=raceSolid(RP.x,oy,ny);if(L){ny=L.y;if(L.obj.spring){RP.vy=-1180;RP.dj=false;beep("win");ny=L.y-1}else{RP.vy=0;RP.ground=L.obj.floor||L.obj.hatch?{kind:"floor"}:L.obj;RP.dj=false}}}
+ if(RP.vy>=0){const L=raceSolid(RP.x,oy,ny,t);if(L){ny=L.y;if(L.obj.spring){RP.vy=-RPH.spring;RP.boost=1;RP.dj=false;beep("win");ny=L.y-1}else{RP.vy=0;RP.ground=L.obj.floor||L.obj.hatch||L.obj.wallTop?{kind:"floor"}:L.obj;RP.dj=false}}}
  RP.y=ny;
- // crumble
  if(RP.ground&&RP.ground.kind==="crumble"){const c=RP.crumb[RP.ground.id]||(RP.crumb[RP.ground.id]={t:0});if(!c.t)c.t=now}
- for(const id in RP.crumb){const c=RP.crumb[id];if(c.t&&!c.gone&&now-c.t>480){c.gone=now}if(c.gone&&now-c.gone>3000)delete RP.crumb[id]}
- // ledge for gates
+ for(const id in RP.crumb){const c=RP.crumb[id];if(c.t&&!c.gone&&now-c.t>520){c.gone=now}if(c.gone&&now-c.gone>3000)delete RP.crumb[id]}
  if(RP.ground&&RP.ground.ledge&&!RP.ledgeAt[RP.ground.gate]){RP.ledgeAt[RP.ground.gate]=1;RP.gate[RP.ground.gate]=RP.gate[RP.ground.gate]||0;const h=T.hatches[RP.ground.gate-1];if(!hatchOpen(h))toast(`Gate! Answer ${h.need} questions correctly to open it.`,3000)}
- // checkpoints
- for(const c of T.cps)if(c!==RP.cp&&Math.abs(c.x-RP.x)<40&&Math.abs(c.y-RP.y)<6&&RP.ground&&(c.y<RP.cp.y||c.stage>RP.cp.stage)){RP.cp=c;toast("🚩 Save point!",1400);beep("coin")}
+ for(const c of T.cps)if(c!==RP.cp&&Math.abs(c.x-RP.x)<45&&Math.abs(c.y-RP.y)<6&&RP.ground&&(c.y<RP.cp.y)){RP.cp=c;toast("🚩 Save point!",1400);beep("coin")}
  // hazards
  if(RP.inv<=0){
-  for(const s of T.spikes)if(RP.x+RPH.w/2-4>s.x&&RP.x-RPH.w/2+4<s.x+s.w&&RP.y>s.y-14&&RP.y-RPH.h<s.y){raceDie("Ouch! Spikes!");return}
-  for(const b of T.bees){const bx=b.x0+Math.sin(t*b.spd+b.ph)*b.amp;if(hyp(bx-RP.x,b.y-(RP.y-14))<24){raceDie(WORLD==="space"?"Zapped by a drone!":WORLD==="volcano"?"A fire bat got you!":"Stung by a bee!");return}}
-  for(const s of T.saws){const sx=s.x0+Math.sin(t*s.spd+s.ph)*s.amp;if(hyp(sx-RP.x,s.y-(RP.y-14))<s.r+11){raceDie("Watch out for the saw!");return}}
+  const px=RP.x,py=RP.y-14,hitC=(x,y,r)=>hyp(x-px,y-py)<r+10;
+  for(const s of T.spikes)if(px+7>s.x&&px-7<s.x+s.w&&RP.y>s.y-14&&RP.y-RPH.h<s.y){raceDie("Ouch! Spikes!");return}
+  for(const b of T.bees){const bx=b.vert?b.x0:b.x0+Math.sin(t*b.spd+b.ph)*b.amp,by=b.vert?b.y+Math.sin(t*b.spd+b.ph)*b.amp:b.y;if(hitC(bx,by,12)){raceDie(WORLD==="space"?"Zapped by a drone!":WORLD==="volcano"?"A fire bat got you!":"Stung by a bee!");return}}
+  for(const s of T.saws){const sx=s.x0+Math.sin(t*s.spd+s.ph)*s.amp;if(hitC(sx,s.y,s.r)){raceDie("Watch out for the saw!");return}}
+  for(const m of T.maces){const[mx2,my2]=maceEnd(m,t);if(hitC(mx2,my2,m.r)){raceDie("Bonk! Swinging mace!");return}}
+  for(const b of T.bars){const a=t*b.spd+b.ph;for(let k=1;k<=5;k++){const d=b.len*k/5;if(hitC(b.x+Math.cos(a)*d,b.y+Math.sin(a)*d,7)){raceDie("Too hot! Fire bar!");return}}}
+  for(const k of T.rocks){const s=rockY(k,t);if(s.fall&&!s.gone&&hitC(k.x,s.y,13)){raceDie("Look up! Falling rock!");return}}
+  for(const c of T.cannons)for(const bx of cannonBalls(c,t))if(hitC(bx,c.y,9)){raceDie("Cannonball!");return}
  }
- if(RP.y>RP.cp.y+700&&!RP.ground)raceDie("");
- // coins
+ if(RP.y>RP.cp.y+600&&!RP.ground)raceDie("");
  for(const c of T.coins)if(!RP.got.has(c.id)&&hyp(c.x-RP.x,c.y-(RP.y-14))<26){RP.got.add(c.id);P.c++;addXP(1);beep("coin");RC.parts.push({x:c.x,y:c.y,vx:0,vy:-60,t:.5,c:"#ffd43b",txt:"+1"})}
- // stage + progress
  const st=raceStage(RP.y);if(st>RP.stg){RP.stg=st;if(st<RNS){toast(`Stage ${st+1}: ${RNAMES[WORLD][st]}!`,2500);addXP(20)}}
  RP.best=Math.max(RP.best,raceProg(RP.y));
- // finish
  if(!RC.fin&&RP.y<=T.finish.y+2&&Math.abs(RP.x-T.finish.x)<70){RC.fin=1;addXP(100);beep("win");send({t:"rp",x:Math.round(RP.x),y:Math.round(RP.y),st:RNS,h:1000,f:1});overlay(`<h2>You made it to the top!</h2><p>Mr. Moustakas is free! Wait to see your place…</p>`,3500)}
 }
-function raceCorrect(){ // called on each correct answer
- const T=RC.T;if(!T)return;for(const h of T.hatches){if(hatchOpen(h))continue;if(RP.ledgeAt[h.stage]){RP.gate[h.stage]=(RP.gate[h.stage]||0)+1;if(RP.gate[h.stage]>=h.need){RP.opened.add(h.stage);toast("🔓 The gate is open! Jump up through it!",2500);beep("win")}else toast(`Gate: ${RP.gate[h.stage]}/${h.need} questions`,1500)}}}
+function raceCorrect(){const T=RC.T;if(!T)return;for(const h of T.hatches){if(hatchOpen(h))continue;if(RP.ledgeAt[h.stage]){RP.gate[h.stage]=(RP.gate[h.stage]||0)+1;if(RP.gate[h.stage]>=h.need){RP.opened.add(h.stage);toast("🔓 The gate is open! Jump up through it!",2500);beep("win")}else toast(`Gate: ${RP.gate[h.stage]}/${h.need} questions`,1500)}}}
 function raceFrame(dt,now){
- if(!P.paused)raceStep(dt,now);
- // ghosts interpolate
+ if(!P.paused){const n=dt>1/60?2:1;for(let i=0;i<n;i++)raceStep(dt/n,now-(n-1-i)*dt/n*1000)}
  for(const g of RC.ghosts.values()){g.x+=(g.tx-g.x)*Math.min(1,dt*10);g.y+=(g.ty-g.y)*Math.min(1,dt*10)}
  for(const p of RC.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=600*dt;p.t-=dt}RC.parts=RC.parts.filter(p=>p.t>0);
  drawRace(cx2,now);
@@ -2115,62 +2173,76 @@ function raceFrame(dt,now){
 function raceHud(){
  $("enTxt").textContent=P.e;$("coTxt").textContent=P.c;
  const tl=RC.tl>=0?Math.max(0,RC.tl-(performance.now()-RC.tlAt)/1000):-1;
- const mine=RP.best;const ahead=RC.list.filter(x=>x[0]!==V.myN&&(x[5]||x[4]/1000>mine)).length;
+ const mine=RP.best;const ahead=RC.list.filter(x=>Array.isArray(x)&&x[0]!==V.myN&&(x[5]||x[4]/1000>mine)).length;
  $("objTxt").textContent=`${tl>=0?"⏱ "+Math.floor(tl/60)+":"+String(Math.floor(tl%60)).padStart(2,"0")+" · ":""}Stage ${Math.min(RNS,RP.stg+1)}/${RNS} · ${Math.round(mine*100)}% · ${RC.fin?"FINISHED":"Place "+(ahead+1)+" of "+Math.max(1,RC.list.length)}`;
  $("gearTxt").textContent="";
  const h=RC.T&&RC.T.hatches.find(h=>RP.ledgeAt[h.stage]&&!hatchOpen(h));const sb=$("stationBox");
- if(h){sb.textContent=`🔒 Gate to Stage ${h.stage+1<=RNS?Math.min(RNS,h.stage+1):"the top"}: answer ${h.need-(RP.gate[h.stage]||0)} more question${h.need-(RP.gate[h.stage]||0)===1?"":"s"} to open it.`;sb.classList.remove("hide")}else sb.classList.add("hide");
+ if(h){const left=h.need-(RP.gate[h.stage]||0);sb.textContent=`🔒 Gate: answer ${left} more question${left===1?"":"s"} to open it.`;sb.classList.remove("hide")}else sb.classList.add("hide");
  $("pane-q").classList.remove("qlocked");
  if($("pAv").dataset.k!==P.skin+"r"){$("pAv").dataset.k=P.skin+"r";$("pAv").innerHTML=skinSVG(P.skin)}
 }
 function drawRace(ctx,now){
  const T=RC.T,th=RTHEME[WORLD]||RTHEME.castle,t=now/1000,dpr=cam.dpr||1;
- const W_=cam.w,H_=cam.h;const s=Math.min(W_/(RW+60),H_/430);
- const cy=Math.max(H_/2/s,Math.min(T.H-H_/2/s,RP.y-40)),ox=W_/2-RW/2*s;
+ const W_=cam.w,H_=cam.h;const s=Math.min(W_/(RW+60),H_/440);
+ const cy=Math.max(H_/2/s,Math.min(T.H-H_/2/s,RP.y-50)),ox=W_/2-RW/2*s;
  ctx.setTransform(dpr,0,0,dpr,0,0);
- const g=ctx.createLinearGradient(0,0,0,H_);const k=1-raceProg(cy);
- g.addColorStop(0,th.sky2);g.addColorStop(1,th.sky1);ctx.fillStyle=g;ctx.fillRect(0,0,W_,H_);
+ const g=ctx.createLinearGradient(0,0,0,H_);g.addColorStop(0,th.sky2);g.addColorStop(1,th.sky1);ctx.fillStyle=g;ctx.fillRect(0,0,W_,H_);
  if(WORLD==="space"){ctx.fillStyle="#fff";for(let i=0;i<70;i++){const sx=(i*137.5)%W_,sy=((i*251+cy*s*.2)%H_+H_)%H_;ctx.globalAlpha=.3+.7*((i*7)%10)/10;ctx.fillRect(sx,sy,1.6,1.6)}ctx.globalAlpha=1}
+ else{ctx.fillStyle="rgba(255,255,255,.12)";for(let i=0;i<6;i++){const cx0=((i*211+t*8)%(W_+200))-100,cy0=((i*97-cy*s*.15)%H_+H_)%H_;ctx.beginPath();ctx.ellipse(cx0,cy0,60,18,0,0,7);ctx.fill()}}
  ctx.setTransform(s*dpr,0,0,s*dpr,ox*dpr,(H_/2-cy*s)*dpr);
- const vy0=cy-H_/2/s-40,vy1=cy+H_/2/s+40;const vis=y=>y>vy0&&y<vy1;
- // side walls
+ const vy0=cy-H_/2/s-60,vy1=cy+H_/2/s+60;const vis=y=>y>vy0&&y<vy1;
  ctx.fillStyle=th.wall;ctx.fillRect(-400,vy0,400,vy1-vy0);ctx.fillRect(RW,vy0,400,vy1-vy0);
- ctx.fillStyle=th.wall2;for(let y=Math.floor(vy0/32)*32;y<vy1;y+=32){for(const x0 of[-400,RW]){for(let x=x0+((y/32)%2?16:0);x<x0+400;x+=32)ctx.fillRect(x,y,30,1.5);}}
+ ctx.fillStyle=th.wall2;for(let y=Math.floor(vy0/32)*32;y<vy1;y+=32){for(const x0 of[-400,RW]){for(let x=x0+((y/32)%2?16:0);x<x0+400;x+=32)ctx.fillRect(x,y,30,1.5)}}
  ctx.fillStyle="rgba(0,0,0,.25)";ctx.fillRect(-14,vy0,14,vy1-vy0);ctx.fillRect(RW,vy0,14,vy1-vy0);
- // stage labels
  ctx.font="bold 22px Nunito,sans-serif";ctx.textAlign="left";
- T.stages.forEach((st,i)=>{if(vis(st.y0-40)){ctx.fillStyle="rgba(255,255,255,.55)";ctx.fillText(`Stage ${i+1}: ${RNAMES[WORLD][i]}`,14,st.y0-RSH+0+200>0?st.y0-110:st.y0-110)}});
+ T.stages.forEach((st,i)=>{if(vis(st.y0-90)){ctx.fillStyle="rgba(255,255,255,.6)";ctx.fillText(`Stage ${i+1}: ${RNAMES[WORLD][i]}`,14,st.y0-90)}});
+ for(const sg of T.signs){if(!vis(sg.y))continue;ctx.font="bold 15px Nunito,sans-serif";ctx.textAlign="center";ctx.lineWidth=4;ctx.strokeStyle="rgba(0,0,0,.6)";ctx.strokeText(sg.t,sg.x,sg.y+4);ctx.fillStyle="#ffd43b";ctx.fillText(sg.t,sg.x,sg.y+4)}
+ // fans
+ for(const f of T.fans){if(!vis(f.y0)&&!vis(f.y1))continue;ctx.fillStyle="rgba(180,230,255,.13)";ctx.fillRect(f.x,f.y1,f.w,f.y0-f.y1);ctx.strokeStyle="rgba(255,255,255,.45)";ctx.lineWidth=2;for(let k=0;k<6;k++){const yy=f.y0-((t*260+k*50)%(f.y0-f.y1));ctx.beginPath();ctx.moveTo(f.x+10+k*9%50,yy);ctx.lineTo(f.x+10+k*9%50,yy-18);ctx.stroke()}
+  ctx.fillStyle="#495057";ctx.fillRect(f.x-4,f.y0-2,f.w+8,10);ctx.save();ctx.translate(f.x+f.w/2,f.y0+3);ctx.scale(1,.3);ctx.rotate(t*12);ctx.fillStyle="#ced4da";for(let k=0;k<3;k++){ctx.rotate(2.09);ctx.beginPath();ctx.ellipse(16,0,16,6,0,0,7);ctx.fill()}ctx.restore()}
  // floors & hatches
  for(const f of T.floors){if(!vis(f.y))continue;for(const[a,b]of f.segs){ctx.fillStyle=th.floor;ctx.fillRect(a,f.y,b-a,22);ctx.fillStyle="rgba(255,255,255,.18)";ctx.fillRect(a,f.y,b-a,3);ctx.fillStyle="rgba(0,0,0,.25)";for(let x=a;x<b;x+=32)ctx.fillRect(x,f.y+3,1.5,19)}}
  for(const h of T.hatches){if(!vis(h.y))continue;const o=hatchOpen(h);ctx.fillStyle=o?"rgba(80,200,120,.35)":"#b5179e";ctx.fillRect(h.x,h.y+(o?0:2),h.w,o?6:18);if(!o){ctx.fillStyle="#ffd43b";ctx.font="bold 16px Nunito,sans-serif";ctx.textAlign="center";ctx.fillText("🔒 "+(RP.gate[h.stage]||0)+"/"+h.need,h.x+h.w/2,h.y+50)}}
+ // walls
+ for(const w of T.walls){if(!vis(w.y)&&!vis(w.y+w.h))continue;ctx.fillStyle=th.wall;ctx.fillRect(w.x,w.y,w.w,w.h);ctx.fillStyle=th.acc;for(let y=w.y+8;y<w.y+w.h;y+=18){ctx.fillRect(w.x+3,y,w.w-6,4)}ctx.fillStyle="rgba(255,255,255,.2)";ctx.fillRect(w.x,w.y,w.w,3)}
  // platforms
- for(const p of T.plats){if(!vis(p.y))continue;const c=p.kind==="crumble"?RP.crumb[p.id]:null;if(c&&c.gone)continue;let x=platX(p,t),y=p.y;if(c&&c.t){x+=Math.sin(now/25)*2}
-  ctx.fillStyle=p.kind==="crumble"?th.cr:p.kind==="move"?th.acc:th.plat;ctx.beginPath();ctx.roundRect(x,y,p.w,14,5);ctx.fill();ctx.fillStyle=th.plat2;ctx.fillRect(x+3,y+10,p.w-6,4);
-  if(p.kind==="crumble"){ctx.strokeStyle="rgba(0,0,0,.35)";ctx.lineWidth=1.5;ctx.beginPath();for(let q=x+14;q<x+p.w;q+=22){ctx.moveTo(q,y);ctx.lineTo(q-5,y+14)}ctx.stroke()}
-  if(p.kind==="move"){ctx.fillStyle="rgba(0,0,0,.3)";ctx.beginPath();ctx.moveTo(x+8,y+7);ctx.lineTo(x+16,y+3);ctx.lineTo(x+16,y+11);ctx.moveTo(x+p.w-8,y+7);ctx.lineTo(x+p.w-16,y+3);ctx.lineTo(x+p.w-16,y+11);ctx.fill()}
-  if(p.ledge){ctx.fillStyle="#b5179e";ctx.fillRect(x,y-3,p.w,3)}}
+ for(const p of T.plats){const py=platY(p,t);if(!vis(py))continue;const c=p.kind==="crumble"?RP.crumb[p.id]:null;if(c&&c.gone)continue;let x=platX(p,t);if(c&&c.t)x+=Math.sin(now/25)*2;
+  if(p.kind==="blink"){const on=blinkOn(p,t);const cyc=(t+p.ph)%p.per;if(!on){ctx.strokeStyle="rgba(255,255,255,.35)";ctx.setLineDash([5,5]);ctx.lineWidth=2;ctx.strokeRect(x,py,p.w,12);ctx.setLineDash([]);continue}ctx.globalAlpha=cyc>p.on-.6&&Math.floor(now/90)%2?.35:1}
+  if(p.kind==="elev"){ctx.strokeStyle="rgba(0,0,0,.25)";ctx.lineWidth=2;ctx.setLineDash([4,6]);ctx.beginPath();ctx.moveTo(x+p.w/2,p.y-p.amp);ctx.lineTo(x+p.w/2,p.y+p.amp);ctx.stroke();ctx.setLineDash([])}
+  if(p.kind==="move"){ctx.strokeStyle="rgba(0,0,0,.25)";ctx.lineWidth=2;ctx.setLineDash([4,6]);ctx.beginPath();ctx.moveTo(p.x-p.amp+p.w/2,py+7);ctx.lineTo(p.x+p.amp+p.w/2,py+7);ctx.stroke();ctx.setLineDash([])}
+  const col=p.kind==="crumble"?th.cr:p.kind==="ice"?"#a5d8ff":p.kind==="blink"?"#c77dff":p.kind==="move"||p.kind==="elev"?th.acc:p.kind==="conv"?"#495057":th.plat;
+  ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(x,py,p.w,14,5);ctx.fill();ctx.fillStyle=p.kind==="ice"?"#74c0fc":th.plat2;ctx.fillRect(x+3,py+10,p.w-6,4);
+  if(p.kind==="ice"){ctx.fillStyle="rgba(255,255,255,.7)";ctx.fillRect(x+6,py+3,p.w*.4,2)}
+  if(p.kind==="conv"){ctx.fillStyle="#ffd43b";const off=((t*85*p.dir)%16+16)%16;for(let q=x+off;q<x+p.w-8;q+=16){ctx.beginPath();if(p.dir>0){ctx.moveTo(q,py+3);ctx.lineTo(q+6,py+7);ctx.lineTo(q,py+11)}else{ctx.moveTo(q+6,py+3);ctx.lineTo(q,py+7);ctx.lineTo(q+6,py+11)}ctx.fill()}}
+  if(p.kind==="crumble"){ctx.strokeStyle="rgba(0,0,0,.35)";ctx.lineWidth=1.5;ctx.beginPath();for(let q=x+14;q<x+p.w;q+=22){ctx.moveTo(q,py);ctx.lineTo(q-5,py+14)}ctx.stroke()}
+  if(p.ledge){ctx.fillStyle="#b5179e";ctx.fillRect(x,py-3,p.w,3)}ctx.globalAlpha=1}
  for(const sp of T.spikes){if(!vis(sp.y))continue;ctx.fillStyle=th.sp;ctx.beginPath();for(let x=sp.x;x<sp.x+sp.w-1;x+=12){ctx.moveTo(x,sp.y);ctx.lineTo(x+6,sp.y-13);ctx.lineTo(x+12,sp.y)}ctx.fill()}
- for(const sg of T.springs){if(!vis(sg.y))continue;ctx.fillStyle="#e5383b";ctx.fillRect(sg.x,sg.y-10,sg.w,5);ctx.strokeStyle="#adb5bd";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sg.x+4,sg.y);for(let q=0;q<4;q++)ctx.lineTo(sg.x+(q%2?4:20),sg.y-2-q*2);ctx.stroke()}
- for(const b of T.bees){if(!vis(b.y))continue;const bx=b.x0+Math.sin(t*b.spd+b.ph)*b.amp;drawAltBee(ctx,bx,b.y,now)}
- for(const sw of T.saws){if(!vis(sw.y))continue;const sx=sw.x0+Math.sin(t*sw.spd+sw.ph)*sw.amp;ctx.strokeStyle="rgba(0,0,0,.3)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sw.x0-sw.amp,sw.y);ctx.lineTo(sw.x0+sw.amp,sw.y);ctx.stroke();ctx.save();ctx.translate(sx,sw.y);ctx.rotate(t*10);ctx.fillStyle="#ced4da";ctx.beginPath();for(let q=0;q<12;q++){const a=q*Math.PI/6;ctx.lineTo(Math.cos(a)*sw.r,Math.sin(a)*sw.r);ctx.lineTo(Math.cos(a+.26)*(sw.r-6),Math.sin(a+.26)*(sw.r-6))}ctx.fill();ctx.fillStyle="#495057";ctx.beginPath();ctx.arc(0,0,5,0,7);ctx.fill();ctx.restore()}
+ for(const sg of T.springs){if(!vis(sg.y))continue;ctx.strokeStyle="#adb5bd";ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(sg.x+4,sg.y);for(let q=0;q<4;q++)ctx.lineTo(sg.x+(q%2?4:22),sg.y-2-q*2.2);ctx.stroke();ctx.fillStyle="#e5383b";ctx.fillRect(sg.x,sg.y-12,sg.w,5)}
+ for(const b of T.bees){if(!vis(b.y))continue;drawAltBee(ctx,b.vert?b.x0:b.x0+Math.sin(t*b.spd+b.ph)*b.amp,b.vert?b.y+Math.sin(t*b.spd+b.ph)*b.amp:b.y,now)}
+ for(const sw of T.saws){if(!vis(sw.y))continue;const sx=sw.x0+Math.sin(t*sw.spd+sw.ph)*sw.amp;ctx.strokeStyle="rgba(0,0,0,.35)";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(sw.x0-sw.amp,sw.y);ctx.lineTo(sw.x0+sw.amp,sw.y);ctx.stroke();ctx.save();ctx.translate(sx,sw.y);ctx.rotate(t*10);ctx.fillStyle="#ced4da";ctx.beginPath();for(let q=0;q<12;q++){const a=q*Math.PI/6;ctx.lineTo(Math.cos(a)*sw.r,Math.sin(a)*sw.r);ctx.lineTo(Math.cos(a+.26)*(sw.r-6),Math.sin(a+.26)*(sw.r-6))}ctx.fill();ctx.fillStyle="#495057";ctx.beginPath();ctx.arc(0,0,5,0,7);ctx.fill();ctx.restore()}
+ for(const m of T.maces){if(!vis(m.y)&&!vis(m.y+m.len))continue;const[ex,ey]=maceEnd(m,t);ctx.strokeStyle="#6c757d";ctx.lineWidth=3;ctx.setLineDash([6,3]);ctx.beginPath();ctx.moveTo(m.x,m.y);ctx.lineTo(ex,ey);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle="#495057";ctx.beginPath();ctx.arc(m.x,m.y,6,0,7);ctx.fill();
+  ctx.fillStyle="#343a40";ctx.beginPath();for(let q=0;q<8;q++){const a=q*Math.PI/4;ctx.lineTo(ex+Math.cos(a)*(m.r+7),ey+Math.sin(a)*(m.r+7));ctx.lineTo(ex+Math.cos(a+.39)*m.r,ey+Math.sin(a+.39)*m.r)}ctx.fill();ctx.fillStyle="#6c757d";ctx.beginPath();ctx.arc(ex,ey,m.r-3,0,7);ctx.fill()}
+ for(const b of T.bars){if(!vis(b.y))continue;const a=t*b.spd+b.ph;ctx.fillStyle="#495057";ctx.fillRect(b.x-9,b.y-9,18,18);for(let k=1;k<=5;k++){const d=b.len*k/5,x=b.x+Math.cos(a)*d,y=b.y+Math.sin(a)*d;ctx.fillStyle=th.fire;ctx.beginPath();ctx.arc(x,y,8,0,7);ctx.fill();ctx.fillStyle="rgba(255,255,200,.8)";ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fill()}}
+ for(const k of T.rocks){if(!vis(k.y0)&&!vis(k.y1))continue;ctx.fillStyle=th.wall2;ctx.fillRect(k.x-22,k.y0-26,44,10);const st=rockY(k,t);if(st.gone)continue;const sx=st.shake?Math.sin(now/30)*2:0;
+  if(st.fall){ctx.strokeStyle="rgba(255,255,255,.25)";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(k.x,st.y-40);ctx.lineTo(k.x,st.y-14);ctx.stroke()}
+  ctx.fillStyle=WORLD==="space"?"#6c757d":WORLD==="volcano"?"#3a3330":"#868e96";ctx.beginPath();ctx.moveTo(k.x-14+sx,st.y-14);ctx.lineTo(k.x+14+sx,st.y-14);ctx.lineTo(k.x+sx,st.y+14);ctx.fill();if(WORLD==="volcano"){ctx.fillStyle="#ff6d00";ctx.beginPath();ctx.arc(k.x+sx,st.y-6,4,0,7);ctx.fill()}
+  if(!st.fall){ctx.fillStyle="rgba(255,80,80,.35)";ctx.beginPath();ctx.ellipse(k.x,k.y1-2,18,4,0,0,7);ctx.fill()}}
+ for(const c of T.cannons){if(!vis(c.y))continue;ctx.fillStyle="#343a40";ctx.save();ctx.translate(c.x,c.y);ctx.scale(c.dir,1);ctx.fillRect(-10,-10,30,20);ctx.fillStyle="#212529";ctx.fillRect(14,-7,10,14);ctx.restore();
+  for(const bx of cannonBalls(c,t)){ctx.fillStyle="#212529";ctx.beginPath();ctx.arc(bx,c.y,9,0,7);ctx.fill();ctx.fillStyle="rgba(255,255,255,.4)";ctx.beginPath();ctx.arc(bx-3,c.y-3,3,0,7);ctx.fill()}}
  for(const c of T.coins){if(RP.got.has(c.id)||!vis(c.y))continue;const sq=Math.abs(Math.sin(t*3+c.id));ctx.fillStyle="#ffd43b";ctx.beginPath();ctx.ellipse(c.x,c.y,8*sq+1,8,0,0,7);ctx.fill();ctx.strokeStyle="#b8860b";ctx.lineWidth=2;ctx.stroke()}
  for(const c of T.cps){if(!vis(c.y))continue;const on=c===RP.cp;ctx.fillStyle="#495057";ctx.fillRect(c.x-2,c.y-44,4,44);ctx.fillStyle=on?"#2dc653":"#adb5bd";ctx.beginPath();ctx.moveTo(c.x+2,c.y-44);ctx.lineTo(c.x+28,c.y-36+Math.sin(t*4)*2);ctx.lineTo(c.x+2,c.y-28);ctx.fill()}
- // finish: Mr M cage
  {const f=T.finish;if(vis(f.y)){ctx.fillStyle="#2dc653";ctx.fillRect(f.x-90,f.y-4,180,4);if(mrmImg.complete){ctx.save();ctx.beginPath();ctx.arc(f.x,f.y-56,36,0,7);ctx.clip();ctx.drawImage(mrmImg,f.x-36,f.y-92,72,72);ctx.restore()}
   if(!RC.fin){ctx.strokeStyle="#adb5bd";ctx.lineWidth=4;for(let q=-40;q<=40;q+=16){ctx.beginPath();ctx.moveTo(f.x+q,f.y-100);ctx.lineTo(f.x+q,f.y);ctx.stroke()}ctx.beginPath();ctx.arc(f.x,f.y-100,40,Math.PI,0);ctx.stroke()}
   ctx.fillStyle="#fff";ctx.font="bold 20px Nunito,sans-serif";ctx.textAlign="center";ctx.fillText(RC.fin?"FREE!":"FINISH",f.x,f.y-112)}}
- // ghosts
  ctx.font="bold 12px Nunito,sans-serif";ctx.textAlign="center";
  for(const g2 of RC.ghosts.values()){if(!vis(g2.y))continue;const im=charImg(g2.skin||"honu",0);ctx.globalAlpha=.45;if(im.complete)ctx.drawImage(im,g2.x-17,g2.y-34,34,34);ctx.globalAlpha=.8;ctx.fillStyle="#fff";ctx.strokeStyle="#000";ctx.lineWidth=3;ctx.strokeText(g2.name,g2.x,g2.y-38);ctx.fillText(g2.name,g2.x,g2.y-38);ctx.globalAlpha=1}
- // me
- if(RP.dead<=0&&!(RP.inv>0&&Math.floor(now/80)%2)){const im=charImg(P.skin,0);ctx.save();ctx.translate(RP.x,RP.y);const sq=RP.ground?1:RP.vy<0?1.1:.95;ctx.scale(RP.face<0?-1/sq:1/sq,sq);if(im.complete)ctx.drawImage(im,-19,-38,38,38);ctx.restore();
+ if(RP.dead<=0&&!(RP.inv>0&&Math.floor(now/80)%2)){const im=charImg(P.skin,0);ctx.save();ctx.translate(RP.x,RP.y);const sq=RP.ground?1:RP.vy<0?1.08:.95;ctx.scale(RP.face<0?-1/sq:1/sq,sq);if(im.complete)ctx.drawImage(im,-19,-38,38,38);ctx.restore();
   ctx.fillStyle="#fff";ctx.strokeStyle="#000";ctx.lineWidth=3;ctx.font="bold 13px Nunito,sans-serif";ctx.strokeText(P.name,RP.x,RP.y-42);ctx.fillText(P.name,RP.x,RP.y-42);
   if(!RP.ground&&!RP.dj&&P.e>=1){ctx.fillStyle="rgba(124,200,245,.8)";ctx.beginPath();ctx.arc(RP.x,RP.y+6,4,0,7);ctx.fill()}}
  for(const p of RC.parts){ctx.globalAlpha=Math.max(0,p.t*1.5);if(p.txt){ctx.fillStyle=p.c;ctx.font="bold 14px Nunito,sans-serif";ctx.fillText(p.txt,p.x,p.y)}else{ctx.fillStyle=p.c;ctx.fillRect(p.x-2,p.y-2,4,4)}}ctx.globalAlpha=1;
- // progress bar on right
  ctx.setTransform(dpr,0,0,dpr,0,0);const bx=W_-26,by=20,bh=H_-60;ctx.fillStyle="rgba(0,0,0,.35)";ctx.beginPath();ctx.roundRect(bx,by,12,bh,6);ctx.fill();
  for(let i=1;i<RNS;i++){ctx.fillStyle="rgba(255,255,255,.4)";ctx.fillRect(bx-3,by+bh-bh*i/RNS,18,2)}
- for(const g2 of RC.ghosts.values()){ctx.fillStyle="rgba(255,255,255,.7)";ctx.beginPath();ctx.arc(bx+6,by+bh-bh*g2.h,4,0,7);ctx.fill()}
+ for(const g2 of RC.ghosts.values()){ctx.fillStyle="rgba(255,255,255,.7)";ctx.beginPath();ctx.arc(bx+6,by+bh-bh*(g2.h||0),4,0,7);ctx.fill()}
  ctx.fillStyle="#ffd43b";ctx.strokeStyle="#000";ctx.lineWidth=2;ctx.beginPath();ctx.arc(bx+6,by+bh-bh*raceProg(RP.y),7,0,7);ctx.fill();ctx.stroke();
  if(P.paused){ctx.fillStyle="rgba(0,0,0,.4)";ctx.fillRect(0,0,W_,H_)}
 }
@@ -2208,7 +2280,7 @@ const me=store.get("bbr-me");if(me){$("jName").value=me.name||"";P.skin=me.skin|
 buildSkins();buildSets();buildTopics();applyA11y();ACC.resume();{const c=store.get("bbr-cls");if(c)$("aCls").value=c}
 if(location.hash==="#join")$("goJoin").click();if(location.hash==="#host")$("goHost").click();
 loadFirebase();
-window.__game={RC,RP,genTower,raceStart,raceProg,TD,loadClass,setWorld,getWorld:()=>WORLD,ACC,acctUI,afterSignIn,addXP,PROG,A11Y,nearStation,canAnswer,mathQuestion,genMath,mathAnswer,mathText,fdb:()=>window.firebase&&firebase.database(),level,ROOMS,COLS,ROWS,Engine,scoreSentence,W,P,ME,getV:()=>V,getH:()=>H,getS:()=>soloEngine,keys};
+window.__game={keys,RC,RP,genTower,raceStart,raceProg,TD,loadClass,setWorld,getWorld:()=>WORLD,ACC,acctUI,afterSignIn,addXP,PROG,A11Y,nearStation,canAnswer,mathQuestion,genMath,mathAnswer,mathText,fdb:()=>window.firebase&&firebase.database(),level,ROOMS,COLS,ROWS,Engine,scoreSentence,W,P,ME,getV:()=>V,getH:()=>H,getS:()=>soloEngine,keys};
 }
 </script>
 </body>
