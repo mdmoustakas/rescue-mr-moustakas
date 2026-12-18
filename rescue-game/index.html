@@ -189,6 +189,14 @@ label{font-weight:800;display:block;margin:12px 0 6px}
 .pane{overflow:auto;flex:1}
 .q-type{font-weight:900;font-size:12px;color:var(--leaf)}
 .q-prompt{font-family:"Lilita One";font-size:22px;line-height:1.15;margin:4px 0 12px}
+.pmv{background:#fff;border:2px solid #e2e8e5;border-radius:12px;padding:10px;display:flex;justify-content:center;align-items:center;margin:0 0 12px;overflow-x:auto;color:#222}
+.pmv svg{max-width:100%;height:auto}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;font-size:.92em;margin:0 2px}.frac>span:first-child{border-bottom:2px solid currentColor;padding:0 3px}
+.vmath{font:700 34px/1.15 "Courier New",monospace;border-collapse:collapse}.vmath td{padding:0 4px;text-align:right}.vmath .vop{text-align:left;padding-right:10px}.vmath .vline{border-top:3px solid #222;height:4px}.vmath .vq{color:#adb5bd}
+.ldiv{display:inline-flex;align-items:flex-start;font:700 34px/1.2 "Courier New",monospace;margin:6px}.ldiv .dvs{padding:6px 6px 0 0}.ldiv .dvd{border-top:3px solid #222;border-left:3px solid #222;border-top-left-radius:14px 30px;padding:4px 8px 0 10px}
+.ptab,.pcal{border-collapse:collapse;font:700 15px Nunito,sans-serif}.ptab th,.ptab td{border:2px solid #333;padding:5px 14px}.ptab th{background:#f1f3f5}
+.pcal caption{font-weight:900;padding:4px}.pcal th,.pcal td{border:1px solid #555;padding:3px 6px;width:44px;height:30px;text-align:left;vertical-align:top;font-size:13px}.pcal th{background:#f1f3f5;text-align:center}.pcal td.ev{background:#ffe066}.pcal td small{display:block;font-size:9px;line-height:1.05}
+.opt .frac>span:first-child{border-color:#fff}
 .opts{display:grid;gap:8px}
 .opt{font:800 16px/1.25 Nunito;border:0;border-radius:14px;padding:12px;min-height:54px;color:#fff;cursor:pointer;text-align:left;box-shadow:0 4px 0 rgba(0,0,0,.25);display:flex;gap:10px;align-items:center}
 .opt kbd{font:900 13px Nunito;background:rgba(255,255,255,.3);border-radius:6px;padding:1px 7px}
@@ -236,6 +244,7 @@ body.big .q-prompt{font-size:30px}body.big .opt{font-size:21px;min-height:64px}b
         <div class="stationBox hide" id="stationBox"></div>
         <div class="row" style="justify-content:space-between"><span class="q-type" id="qType"></span><span style="font-weight:900;color:#c97400;font-size:14px" id="qStreak"></span></div>
         <div class="q-prompt" id="qPrompt"></div>
+        <div class="pmv hide" id="qVis"></div>
         <div class="opts" id="qOpts"></div>
         <div class="fb" id="qFb"></div>
         <div class="a11y"><button class="btn ghost small" id="hearBtn" type="button">Hear it</button><label><input type="checkbox" id="a11yRead"> Read aloud</label><label><input type="checkbox" id="a11yBig"> Bigger text</label><label><input type="checkbox" id="a11yEasy"> Easy mode</label></div>
@@ -245,6 +254,7 @@ body.big .q-prompt{font-size:30px}body.big .opt{font-size:21px;min-height:64px}b
         <div class="q-type">POWER PROBLEM · TYPE THE ANSWER</div>
         <div class="row" style="justify-content:space-between"><span class="q-type" id="ppType" style="color:var(--mute)"></span><button class="btn ghost small" id="ppNew" type="button">Different problem</button></div>
         <div class="wordchip" id="ppText" style="font-size:38px;margin:10px 0"></div>
+        <div class="pmv hide" id="ppVis"></div>
         <label for="ppIn">Your answer</label>
         <input id="ppIn" inputmode="text" autocomplete="off" maxlength="40" placeholder="Type your answer, like -6 or 3/4" style="font-size:26px;font-family:'Lilita One'">
         <div class="row" style="margin-top:10px"><button class="btn" id="ppGo">Power Strike!</button></div>
@@ -896,13 +906,126 @@ function pmGen(lv,sd){
   if(k==="lcm"){const a=R(2,8);let b=R(3,10);if(b===a)b++;const l=a*b/pmGCD(a,b);return N(`Jane goes to dance every ${a} days and swim every ${b} days. Both are today. In how many days will both happen on the same day again?`,l,[a*b===l?l+a:a*b,a+b,Math.max(a,b)],null,"Least common multiple")}
   const p=R(1500,6000)/100,n=R(2,6);return N(`Jackets cost $${p.toFixed(2)} each. What is the cost of ${n} jackets?`,Math.round(p*n*100)/100,[Math.round(p*(n+1)*100)/100,Math.round((p+n)*100)/100,Math.round(p*n*10)/10],null,"Unit price")}
  };
- const it=G[lv]();it.d=[...new Set(it.d.filter(x=>x!=null&&x!==""&&String(x)!=="NaN"&&x!==it.a))];
+ let it=null;if(lv.startsWith("ca")&&r()<.35)it=pmExtra(lv,r);if(!it)it=G[lv]();it.d=[...new Set(it.d.filter(x=>x!=null&&x!==""&&String(x)!=="NaN"&&x!==it.a))];
  it.d=it.d.map(x=>String(x).replace(/^-(?=\d)/,"−")).filter(x=>x!==it.a);it.d=[...new Set(it.d)];const isNum=/^[−-]?\d+(\.\d+)?$/.test(it.a);let k=1;while(isNum&&it.d.length<3&&k<30){const base=+it.a.replace("−","-");const v=it.a.includes(".")?pmDec(base+(k%2?1:-1)*Math.ceil(k/2)*0.1,3):pmS(base+(k%2?1:-1)*Math.ceil(k/2));if(v!==it.a&&!it.d.includes(v))it.d.push(v);k++}
- it.d=it.d.slice(0,3);return it;
+ it.d=it.d.slice(0,3);return pmDecorate(lv,it,r);
 }
 function pmItem(p){const key=p.lv+":"+p.sd;return PMC[key]||(PMC[key]=pmGen(p.lv,p.sd))}
 function pmNorm(s){return String(s).replace(/[−–]/g,"-").replace(/\s+/g," ").replace(/\s*\/\s*/g,"/").replace(/,(?=\d{3})/g,"").trim().toLowerCase().replace(/^\$/,"")}
 function pmCheck(item,raw){const a=pmNorm(item.a),g=pmNorm(raw);if(!g)return false;if(a===g)return true;const na=+a,ng=+g;if(a!==""&&!isNaN(na)&&!isNaN(ng))return Math.abs(na-ng)<1e-9;return false}
+
+/* ===== Probe-style visuals for leveled math ===== */
+function fracHTML(s){return String(s)
+ .replace(/(\d+) (\d+)\/(\d+)/g,'$1<span class="frac"><span>$2</span><span>$3</span></span>')
+ .replace(/(\d+)\/(\d+)/g,'<span class="frac"><span>$1</span><span>$2</span></span>')
+ .replace(/10\^([−\d]+)/g,'10<sup>$1</sup>')}
+function pmVisual(v){
+ const W=(w,h,inner)=>`<svg viewBox="0 0 ${w} ${h}" width="${w}" style="max-width:100%;height:auto" font-family="Nunito,Arial,sans-serif" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+ const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" font-size="${o.s||14}" font-weight="${o.b?800:600}" text-anchor="${o.a||"middle"}" fill="${o.c||"#222"}">${t}</text>`;
+ const k=v.k;
+ if(k==="vert"||k==="vert3"){const rows=k==="vert3"?v.n:[v.a,v.b];const op=k==="vert3"?"+":v.op;
+  return `<table class="vmath"><tbody>${rows.map((n,i)=>`<tr><td class="vop">${i===rows.length-1?op:""}</td><td class="vn">${n}</td></tr>`).join("")}<tr><td colspan="2" class="vline"></td></tr><tr><td></td><td class="vn vq">?</td></tr></tbody></table>`}
+ if(k==="ldiv")return `<div class="ldiv"><span class="dvs">${v.dvs}</span><span class="dvd">${v.dvd}</span></div>`;
+ if(k==="ruler"){const u=v.unit==="in"?46:34,n=v.unit==="in"?10:15,w=n*u+40,x0=20;let g="";
+  g+=`<rect x="${x0}" y="48" width="${n*u}" height="34" fill="#fff4cc" stroke="#555"/>`;
+  for(let i=0;i<=n;i++){g+=`<line x1="${x0+i*u}" y1="48" x2="${x0+i*u}" y2="66" stroke="#333" stroke-width="1.5"/>`+T(x0+i*u,80,i,{s:13,b:1});if(i<n&&v.unit==="in")g+=`<line x1="${x0+i*u+u/2}" y1="48" x2="${x0+i*u+u/2}" y2="58" stroke="#333"/>`}
+  g+=T(x0+n*u+4,79,v.unit,{s:11,a:"start"});
+  const L=v.len*u;const col={pencil:"#f4a300",carrot:"#f77f00",crayon:"#4361ee",key:"#adb5bd",nail:"#868e96",ribbon:"#e5383b",feather:"#9d4edd",leaf:"#52b788",straw:"#ff70a6",worm:"#e07a5f"}[v.obj]||"#f4a300";
+  if(v.obj==="carrot")g+=`<path d="M${x0} 30 L${x0+L} 24 L${x0+L} 36 Z" fill="${col}"/><path d="M${x0+L} 30 l10 -8 M${x0+L} 30 l12 0 M${x0+L} 30 l10 8" stroke="#2d6a4f" stroke-width="3"/>`;
+  else if(v.obj==="pencil")g+=`<rect x="${x0+10}" y="22" width="${L-10}" height="16" fill="${col}"/><path d="M${x0} 30 L${x0+10} 22 L${x0+10} 38 Z" fill="#e9c46a"/><rect x="${x0+L-8}" y="22" width="8" height="16" fill="#ff8fab"/>`;
+  else g+=`<rect x="${x0}" y="22" width="${L}" height="16" rx="7" fill="${col}"/>`;
+  g+=`<line x1="${x0}" y1="14" x2="${x0}" y2="48" stroke="#999" stroke-dasharray="3 3"/>`;
+  return W(w,92,g)}
+ if(k==="clock"||k==="clocks"){const cs=k==="clock"?[{h:v.h,m:v.m}]:v.list;let g="",x=0;
+  for(const c of cs){const cx=x+70,cy=74,R=56;g+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#fff" stroke="#222" stroke-width="3"/>`;
+   for(let i=1;i<=12;i++){const a=i*Math.PI/6;g+=T(cx+Math.sin(a)*(R-13),cy-Math.cos(a)*(R-13)+5,i,{s:12,b:1})}
+   for(let i=0;i<60;i++){const a=i*Math.PI/30,r1=i%5?R-4:R-7;g+=`<line x1="${cx+Math.sin(a)*r1}" y1="${cy-Math.cos(a)*r1}" x2="${cx+Math.sin(a)*R}" y2="${cy-Math.cos(a)*R}" stroke="#444" stroke-width="${i%5?1:2}"/>`}
+   const ma=c.m*Math.PI/30,ha=((c.h%12)+c.m/60)*Math.PI/6;
+   g+=`<line x1="${cx}" y1="${cy}" x2="${cx+Math.sin(ha)*R*.5}" y2="${cy-Math.cos(ha)*R*.5}" stroke="#222" stroke-width="5" stroke-linecap="round"/><line x1="${cx}" y1="${cy}" x2="${cx+Math.sin(ma)*R*.8}" y2="${cy-Math.cos(ma)*R*.8}" stroke="#222" stroke-width="3" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="4" fill="#222"/>`;
+   if(c.lab)g+=T(cx,cy+R+20,c.lab,{s:14,b:1});x+=150}
+  return W(x,cs.some(c=>c.lab)?160:140,g)}
+ if(k==="coins"){const C=[["q",25,26,"#c0c0c0","25¢"],["d",10,18,"#d0d0d0","10¢"],["n",5,22,"#b8b8b8","5¢"],["p",1,19,"#c97b4a","1¢"]];let x=10,g="";
+  for(const[id,,r,col,lab]of C)for(let i=0;i<(v[id]||0);i++){g+=`<circle cx="${x+r}" cy="40" r="${r}" fill="${col}" stroke="#555" stroke-width="2"/><circle cx="${x+r}" cy="40" r="${r-4}" fill="none" stroke="rgba(0,0,0,.2)"/>`+T(x+r,45,lab,{s:r>20?12:10,b:1});x+=2*r+8}
+  return W(Math.max(x+4,120),82,g)}
+ if(k==="bar"){const n=v.labels.length,bw=46,gap=24,H=170,top=30,max=v.max,w=60+n*(bw+gap);let g=T(w/2,18,v.title,{s:14,b:1});
+  for(let i=0;i<=max;i+=v.step){const y=top+H-H*i/max;g+=`<line x1="44" y1="${y}" x2="${w-10}" y2="${y}" stroke="#ddd"/>`+T(38,y+4,i,{s:11,a:"end"})}
+  v.values.forEach((val,i)=>{const x=56+i*(bw+gap),h=H*val/max;g+=`<rect x="${x}" y="${top+H-h}" width="${bw}" height="${h}" fill="${["#4cc9f0","#f4a261","#90be6d","#f28482","#b392ac","#ffd166"][i%6]}" stroke="#333"/>`+T(x+bw/2,top+H+16,v.labels[i],{s:11})});
+  g+=`<line x1="44" y1="${top}" x2="44" y2="${top+H}" stroke="#333" stroke-width="2"/><line x1="44" y1="${top+H}" x2="${w-10}" y2="${top+H}" stroke="#333" stroke-width="2"/>`;
+  if(v.ylab)g+=`<text x="12" y="${top+H/2}" font-size="11" text-anchor="middle" transform="rotate(-90 12 ${top+H/2})" fill="#333">${v.ylab}</text>`;
+  return W(w,top+H+30,g)}
+ if(k==="shade"){let g="";const n=v.parts,s=v.shaded;
+  if(v.shape==="circle"){const cx=80,cy=80,R=66;for(let i=0;i<n;i++){const a0=-Math.PI/2+i*2*Math.PI/n,a1=a0+2*Math.PI/n;g+=`<path d="M${cx} ${cy} L${cx+R*Math.cos(a0)} ${cy+R*Math.sin(a0)} A${R} ${R} 0 0 1 ${cx+R*Math.cos(a1)} ${cy+R*Math.sin(a1)} Z" fill="${i<s?"#7aa6d8":"#fff"}" stroke="#222" stroke-width="2"/>`}return W(160,160,g)}
+  const cols=v.cols||n,rows=Math.ceil(n/cols),cw=Math.min(60,320/cols),ch=v.rows?50:60;for(let i=0;i<n;i++){const c=i%cols,r=Math.floor(i/cols);g+=`<rect x="${10+c*cw}" y="${10+r*ch}" width="${cw}" height="${ch}" fill="${(v.order?v.order.includes(i):i<s)?"#7aa6d8":"#fff"}" stroke="#222" stroke-width="2"/>`}
+  return W(20+cols*cw,20+rows*ch,g)}
+ if(k==="nline"){const n=v.count,dx=56,w=40+(n-1)*dx;let g=`<line x1="10" y1="40" x2="${w+10}" y2="40" stroke="#222" stroke-width="2"/><path d="M${w+10} 40 l-8 -5 v10 z" fill="#222"/>`;
+  for(let i=0;i<n;i++){const x=30+i*dx;g+=`<line x1="${x}" y1="32" x2="${x}" y2="48" stroke="#222" stroke-width="2"/>`;const lab=v.letters[i];g+=lab?T(x,70,lab,{s:16,b:1,c:"#c1121f"}):T(x,70,v.start+i*v.step,{s:14})}
+  return W(w+20,84,g)}
+ if(k==="shapes"){let g="";v.list.forEach((sides,i)=>{const cx=60+i*120,cy=60,R=40;let pts=[];if(sides==="circle")g+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#e9f5ff" stroke="#222" stroke-width="2"/>`;else if(sides==="rect")g+=`<rect x="${cx-48}" y="${cy-28}" width="96" height="56" fill="#e9f5ff" stroke="#222" stroke-width="2"/>`;else if(sides==="trap")g+=`<path d="M${cx-48} ${cy+28} L${cx+48} ${cy+28} L${cx+26} ${cy-28} L${cx-26} ${cy-28} Z" fill="#e9f5ff" stroke="#222" stroke-width="2"/>`;else{for(let j=0;j<sides;j++){const a=-Math.PI/2+j*2*Math.PI/sides;pts.push(`${cx+R*Math.cos(a)},${cy+R*Math.sin(a)}`)}g+=`<polygon points="${pts.join(" ")}" fill="#e9f5ff" stroke="#222" stroke-width="2"/>`}g+=T(cx,cy+R+24,"ABCD"[i],{s:16,b:1})});return W(v.list.length*120,130,g)}
+ if(k==="table"){return `<table class="ptab"><thead><tr><th>${v.h[0]}</th><th>${v.h[1]}</th></tr></thead><tbody>${v.rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</tbody></table>`}
+ if(k==="cal"){const d=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];let h=`<table class="pcal"><caption>${v.month}</caption><thead><tr>${d.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody><tr>`;for(let i=0;i<v.start;i++)h+="<td></td>";for(let day=1;day<=v.days;day++){const c=(v.start+day-1)%7;h+=`<td class="${day===v.ev?"ev":""}">${day}${day===v.ev?`<small>${v.evName}</small>`:""}</td>`;if(c===6&&day<v.days)h+="</tr><tr>"}return h+"</tr></tbody></table>"}
+ if(k==="thermo"){const lo=v.lo,hi=v.hi,H=200,x=70;let g=`<rect x="${x-8}" y="14" width="16" height="${H}" rx="8" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="${x}" cy="${H+26}" r="16" fill="#e5383b" stroke="#222" stroke-width="2"/>`;const yv=t=>14+H-(t-lo)/(hi-lo)*H;
+  g+=`<rect x="${x-4}" y="${yv(v.t)}" width="8" height="${H+14-yv(v.t)}" fill="#e5383b"/>`;for(let t=lo;t<=hi;t+=v.step/2){const y=yv(t),big=(t-lo)%v.step===0;g+=`<line x1="${x+8}" y1="${y}" x2="${x+(big?24:16)}" y2="${y}" stroke="#222"/>`;if(big)g+=T(x+30,y+4,t,{s:11,a:"start"})}g+=T(x-30,30,"°F",{s:13,b:1,a:"end"});return W(150,H+50,g)}
+ if(k==="poly"){const n=v.sides,R=70,cx=100,cy=95;let pts=[],g="";for(let j=0;j<n;j++){const a=-Math.PI/2+j*2*Math.PI/n;pts.push([cx+R*Math.cos(a),cy+R*Math.sin(a)])}g+=`<polygon points="${pts.map(p=>p.join(",")).join(" ")}" fill="#f1f8ff" stroke="#222" stroke-width="2"/>`;for(let j=0;j<n;j++){const a=pts[j],b=pts[(j+1)%n],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,dx=mx-cx,dy=my-cy,d=Math.hypot(dx,dy);g+=T(mx+dx/d*20,my+dy/d*20+4,`${v.len} ${v.unit}`,{s:12})}return W(200,190,g)}
+ if(k==="grid"){let g="";const c=28;for(let y=0;y<v.h;y++)for(let x=0;x<v.w;x++)g+=`<rect x="${10+x*c}" y="${10+y*c}" width="${c}" height="${c}" fill="#9cc5f0" stroke="#222"/>`;g+=`<rect x="${10+v.w*c+20}" y="10" width="${c}" height="${c}" fill="#9cc5f0" stroke="#222"/>`+T(10+v.w*c+20+c+8,30,"= 1 sq unit",{s:12,a:"start"});return W(10+v.w*c+150,20+v.h*c,g)}
+ if(k==="rect"){const w=220,h=Math.max(60,Math.min(140,220*v.w/v.l));let g=`<rect x="40" y="20" width="${w}" height="${h}" fill="#f1f8ff" stroke="#222" stroke-width="2"/>`+T(40+w/2,14,`${v.l} ${v.unit}`,{s:13,b:1})+T(40+w+8,20+h/2+4,`${v.w} ${v.unit}`,{s:13,b:1,a:"start"});return W(340,h+40,g)}
+ if(k==="twosq"){const s=110;let g=`<rect x="40" y="30" width="${2*s}" height="${s}" fill="#f1f8ff" stroke="#222" stroke-width="2"/><line x1="${40+s}" y1="30" x2="${40+s}" y2="${30+s}" stroke="#222" stroke-width="2" stroke-dasharray="5 4"/>`+T(40+s/2,24,`${v.s} cm`,{s:13,b:1})+T(40+2*s+8,30+s/2+4,`${v.s} cm`,{s:13,b:1,a:"start"})+T(34,26,"A",{s:13,b:1,a:"end"})+T(46+2*s,26,"B",{s:13,b:1,a:"start"})+T(46+2*s,30+s+14,"C",{s:13,b:1,a:"start"})+T(34,30+s+14,"D",{s:13,b:1,a:"end"});return W(330,s+60,g)}
+ if(k==="circ"){let g=`<circle cx="100" cy="90" r="70" fill="#f1f8ff" stroke="#222" stroke-width="2"/><circle cx="100" cy="90" r="3" fill="#222"/><line x1="100" y1="90" x2="170" y2="90" stroke="#c1121f" stroke-width="2"/>`+T(135,84,`${v.r} cm`,{s:13,b:1,c:"#c1121f"});return W(200,180,g)}
+ if(k==="diam"){const pts=v.pts;let g=`<circle cx="110" cy="100" r="76" fill="#f1f8ff" stroke="#222" stroke-width="2"/><circle cx="110" cy="100" r="3" fill="#222"/>`+T(118,96,"Y",{s:12,b:1});for(const[a,b]of v.segs){const A=pts[a],B=pts[b];g+=`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="#333" stroke-width="2"/>`}for(const l in pts){const p=pts[l],dx=p[0]-110,dy=p[1]-100,d=Math.hypot(dx,dy)||1;g+=`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#222"/>`+T(p[0]+dx/d*14,p[1]+dy/d*14+5,l,{s:13,b:1})}return W(220,200,g)}
+ if(k==="tri"){let g=`<polygon points="30,160 250,160 110,30" fill="#f1f8ff" stroke="#222" stroke-width="2"/>`+T(62,152,`${v.a}°`,{s:13,b:1})+T(218,152,`${v.b}°`,{s:13,b:1})+T(110,58,"?",{s:16,b:1,c:"#c1121f"});return W(280,175,g)}
+ if(k==="rtri"){let g=`<polygon points="40,160 240,160 40,40" fill="#f1f8ff" stroke="#222" stroke-width="2"/><rect x="40" y="146" width="14" height="14" fill="none" stroke="#222"/>`+T(140,180,v.b,{s:14,b:1})+T(26,104,v.a,{s:14,b:1,a:"end"})+T(152,92,v.c,{s:14,b:1});return W(280,190,g)}
+ if(k==="bag"){let g=`<path d="M40 40 Q30 160 110 170 Q190 160 180 40 Z" fill="#f8edeb" stroke="#555" stroke-width="2"/>`;let i=0;const tot=v.items.reduce((s,x)=>s+x[1],0);for(const[col,n]of v.items)for(let j=0;j<n;j++){const cx=70+(i%6)*16,cy=150-Math.floor(i/6)*16;g+=`<circle cx="${cx}" cy="${cy}" r="7" fill="${col}" stroke="#333"/>`;i++}return W(220,180,g)}
+ return "";
+}
+function pmDecorate(lv,it,r){
+ const q=it.q,P=a=>a[Math.floor(r()*a.length)];
+ if(lv.startsWith("mc")){
+  let m=q.match(/^([\d.]+) ([+−×]) ([\d.]+) = \?$/);
+  if(m&&(m[1].length>=2||m[3].length>=2||lv>="mc3")&&r()<.78){it.v={k:"vert",a:m[1],b:m[3],op:m[2]};it.vq=""}
+  m=q.match(/^(\d+) \+ (\d+) \+ (\d+) = \?$/);if(m&&r()<.8){it.v={k:"vert3",n:[m[1],m[2],m[3]]};it.vq=""}
+  m=q.match(/^([\d.]+) ÷ ([\d.]+) = \?$/);if(m&&(+m[1]>=20||m[1].includes("."))&&r()<.75){it.v={k:"ldiv",dvd:m[1],dvs:m[2]};it.vq=""}
+  return it}
+ let m;
+ if((m=q.match(/^How many cents: (\d+) quarters, (\d+) dimes, (\d+) nickels, (\d+) pennies\?$/))){it.v={k:"coins",q:+m[1],d:+m[2],n:+m[3],p:+m[4]};it.vq="How much money is shown? (in cents)"}
+ else if((m=q.match(/^It is (\d+):(\d+)\. What time will it be in (\d+) minutes\?$/))){it.v={k:"clock",h:+m[1],m:+m[2]};it.vq=`The clock shows the time now. What time will it be in ${m[3]} minutes?`}
+ else if((m=q.match(/^A movie starts at (\d+):(\d+) and ends at (\d+):(\d+)/))){it.v={k:"clocks",list:[{h:+m[1],m:+m[2],lab:"Start"},{h:+m[3],m:+m[4],lab:"Stop"}]};it.vq="How long does the movie run?"}
+ else if((m=q.match(/^Maya started reading at (\d+):(\d+) and stopped at (\d+):(\d+)/))){it.v={k:"clocks",list:[{h:+m[1],m:+m[2],lab:"Start"},{h:+m[3],m:+m[4],lab:"Stop"}]};it.vq="Maya read from the first time to the second. How many minutes did she read?"}
+ else if((m=q.match(/^Nelson left at (\d+):(\d+) AM and arrived at (\d+):(\d+) AM/))){it.v={k:"clocks",list:[{h:+m[1],m:+m[2],lab:"A"},{h:+m[3],m:+m[4],lab:"B"}]};it.vq="Nelson left at time A and arrived at time B (both in the morning). How many minutes did the trip take?"}
+ else if((m=q.match(/^A shape has (\d+) equal parts\. (\d+) parts are shaded/))){it.v={k:"shade",parts:+m[1],shaded:+m[2],shape:r()<.5?"circle":"bar"};it.vq="What fraction of the shape is shaded?"}
+ else if((m=q.match(/^A pie is cut into (\d+) equal slices\. Ana eats (\d+) slices/))){it.v={k:"shade",parts:+m[1],shaded:+m[2],shape:"circle"};it.vq=`The pie is cut into ${m[1]} equal slices. Ana ate the shaded slices. What fraction of the pie did she eat?`}
+ else if((m=q.match(/^A rectangle is split into (\d+) equal parts and (\d+) are shaded/))){const n=+m[1],cols=n>=8?n/2:n;it.v={k:"shade",parts:n,shaded:+m[2],cols,rows:n>=8?2:1};it.vq="The shaded area is what fraction of the rectangle? (lowest terms)"}
+ else if((m=q.match(/^A shape has (\d+) sides\. Each side is (\d+) mm long/))){it.v={k:"poly",sides:+m[1],len:+m[2],unit:"mm"};it.vq="What is the perimeter of this shape?"}
+ else if((m=q.match(/^A rectangle is (\d+) units long and (\d+) units wide\. What is its area/))){it.v={k:"grid",w:+m[1],h:+m[2]};it.vq="What is the area of the shaded region in square units?"}
+ else if((m=q.match(/^A rectangle is (\d+) cm long and (\d+) cm wide\. What is its perimeter/))){it.v={k:"rect",l:+m[1],w:+m[2],unit:"cm"};it.vq="What is the perimeter of the rectangle?"}
+ else if((m=q.match(/two equal squares placed side by side\. Each square has sides of (\d+) cm/))){it.v={k:"twosq",s:+m[1]};it.vq="Rectangle ABCD is made of two equal squares. What is its perimeter in cm? (P = 2(l + w))"}
+ else if((m=q.match(/^A circle has a radius of (\d+) cm/))){it.v={k:"circ",r:+m[1]};it.vq="What is the circumference of the circle? (Use π = 3.14, C = 2πr)"}
+ else if((m=q.match(/^In a triangle, two angles are (\d+)° and (\d+)°/))){it.v={k:"tri",a:+m[1],b:+m[2]};it.vq="What is the measure of the missing angle?"}
+ else if((m=q.match(/^A right triangle has legs (\d+) and (\d+)/))){it.v={k:"rtri",a:m[1],b:m[2],c:"?"};it.vq="How long is the hypotenuse?"}
+ else if((m=q.match(/^A right triangle has one leg (\d+) and hypotenuse (\d+)/))){it.v={k:"rtri",a:m[1],b:"?",c:m[2]};it.vq="How long is the missing leg?"}
+ else if((m=q.match(/^A bag has (\d+) (\w+) marbles and (\d+) white marbles/))&&+m[1]+ +m[3]<=24){it.v={k:"bag",items:[[{blue:"#4361ee",green:"#52b788",red:"#e5383b"}[m[2]],+m[1]],["#fff",+m[3]]]}}
+ return it;
+}
+function pmExtra(lv,r){ // picture-based skills
+ const R=(a,b)=>a+Math.floor(r()*(b-a+1)),P=a=>a[Math.floor(r()*a.length)],sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+ const T=(q,a,d,v,vq,sk)=>({q,a:String(a),d:[...new Set(d.map(String))].filter(x=>x!==String(a)).slice(0,3),ex:`Answer: ${a}`,v,vq,sk});
+ const pool={ca2:["ruler","clockread","bar","nline","shapes"],ca3:["ruler","bar","table","cal","thermo","shapes"],ca4:["bar","ruler","table"],ca5:["bar"],ca6:["bar"],ca7:["bar","diam"],ca8:[]}[lv];
+ if(!pool||!pool.length)return null;const k=P(pool);
+ if(k==="ruler"){const unit=lv==="ca2"?P(["in","cm"]):P(["cm","in"]);const len=unit==="in"?R(2,9):R(3,14);const obj=P(["pencil","carrot","crayon","ribbon","straw","worm"]);return T(`How long is the ${obj}? (${unit})`,`${len} ${unit}`,[`${len+1} ${unit}`,`${len-1} ${unit}`,`${len+2} ${unit}`],{k:"ruler",len,unit,obj},`How long is the ${obj}?`,"Measuring length")}
+ if(k==="clockread"){const h=R(1,12),m=P([0,5,10,15,20,30,35,40,45,50]);const f=(H,M)=>`${H}:${String(M).padStart(2,"0")}`;return T(`What time does the clock show? (${f(h,m)})`,f(h,m),[f(m/5||12,h*5%60),f(h%12+1,m),f(h,(m+30)%60)],{k:"clock",h,m},"What time does the clock show?","Telling time")}
+ if(k==="bar"){const sets={ca2:["Favorite Pets",["Dog","Cat","Fish","Bird"],"Students"],ca3:["Books Read",["Mon","Tue","Wed","Thu","Fri"],"Books"],ca4:["Cans Collected",["Gr 3","Gr 4","Gr 5","Gr 6"],"Cans"],ca5:["Laps Run",["Ava","Ben","Cruz","Dee"],"Laps"],ca6:["Minutes to Reach School",["Mon","Tue","Wed","Thu","Fri"],"Minutes"],ca7:["Lunch Items Sold in One Day",["Pizza","Nachos","Tacos","Salad"],"Items"]};
+  const[title,labels,ylab]=sets[lv];const big=lv>="ca4";const step=big?(lv==="ca7"?10:5):1,max=big?(lv==="ca7"?60:30):10;const values=labels.map(()=>R(1,max/step)*step);const i=R(0,labels.length-1);let j=R(0,labels.length-1);if(j===i)j=(i+1)%labels.length;
+  const v={k:"bar",title,labels,values,max,step,ylab};const typ=lv==="ca7"?"rate":P(["read","diff"]);
+  if(typ==="read")return T(`${title}: how many for ${labels[i]}? (graph)`,values[i],[values[i]+step,values[i]-step||values[i]+2*step,values[j]],v,`Use the graph. How many for ${labels[i]}?`,"Reading graphs");
+  if(typ==="diff"){const a=Math.max(values[i],values[j]),b=Math.min(values[i],values[j]),A=values[i]>=values[j]?labels[i]:labels[j],B=values[i]>=values[j]?labels[j]:labels[i];if(a===b)return T(`${title}: how many for ${labels[i]}? (graph)`,values[i],[values[i]+step,values[i]+2*step,values[i]+3*step],v,`Use the graph. How many for ${labels[i]}?`,"Reading graphs");return T(`${title}: how many more for ${A} than ${B}? (graph)`,a-b,[a+b,a,a-b+step],v,`Use the graph. How many more for ${A} than ${B}?`,"Reading graphs")}
+  const d=R(2,7);return T(`${title}: at this rate, how many ${labels[i]} in ${d} days? (graph)`,values[i]*d,[values[i]+d,values[i]*(d+1),values[j]*d],v,`The graph shows one day. At this rate, how many ${labels[i]} will be sold in ${d} days?`,"Reading graphs")}
+ if(k==="nline"){const step=P([2,4,5,10]),start=step*R(0,5),count=7;const pos=sh([1,2,3,4,5,6]).slice(0,3).sort((a,b)=>a-b);const letters={};const L=["A","B","C"];pos.forEach((p,i)=>letters[p]=L[i]);const ask=R(0,2);const val=start+pos[ask]*step;return T(`Number line: what number does ${L[ask]} stand for?`,val,[val+step,val-step,val+1],{k:"nline",start,step,count,letters},`What number does ${L[ask]} stand for?`,"Number lines")}
+ if(k==="shapes"){const names={3:"triangle",4:"square",5:"pentagon",6:"hexagon",8:"octagon",trap:"trapezoid",circle:"circle",rect:"rectangle"};const opts=sh([3,5,6,8,"trap","rect","circle"]).slice(0,3);const ask=R(0,2);return T(`Which shape is a ${names[opts[ask]]}? (A, B or C)`,"ABC"[ask],["A","B","C"],{k:"shapes",list:opts},`Which shape is a ${names[opts[ask]]}?`,"Shapes")}
+ if(k==="table"){const names=sh(["Brian","Eric","Layla","Liam","Marian","Noa"]).slice(0,4);const vals=names.map(()=>R(12,95));const i=R(0,3);let j=R(0,3);if(j===i)j=(i+1)%4;const typ=P(["read","diff"]);const v={k:"table",h:["Name","Number of Marbles"],rows:names.map((n,x)=>[n,vals[x]])};
+  if(typ==="read")return T(`Table: how many marbles does ${names[i]} have?`,vals[i],[vals[j],vals[i]+10,vals[i]-1],v,`How many marbles does ${names[i]} have?`,"Reading tables");const a=Math.max(vals[i],vals[j]),b=Math.min(vals[i],vals[j]);const A=vals[i]>=vals[j]?names[i]:names[j],B=vals[i]>=vals[j]?names[j]:names[i];return T(`Table: how many more marbles does ${A} have than ${B}?`,a-b,[a+b,a-b+10,a-b-1],v,`How many more marbles does ${A} have than ${B}?`,"Reading tables")}
+ if(k==="cal"){const month=P(["April","June","September","November"]),days=30,start=R(0,6),ev=R(3,22),ad=R(1,5);const evName=P(["Science Fair","Field Trip","Book Fair","Game Day"]);const D=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];const ans=D[(start+ev-1+ad)%7];return T(`Calendar: what day of the week is ${ad} day${ad>1?"s":""} after the ${evName}?`,ans,[D[(start+ev-1)%7],D[(start+ev+ad)%7],D[(start+ev-2+ad)%7]],{k:"cal",month,days,start,ev,evName},`What day of the week is ${ad} day${ad>1?"s":""} after the ${evName}?`,"Calendars")}
+ if(k==="thermo"){const step=10,lo=P([0,10,20,30]),hi=lo+100,t=lo+R(2,18)*5;return T(`What temperature does the thermometer show? (°F)`,`${t}°F`,[`${t+5}°F`,`${t-5}°F`,`${t+10}°F`],{k:"thermo",lo,hi,step,t},"What is the temperature?","Reading a thermometer")}
+ if(k==="diam"){const ang=R(0,179),L=sh(["A","B","C","D","E","F","G"]);const p={};const pt=a=>[110+76*Math.cos(a*Math.PI/180),100+76*Math.sin(a*Math.PI/180)];p[L[0]]=pt(ang);p[L[1]]=pt(ang+180);p[L[2]]=pt(ang+R(40,120));p[L[3]]=pt(ang+R(200,300));const segs=[[L[0],L[1]],[L[2],L[3]],[L[0],L[2]]];return T(`Point Y is the center of the circle. Which segment is a diameter?`,L[0]+L[1],[L[2]+L[3],L[0]+L[2],L[1]+L[2]],{k:"diam",pts:p,segs},"Point Y is the center of the circle. Which line segment is a diameter?","Circles")}
+ return null;
+}
 
 const MATH_TOPICS=[{id:"mul",name:"Multiplication facts",sub:"Factors 2 to 12"},{id:"int",name:"Adding & subtracting integers",sub:"Positive and negative numbers"},{id:"eq",name:"One-step equations",sub:"Solve for x"}];
 const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -935,7 +1058,7 @@ function mathText(p){
 const MATH_LABEL={mul:"MULTIPLICATION",int:"INTEGERS",eq:"ONE-STEP EQUATION · SOLVE FOR x"};
 function mathQuestion(topics,last,forced){
  let p,t;if(forced){p=forced;t=mathText(p)}else do{p=genMath(topics);t=mathText(p)}while(t===last);
- if(p.k==="pm"){const it=pmItem(p);return{math:1,p,label:`${PM_LEVELS[p.lv].name.toUpperCase()} · ${it.sk||""}`,prompt:it.q,text:it.q,options:shuffle([it.a,...it.d]),answer:it.a,explain:it.ex}}
+ if(p.k==="pm"){const it=pmItem(p);return{math:1,p,label:`${PM_LEVELS[p.lv].name.toUpperCase()} · ${it.sk||""}`,prompt:it.q,text:it.q,options:shuffle([it.a,...it.d]),answer:it.a,explain:it.ex,v:it.v,vq:it.vq}}
  const ans=mathAnswer(p),c=new Set();
  if(p.k==="mul"){if(p.f==="prod"){c.add(p.a*(p.b+1));c.add(p.a*(p.b-1));c.add((p.a+1)*p.b);c.add(ans+10);c.add(p.a+p.b)}else{c.add(p.b+1);c.add(p.b-1);c.add(p.b+2);c.add(p.a)}}
  else if(p.k==="int"){c.add(-ans);c.add(p.op==="+"?p.a-p.b:p.a+p.b);c.add(-(p.op==="+"?p.a-p.b:p.a+p.b));c.add(ans+1);c.add(ans-2)}
@@ -2004,20 +2127,20 @@ function nextQ(){
  if(rv)P.q=rv.math?mathQuestion(P.topics,null,rv.p):makeQuestion([rv.w],null);
  else P.q=P.mode==="math"?mathQuestion(P.topics,P.lastW):makeQuestion(P.words,P.lastW);
  if(rv)P.q.review=true;P.lastW=P.q.math?P.q.text:P.q.w;P.locked=false;
- $("qType").textContent=(P.q.review?"REVIEW ★ +50% ENERGY · ":"")+P.q.label;$("qPrompt").textContent=P.q.prompt;$("qFb").innerHTML="";
- $("qOpts").innerHTML=P.q.options.map((o,i)=>`<button class="opt" data-i="${i}" tabindex="-1"><kbd>${i+1}</kbd><span>${esc(o)}</span></button>`).join("");
+ $("qType").textContent=(P.q.review?"REVIEW ★ +50% ENERGY · ":"")+P.q.label;$("qPrompt").innerHTML=P.q.math?fracHTML(esc(P.q.vq!=null?P.q.vq:P.q.prompt)):esc(P.q.prompt);$("qVis").innerHTML=P.q.v?pmVisual(P.q.v):"";$("qVis").classList.toggle("hide",!P.q.v);$("qFb").innerHTML="";
+ $("qOpts").innerHTML=P.q.options.map((o,i)=>`<button class="opt" data-i="${i}" tabindex="-1"><kbd>${i+1}</kbd><span>${P.q.math?fracHTML(esc(o)):esc(o)}</span></button>`).join("");
  $("qStreak").textContent=P.streak>=2?`🔥 ${P.streak} streak`:"";
  if(A11Y.read&&canAnswer())speakQ();
 }
-function sayable(t){return String(t).replace(/×/g," times ").replace(/÷/g," divided by ").replace(/\(−(\d+)\)/g," negative $1 ").replace(/−(\d)/g," negative $1").replace(/ − /g," minus ").replace(/ \+ /g," plus ").replace(/ = \?/g," equals what?").replace(/____/g," blank ").replace(/(\d)x/g,"$1 x")}
+function sayable(t){return String(t).replace(/(\d+)\/(\d+)/g," $1 over $2 ").replace(/×/g," times ").replace(/÷/g," divided by ").replace(/\(−(\d+)\)/g," negative $1 ").replace(/−(\d)/g," negative $1").replace(/ − /g," minus ").replace(/ \+ /g," plus ").replace(/ = \?/g," equals what?").replace(/____/g," blank ").replace(/(\d)x/g,"$1 x")}
 function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(sayable(t));u.rate=.92;speechSynthesis.speak(u)}catch(e){}}
-function speakQ(){if(!P.q)return;speak(P.q.prompt+". "+P.q.options.map((o,i)=>`${i+1}: ${o}.`).join(" "))}
+function speakQ(){if(!P.q)return;speak((P.q.vq||P.q.prompt)+". "+P.q.options.map((o,i)=>`${i+1}: ${o}.`).join(" "))}
 $("qOpts").addEventListener("click",e=>{
  const b=e.target.closest(".opt");if(!b||P.locked)return;if(!canAnswer()){toast("Walk to a honey RECHARGE station to answer questions!",2200);return}P.locked=true;b.blur();
  const q=P.q,ok=q.options[+b.dataset.i]===q.answer;P.total++;
  [...$("qOpts").children].forEach((x,i)=>x.classList.add(q.options[i]===q.answer?"good":"bad"));
  const mk=missKey(q);if(ok){if(q.review){const m=P.missed.get(mk);if(m&&--m.n<=0)P.missed.delete(mk)}addXP(5);P.correct++;P.streak++;const bonus=(P.streak>=3?Math.round(EPC[P.bl]*.5):0)+(q.review?Math.round(EPC[P.bl]*.5):0),g=P.game==="race"?Math.round((q.review?3:2)*(A11Y.easy?1.5:1)):Math.round((EPC[P.bl]+bonus)*(A11Y.easy?1.5:1)),cg=P.streak>=3?5:3;P.e+=g;P.c+=cg;if(P.game==="race")raceCorrect();beep("good");$("qFb").innerHTML=`<span style="color:#18a36a">Correct! +${g} energy, +${cg} coins${q.review?" (review bonus)":bonus?" (streak bonus)":""}</span>`;if(ME.down){ME.revQ++;if(ME.revQ>=3)revive()}}
- else{P.streak=0;beep("bad");{const m=P.missed.get(mk);if(m)m.n=Math.min(3,m.n+1);else P.missed.set(mk,q.math?{math:1,p:q.p,n:1}:{w:q.w,n:1})}$("qFb").innerHTML=q.math?`<span style="color:#e5383b">Not quite.</span> <b>${esc(q.explain)}</b>`:`<span style="color:#e5383b">Not quite.</span> <b>${esc(q.w)}</b> means ${esc(W[q.w].def)}.`}
+ else{P.streak=0;beep("bad");{const m=P.missed.get(mk);if(m)m.n=Math.min(3,m.n+1);else P.missed.set(mk,q.math?{math:1,p:q.p,n:1}:{w:q.w,n:1})}$("qFb").innerHTML=q.math?`<span style="color:#e5383b">Not quite.</span> <b>${fracHTML(esc(q.explain))}</b>`:`<span style="color:#e5383b">Not quite.</span> <b>${esc(q.w)}</b> means ${esc(W[q.w].def)}.`}
  hud();send({t:"ans",ok,key:mk});
  if(!ok&&P.wait>0){const w=P.wait*(A11Y.easy?.5:1);P.frozenUntil=performance.now()+w*1000;let left=Math.ceil(w);const fb=$("qFb");const tick=()=>{if(left<=0)return;fb.insertAdjacentHTML("beforeend","");const el=$("waitCd");if(el)el.textContent=`⏳ Wait ${left}s before you can move or answer again`;left--;if(left>0)setTimeout(tick,1000)};fb.insertAdjacentHTML("beforeend",`<div id="waitCd" style="color:#1d3557;font-weight:800;margin-top:6px"></div>`);tick();setTimeout(nextQ,w*1000)}
  else setTimeout(nextQ,ok?700:2400);
@@ -2029,7 +2152,7 @@ $("hearBtn").addEventListener("click",()=>{speakQ();$("hearBtn").blur()});
 function newSWord(){let w;do{w=pick(P.words)}while(P.words.length>1&&w===P.sWord);P.sWord=w;$("sWord").textContent=w;$("sDef").textContent=`(${W[w].pos}) means: ${W[w].def}`}
 $("sNew").addEventListener("click",newSWord);
 $("sGo").addEventListener("click",()=>{const text=$("sText").value.trim();if(!text){toast("Write your sentence first!");return}$("sGo").disabled=true;send({t:"sent",word:P.sWord,text});setTimeout(()=>$("sGo").disabled=false,4000)});
-function newPower(){P.pp=genMath(P.topics);$("ppText").textContent=mathText(P.pp);$("ppType").textContent=P.pp.k==="pm"?`${PM_LEVELS[P.pp.lv].name} · ${pmItem(P.pp).sk||""}`:MATH_LABEL[P.pp.k];$("ppIn").value=""}
+function newPower(){P.pp=genMath(P.topics);{const it=P.pp.k==="pm"?pmItem(P.pp):null;$("ppText").innerHTML=it?fracHTML(esc(it.vq!=null?it.vq:it.q)):esc(mathText(P.pp));$("ppText").style.fontSize=it&&(it.vq!=null?it.vq:it.q).length>40?"20px":"38px";$("ppVis").innerHTML=it&&it.v?pmVisual(it.v):"";$("ppVis").classList.toggle("hide",!(it&&it.v))}$("ppType").textContent=P.pp.k==="pm"?`${PM_LEVELS[P.pp.lv].name} · ${pmItem(P.pp).sk||""}`:MATH_LABEL[P.pp.k];$("ppIn").value=""}
 $("ppNew").addEventListener("click",newPower);
 const ppSubmit=()=>{const a=$("ppIn").value.trim();if(!a){toast("Type your answer first!");return}if($("ppGo").disabled)return;$("ppGo").disabled=true;send({t:"pp",p:P.pp,a});setTimeout(()=>$("ppGo").disabled=false,3000)};
 $("ppGo").addEventListener("click",ppSubmit);$("ppIn").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();ppSubmit()}});
@@ -2591,7 +2714,7 @@ const me=store.get("bbr-me");if(me){$("jName").value=me.name||"";P.skin=me.skin|
 buildSkins();buildSets();buildTopics();$("soloLv").innerHTML=`<option value="basic">Basic: multiplication, integers, equations</option>`+Object.entries(PM_LEVELS).map(([k,v])=>`<option value="${k}">${v.name}: ${v.sub}</option>`).join("");document.querySelectorAll("input[name=soloMode]").forEach(i=>i.addEventListener("change",()=>$("soloLvRow").classList.toggle("hide",document.querySelector("input[name=soloMode]:checked").value!=="math")));applyA11y();ACC.resume();{const c=store.get("bbr-cls");if(c)$("aCls").value=c}
 if(location.hash==="#join")$("goJoin").click();if(location.hash==="#host")$("goHost").click();
 loadFirebase();
-window.__game={pmGen,pmCheck,PM_LEVELS,keys,RC,RP,genTower,raceStart,raceProg,TD,loadClass,setWorld,getWorld:()=>WORLD,ACC,acctUI,afterSignIn,addXP,PROG,A11Y,nearStation,canAnswer,mathQuestion,genMath,mathAnswer,mathText,fdb:()=>window.firebase&&firebase.database(),level,ROOMS,COLS,ROWS,Engine,scoreSentence,W,P,ME,getV:()=>V,getH:()=>H,getS:()=>soloEngine,keys};
+window.__game={pmVisual,fracHTML,pmGen,pmCheck,PM_LEVELS,keys,RC,RP,genTower,raceStart,raceProg,TD,loadClass,setWorld,getWorld:()=>WORLD,ACC,acctUI,afterSignIn,addXP,PROG,A11Y,nearStation,canAnswer,mathQuestion,genMath,mathAnswer,mathText,fdb:()=>window.firebase&&firebase.database(),level,ROOMS,COLS,ROWS,Engine,scoreSentence,W,P,ME,getV:()=>V,getH:()=>H,getS:()=>soloEngine,keys};
 }
 </script>
 </body>
