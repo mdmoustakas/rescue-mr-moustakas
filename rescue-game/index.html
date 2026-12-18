@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rescue Mr. Moustakas</title>
-<meta name="claude:search" content="A real-time multiplayer classroom vocabulary game. Students join with a code, pick a character, walk through a bear's castle room by room, shoot minions and traps, collect coins, and buy and equip weapons and armor. Answering vocabulary questions charges the energy their blasters use, and strong sentences unlock gates and crack the boss bear's armor. A Gimkit One Way Out style co-op action game with a teacher spectator screen.">
+<meta name="claude:search" content="A real-time multiplayer classroom vocabulary and math game. Students join with a code, pick a character, walk through a bear's castle room by room, shoot minions and traps, collect coins, and buy and equip weapons and armor. Answering vocabulary questions charges the energy their blasters use, and strong sentences unlock gates and crack the boss bear's armor. A Gimkit One Way Out style co-op action game with a teacher spectator screen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -89,6 +89,7 @@ label{font-weight:800;display:block;margin:12px 0 6px}
     <h2>Join the rescue team</h2>
     <form id="joinForm" autocomplete="off">
       <div id="codeRow"><label for="jCode">Game code</label><input id="jCode" class="code-in" inputmode="numeric" maxlength="6" placeholder="12345"></div>
+      <div id="soloPick" class="hide"><label>What do you want to practice?</label><div class="seg"><label><input type="radio" name="soloMode" value="vocab" checked> Vocabulary</label><label><input type="radio" name="soloMode" value="math"> Math</label></div></div>
       <label for="jName">Your name (first name + last initial)</label>
       <input id="jName" maxlength="18" placeholder="Kai M.">
       <label>Pick your character</label>
@@ -124,9 +125,9 @@ label{font-weight:800;display:block;margin:12px 0 6px}
           <div><b>Move</b>WASD or arrow keys. Explore the castle and use the map in the corner!</div>
           <div><b>Aim + shoot</b>Point the mouse at a target, then click or hold Space. There is no auto-aim!</div>
           <div><b>Energy</b>Every shot uses energy. Answer questions to recharge.</div>
-          <div><b>Coins</b>Defeated minions drop honey coins. Walk over them!</div>
+          <div><b>Coins</b>Minions drop honey coins (walk over them). Correct answers, sentences and clearing rooms pay coins too.</div>
           <div><b>Shop</b>Buy and equip weapons, armor and poi potions.</div>
-          <div><b>Gates</b>Write strong sentences to earn keys and crack Barnaby's armor.</div>
+          <div id="gateHow"><b>Gates</b>Write strong sentences to earn keys and crack Barnaby's armor.</div>
           <div><b>Knocked out?</b>Answer 3 questions right, or a teammate stands next to you for 3 seconds.</div>
           <div><b>Whole team down?</b>You have 15 seconds to get someone up. If not, the room starts over.</div>
         </div>
@@ -200,6 +201,17 @@ label{font-weight:800;display:block;margin:12px 0 6px}
         <div class="fb" id="qFb"></div>
       </div>
       <div class="pane hide" id="pane-s">
+       <div id="powerBlock" class="hide">
+        <div class="q-type">POWER PROBLEM · TYPE THE ANSWER</div>
+        <div class="row" style="justify-content:space-between"><span class="q-type" id="ppType" style="color:var(--mute)"></span><button class="btn ghost small" id="ppNew" type="button">Different problem</button></div>
+        <div class="wordchip" id="ppText" style="font-size:38px;margin:10px 0"></div>
+        <label for="ppIn">Your answer</label>
+        <input id="ppIn" inputmode="text" autocomplete="off" maxlength="8" placeholder="Type a number, like -6" style="font-size:26px;font-family:'Lilita One'">
+        <div class="row" style="margin-top:10px"><button class="btn" id="ppGo">Power Strike!</button></div>
+        <div class="muted" style="font-size:13px;font-weight:700;margin-top:6px">No choices here. A correct answer = a gate key or armor crack, +25 coins and +30 energy.</div>
+        <div id="ppRes"></div>
+       </div>
+       <div id="sentBlock">
         <div class="q-type">WRITE A COMPLETE SENTENCE USING</div>
         <div class="row" style="justify-content:space-between"><span class="wordchip" id="sWord"></span><button class="btn ghost small" id="sNew" type="button">Different word</button></div>
         <div class="muted" style="font-weight:700" id="sDef"></div>
@@ -208,6 +220,7 @@ label{font-weight:800;display:block;margin:12px 0 6px}
         <div class="row" style="margin-top:10px"><button class="btn" id="sGo">Power Strike!</button></div>
         <div class="muted" style="font-size:13px;font-weight:700;margin-top:6px">6+ points = a gate key or armor crack. Earns coins and energy.</div>
         <div id="sRes"></div>
+       </div>
       </div>
       <div class="pane shop hide" id="pane-b"></div>
     </aside>
@@ -223,13 +236,26 @@ label{font-weight:800;display:block;margin:12px 0 6px}
 .seg{display:flex;gap:8px;flex-wrap:wrap}
 .seg label{margin:0;border:3px solid #e2e8e5;border-radius:12px;padding:8px 14px;cursor:pointer;display:flex;gap:6px;align-items:center}
 .seg input{width:18px;height:18px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mode{text-align:left;border:3px solid #e2e8e5;border-radius:16px;background:#f5f8f6;padding:12px 14px;cursor:pointer;color:var(--ink);min-height:44px}
+.mode b{display:block;font-family:"Lilita One";font-weight:400;font-size:24px}
+.mode span{font:700 14px Nunito;color:var(--mute)}
+.mode[aria-pressed=true]{border-color:var(--honey);background:#fff6dc;box-shadow:0 4px 0 var(--honey2)}
 </style>
 <section id="hostSetup" class="hide wrap">
   <div class="card">
     <h2>Host a rescue mission</h2>
+    <label>Which game?</label>
+    <div class="modes" id="modePick"><button type="button" class="mode" data-mode="vocab" aria-pressed="true"><b>Vocabulary</b><span>Questions on word meanings + writing sentences</span></button><button type="button" class="mode" data-mode="math" aria-pressed="false"><b>Math</b><span>Multiplication, integers and one-step equations</span></button></div>
+    <div id="vocabSetup">
     <label>Vocabulary sets to include</label>
     <div class="row"><button class="btn ghost small" id="allSets" type="button">Select all</button><button class="btn ghost small" id="noSets" type="button">Clear</button></div>
     <div class="sets" id="setList"></div>
+    </div>
+    <div id="mathSetup" class="hide">
+    <label>Math topics to include</label>
+    <div class="sets" id="topicList"></div>
+    </div>
     <label>Difficulty and length</label>
     <div class="seg">
       <label><input type="radio" name="len" value="0.6"> Short (about 10 min)</label>
@@ -292,8 +318,8 @@ label{font-weight:800;display:block;margin:12px 0 6px}
       <div class="ctl"><button class="btn ghost small" id="pauseBtn">Pause</button><button class="btn ghost small" id="skipBtn">Skip this room</button><button class="btn ghost small" id="storyBtn">Show story video</button><button class="btn red small" id="endBtn">End game</button></div>
     </div>
     <div style="display:grid;gap:12px;align-content:start">
-      <div class="card" style="padding:14px"><h3>Top rescuers</h3><table class="lb"><thead><tr><th></th><th>Player</th><th>KOs</th><th>Coins</th><th>Correct</th><th>Writing</th></tr></thead><tbody id="hLb"></tbody></table></div>
-      <div class="card" style="padding:14px"><h3>Sentence feed</h3><p class="muted" style="margin:0 0 8px;font-size:13px;font-weight:700">⭐ gives 40 energy and 20 coins. "Redo" removes the points and asks the student to try again.</p><div class="feed" id="hFeed"><p class="muted">Sentences will appear here.</p></div></div>
+      <div class="card" style="padding:14px"><h3>Top rescuers</h3><table class="lb"><thead><tr><th></th><th>Player</th><th>KOs</th><th>Coins</th><th>Correct</th><th id="lbW">Writing</th></tr></thead><tbody id="hLb"></tbody></table></div>
+      <div class="card" style="padding:14px"><h3 id="feedTitle">Sentence feed</h3><p id="feedHelp" class="muted" style="margin:0 0 8px;font-size:13px;font-weight:700">⭐ gives 40 energy and 20 coins. "Redo" removes the points and asks the student to try again.</p><div class="feed" id="hFeed"><p class="muted">Sentences will appear here.</p></div></div>
     </div>
   </div>
 </section>
@@ -386,20 +412,20 @@ const ROOMS=[
 ];
 const ETK=["slime","bee","raccoon","turret","hive","boss"];
 const ET={
- slime:{hp:30,r:14,spd:58,cd:10,coins:4,col:"#f4a300"},
- bee:{hp:14,r:10,spd:120,cd:6,coins:3,col:"#ffd60a"},
- raccoon:{hp:55,r:15,spd:75,cd:10,coins:8,col:"#8d99ae",shoot:2.2},
- turret:{hp:80,r:18,spd:0,cd:8,coins:10,col:"#8b5a2b",shoot:1.7},
- hive:{hp:100,r:20,spd:0,cd:5,coins:12,col:"#f4b400"},
+ slime:{hp:30,r:14,spd:58,cd:10,coins:8,col:"#f4a300"},
+ bee:{hp:14,r:10,spd:120,cd:6,coins:6,col:"#ffd60a"},
+ raccoon:{hp:55,r:15,spd:75,cd:10,coins:16,col:"#8d99ae",shoot:2.2},
+ turret:{hp:80,r:18,spd:0,cd:8,coins:20,col:"#8b5a2b",shoot:1.7},
+ hive:{hp:100,r:20,spd:0,cd:5,coins:25,col:"#f4b400"},
  boss:{hp:700,r:46,spd:80,cd:20,coins:0,col:"#5b3a1e"}
 };
 const EP=[{d:10,r:5,c:"#7a4a1d"},{d:12,r:6,c:"#8b5a2b"},{d:15,r:9,c:"#ffb703"}];
 const WEAPONS=[
- {id:"pea",name:"Pea Blaster",dmg:10,rate:4,cost:0,en:1,spd:540,n:1,spread:0,col:"#9be15d",r:4,desc:"Trusty starter. 10 damage."},
- {id:"honey",name:"Honey Blaster",dmg:17,rate:4,cost:60,en:1,spd:580,n:1,spread:0,col:"#ffb703",r:5,desc:"17 damage per shot."},
- {id:"spread",name:"Pinecone Spreader",dmg:12,rate:2.6,cost:140,en:2,spd:520,n:3,spread:.22,col:"#a0522d",r:5,desc:"3 shots at once. 12 each."},
- {id:"lava",name:"Lava Launcher",dmg:48,rate:1.4,cost:260,en:3,spd:430,n:1,spread:0,col:"#ff4d1a",r:8,desc:"Huge 48-damage blasts."},
- {id:"laser",name:"Lightning Laser",dmg:15,rate:9,cost:450,en:1,spd:950,n:1,spread:0,col:"#7df9ff",r:3,desc:"Super fast. 15 damage."}
+ {id:"pea",name:"Pea Blaster",dmg:10,rate:4,cost:0,en:2,spd:540,n:1,spread:0,col:"#9be15d",r:4,desc:"Trusty starter. 10 damage."},
+ {id:"honey",name:"Honey Blaster",dmg:17,rate:4,cost:60,en:3,spd:580,n:1,spread:0,col:"#ffb703",r:5,desc:"17 damage per shot."},
+ {id:"spread",name:"Pinecone Spreader",dmg:12,rate:2.6,cost:140,en:5,spd:520,n:3,spread:.22,col:"#a0522d",r:5,desc:"3 shots at once. 12 each."},
+ {id:"lava",name:"Lava Launcher",dmg:48,rate:1.4,cost:260,en:8,spd:430,n:1,spread:0,col:"#ff4d1a",r:8,desc:"Huge 48-damage blasts."},
+ {id:"laser",name:"Lightning Laser",dmg:15,rate:9,cost:450,en:2,spd:950,n:1,spread:0,col:"#7df9ff",r:3,desc:"Super fast. 15 damage."}
 ];
 const ARMOR=[
  {id:"none",name:"No armor",def:0,hp:0,cost:0,col:"",desc:""},
@@ -425,7 +451,7 @@ const ASVG=[
 ];
 const potionSVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect x="15" y="3" width="10" height="7" rx="2" fill="#8b5a2b"/><path d="M14 10h12v5l6 8v10a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V23l6-8z" fill="#e9d8fd" stroke="#6b46c1" stroke-width="2"/><path d="M9 24h22v9a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3z" fill="#9f7aea"/><circle cx="16" cy="29" r="2" fill="#fff" opacity=".7"/><path d="M17 19h6M20 16v6" stroke="#e53e3e" stroke-width="2.5"/></svg>`;
 const batterySVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect x="5" y="10" width="27" height="20" rx="4" fill="#fff" stroke="#1f4fa0" stroke-width="2.5"/><rect x="32" y="16" width="4" height="8" rx="1" fill="#1f4fa0"/><rect x="8" y="13" width="15" height="14" rx="2" fill="#4dabf7"/><path d="M20 12 L13 21 H19 L15 29 L25 18 H19 L23 12Z" fill="#ffd43b" stroke="#1f4fa0" stroke-width="1.2"/></svg>`;
-const EPC=[10,15,22,32,45],EPC_COST=[0,40,100,220,450];
+const EPC=[8,11,15,20,26],EPC_COST=[0,40,100,220,450];
 
 /* ================= SKINS ================= */
 const SKINS=[
@@ -522,6 +548,53 @@ function makeQuestion(pool,last){
  else if(type==="blank"){prompt=pick(info.blanks);options=shuffle([w,...others]);answer=w}
  else{const s=pick(info.syn);prompt=`Which word is closest in meaning to "${w}"?`;options=shuffle([s,...others.map(o=>W[o].syn[0])]);answer=s}
  return{w,label:{def:"DEFINITION",mean:"WHAT DOES IT MEAN?",blank:"FILL IN THE BLANK",syn:"SYNONYM"}[type],prompt,options,answer};
+}
+
+/* ================= MATH ================= */
+const MATH_TOPICS=[{id:"mul",name:"Multiplication facts",sub:"Factors 2 to 12"},{id:"int",name:"Adding & subtracting integers",sub:"Positive and negative numbers"},{id:"eq",name:"One-step equations",sub:"Solve for x"}];
+const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const neg=n=>n<0?`(${n})`.replace("-","−"):`${n}`;
+const sgn=n=>`${n}`.replace("-","−");
+function genMath(topics){
+ const k=pick(topics.length?topics:["mul"]);
+ if(k==="mul"){const a=rint(2,12),b=rint(2,12);return{k,f:Math.random()<.72?"prod":"miss",a,b}}
+ if(k==="int"){const nz=()=>{let v=0;while(!v)v=rint(-12,12);return v};let a=nz(),b=nz();if(a>=0&&b>=0){if(Math.random()<.5)a=-(a||5);else b=-(b||4)}return{k,a,b,op:Math.random()<.5?"+":"-"}}
+ const f=pick(["add","sub","mul","div"]);
+ if(f==="add"||f==="sub"){return{k,f,a:rint(1,15),x:rint(-12,15)}}
+ const a=rint(2,9);return{k,f,a,x:f==="mul"?rint(-9,12)||3:a*(rint(-6,9)||2)};
+}
+function mathAnswer(p){
+ if(p.k==="mul")return p.f==="prod"?p.a*p.b:p.b;
+ if(p.k==="int")return p.op==="+"?p.a+p.b:p.a-p.b;
+ return p.x;
+}
+function mathText(p){
+ if(p.k==="mul")return p.f==="prod"?`${p.a} × ${p.b} = ?`:`${p.a} × ? = ${p.a*p.b}`;
+ if(p.k==="int")return`${sgn(p.a)} ${p.op==="+"?"+":"−"} ${neg(p.b)} = ?`;
+ if(p.f==="add")return`x + ${p.a} = ${sgn(p.x+p.a)}`;
+ if(p.f==="sub")return`x − ${p.a} = ${sgn(p.x-p.a)}`;
+ if(p.f==="mul")return`${p.a}x = ${sgn(p.a*p.x)}`;
+ return`x ÷ ${p.a} = ${sgn(p.x/p.a)}`;
+}
+const MATH_LABEL={mul:"MULTIPLICATION",int:"INTEGERS",eq:"ONE-STEP EQUATION · SOLVE FOR x"};
+function mathQuestion(topics,last){
+ let p,t;do{p=genMath(topics);t=mathText(p)}while(t===last);
+ const ans=mathAnswer(p),c=new Set();
+ if(p.k==="mul"){if(p.f==="prod"){c.add(p.a*(p.b+1));c.add(p.a*(p.b-1));c.add((p.a+1)*p.b);c.add(ans+10);c.add(p.a+p.b)}else{c.add(p.b+1);c.add(p.b-1);c.add(p.b+2);c.add(p.a)}}
+ else if(p.k==="int"){c.add(-ans);c.add(p.op==="+"?p.a-p.b:p.a+p.b);c.add(-(p.op==="+"?p.a-p.b:p.a+p.b));c.add(ans+1);c.add(ans-2)}
+ else{const r=p.f==="add"?p.x+p.a:p.f==="sub"?p.x-p.a:p.f==="mul"?p.a*p.x:p.x/p.a;
+  if(p.f==="add")c.add(r+p.a);if(p.f==="sub")c.add(r-p.a);if(p.f==="mul"){c.add(r*p.a);c.add(r-p.a)}if(p.f==="div"){c.add(r-p.a);c.add(r+p.a)}c.add(-ans);c.add(ans+1);c.add(ans-1)}
+ c.delete(ans);let opts=shuffle([...c].filter(v=>Number.isFinite(v)&&Number.isInteger(v))).slice(0,3);
+ let k=2;while(opts.length<3){const v=ans+(k%2?k:-k);if(v!==ans&&!opts.includes(v))opts.push(v);k++}
+ const options=shuffle([ans,...opts]).map(sgn);
+ return{math:1,p,label:MATH_LABEL[p.k],prompt:p.k==="eq"?`Solve: ${t}`:t,text:t,options,answer:sgn(ans),explain:p.k==="eq"?`x = ${sgn(ans)}`:`${t.replace("?",sgn(ans))}`};
+}
+function cleanMathParams(p){
+ if(!p||typeof p!=="object")return null;const n=v=>Number.isInteger(v)&&Math.abs(v)<=200;
+ if(p.k==="mul"&&n(p.a)&&n(p.b)&&(p.f==="prod"||p.f==="miss"))return{k:"mul",f:p.f,a:p.a,b:p.b};
+ if(p.k==="int"&&n(p.a)&&n(p.b)&&(p.op==="+"||p.op==="-"))return{k:"int",a:p.a,b:p.b,op:p.op};
+ if(p.k==="eq"&&n(p.a)&&n(p.x)&&["add","sub","mul","div"].includes(p.f)&&p.a!==0&&(p.f!=="div"||p.x%p.a===0))return{k:"eq",f:p.f,a:p.a,x:p.x};
+ return null;
 }
 
 /* ================= GRID / PHYSICS ================= */
@@ -668,7 +741,7 @@ function spikesUp(t){return(t/1000)%3.2<1.4}
 
 /* ================= HOST ENGINE ================= */
 class Engine{
- constructor(opt,out){this.words=opt.words;this.mult=opt.mult;this.out=out;this.players={};this.nextN=1;this.banned=new Set();this.phase="lobby";this.paused=false;this.feed=[];this.enemies=[];this.coins=[];this.epBuf=[];this.shBuf=[];this.eid=1;this.cid=1;this.room=-1;this.onChange=()=>{};this.onSnap=()=>{};this.result=null}
+ constructor(opt,out){this.words=opt.words;this.mode=opt.mode||"vocab";this.topics=opt.topics||[];this.mult=opt.mult;this.out=out;this.players={};this.nextN=1;this.banned=new Set();this.phase="lobby";this.paused=false;this.feed=[];this.enemies=[];this.coins=[];this.epBuf=[];this.shBuf=[];this.eid=1;this.cid=1;this.room=-1;this.onChange=()=>{};this.onSnap=()=>{};this.result=null}
  send(pid,m){this.out(pid,m)}
  all(m){if(this.bcast){this.bcast(m);return}for(const pid in this.players)if(this.players[pid].on)this.send(pid,m)}
  handle(pid,m){
@@ -677,7 +750,8 @@ class Engine{
   const p=this.players[pid];if(!p)return;
   if(m.t==="p")this.pmsg(p,m);
   else if(m.t==="ans"){p.total++;if(m.ok)p.correct++;this.onChange()}
-  else if(m.t==="sent")this.sentence(pid,p,m);
+  else if(m.t==="sent"&&this.mode==="vocab")this.sentence(pid,p,m);
+  else if(m.t==="pp"&&this.mode==="math")this.power(pid,p,m);
  }
  join(pid,m){
   if(this.banned.has(pid)){this.send(pid,{t:"kicked"});return}
@@ -686,7 +760,7 @@ class Engine{
   let p=this.players[pid];
   if(!p)p=this.players[pid]={pid,n:this.nextN++,name,skin,correct:0,total:0,kills:0,coinsEarned:0,dmg:0,sents:0,wpts:0,keys:0,on:true,list:[],st:null,x:null,y:null,a:0,hp:100,down:0,w:0,ar:0,r:-1};
   else{p.on=true;p.name=name;p.skin=skin}
-  this.send(pid,{t:"welcome",n:p.n,words:this.words,restore:p.st,correct:p.correct,total:p.total});
+  this.send(pid,{t:"welcome",n:p.n,words:this.words,mode:this.mode,topics:this.topics,restore:p.st,correct:p.correct,total:p.total});
   this.roster();
   if(this.phase==="play"||this.phase==="clear")this.send(pid,{t:"room",i:this.room});
   this.onChange();
@@ -806,13 +880,23 @@ class Engine{
  }
  advance(){
   if(this.room>=ROOMS.length-1)return;
-  this.phase="clear";this.all({t:"cleared",room:this.room});
+  this.phase="clear";this.all({t:"cleared",room:this.room,bonus:30});
   setTimeout(()=>{if(this.phase==="clear")this.setRoom(this.room+1)},2200);
  }
  skip(){
   if(this.phase!=="play")return;
   if(ROOMS[this.room].boss){this.finish(true);return}
   this.enemies=[];this.keys=this.need;this.wave=ROOMS[this.room].waves.length-1;this.advance();
+ }
+ power(pid,p,m){
+  const prm=cleanMathParams(m.p);if(!prm)return;
+  const ans=mathAnswer(prm),raw=String(m.a==null?"":m.a).slice(0,12),given=parseInt(raw.replace(/[−–]/g,"-").replace(/[^0-9-]/g,""),10);
+  const ok=given===ans,score=ok?10:0;p.sents++;p.wpts+=score;let key=false;
+  if(ok&&this.phase==="play"&&this.need&&this.keys<this.need){this.keys++;p.keys++;key=true;if(this.keys===this.need)this.all({t:"keysdone",boss:!!ROOMS[this.room].boss})}
+  const text=mathText(prm);
+  this.feed.unshift({id:uid(),pid,name:p.name,skin:p.skin,word:text,text:raw,score,state:"math",ok,ans});if(this.feed.length>150)this.feed.pop();
+  p.list.push({word:text,text:raw,score});
+  this.send(pid,{t:"ppRes",ok,ans,text,energy:ok?30:0,coins:ok?25:0,key});this.onChange();
  }
  sentence(pid,p,m){
   const word=W[m.word]?m.word:null;if(!word)return;
@@ -822,7 +906,7 @@ class Engine{
   const item={id:uid(),pid,name:p.name,skin:p.skin,word,text,score:r.score,state:""};
   this.feed.unshift(item);if(this.feed.length>150)this.feed.pop();
   p.list.push({word,text,score:r.score});
-  this.send(pid,{t:"sentRes",score:r.score,checks:r.checks,tip:r.tip,energy:r.score*4,coins:r.score*3,key});
+  this.send(pid,{t:"sentRes",score:r.score,checks:r.checks,tip:r.tip,energy:r.score*4,coins:r.score*5,key});
   this.onChange();
  }
  review(id,kind){
@@ -1111,14 +1195,14 @@ async function connectHost(code,pid){
 }
 
 /* ================= PLAYER STATE ================= */
-const P={pid:null,n:-1,name:"",skin:"honu",e:60,c:0,bl:0,w:0,ar:0,own:{w:[0],a:[0]},correct:0,total:0,streak:0,words:ALL,net:null,q:null,lastW:null,sWord:null,locked:false,code:null,solo:false,playing:false,paused:false};
+const P={pid:null,n:-1,name:"",skin:"honu",e:30,c:0,bl:0,w:0,ar:0,own:{w:[0],a:[0]},correct:0,total:0,streak:0,words:ALL,net:null,q:null,lastW:null,sWord:null,locked:false,code:null,solo:false,playing:false,paused:false};
 let V=newViewer();
 const ME={x:null,y:null,a:0,hp:100,max:100,down:false,rev:0,revQ:0,cdC:0,cdS:0,cdHit:0,lastShot:0,me:true,name:"",skin:"honu",w:0,ar:0};
 V.me=ME;
 const net={hits:[],shots:[],picks:new Set(),pending:new Set(),lastSend:0,lastSt:0};
 function buildSkins(){$("skinGrid").innerHTML=SKINS.map(s=>`<button type="button" class="skin" data-skin="${s.id}" aria-pressed="${s.id===P.skin}">${skinSVG(s.id)}${s.name}</button>`).join("")}
 $("skinGrid").addEventListener("click",e=>{const b=e.target.closest(".skin");if(!b)return;P.skin=b.dataset.skin;document.querySelectorAll(".skin").forEach(x=>x.setAttribute("aria-pressed",x===b))});
-function resetPlayer(){Object.assign(P,{e:60,c:0,bl:0,w:0,ar:0,own:{w:[0],a:[0]},correct:0,total:0,streak:0,q:null,sWord:null,playing:false,paused:false});V=newViewer();V.me=ME;ME.x=null;ME.down=false}
+function resetPlayer(){Object.assign(P,{pp:null,lastW:null,e:30,c:0,bl:0,w:0,ar:0,own:{w:[0],a:[0]},correct:0,total:0,streak:0,q:null,sWord:null,playing:false,paused:false});V=newViewer();V.me=ME;ME.x=null;ME.down=false}
 
 async function doJoin(ev){
  ev.preventDefault();
@@ -1143,7 +1227,7 @@ function stPayload(){return{e:P.e,c:P.c,bl:P.bl,w:P.w,ar:P.ar,own:P.own}}
 function onHostMsg(m){
  switch(m.t){
   case"welcome":
-   P.n=m.n;V.myN=m.n;P.words=(m.words||ALL).filter(w=>W[w]);if(!P.words.length)P.words=ALL;
+   P.n=m.n;V.myN=m.n;P.words=(m.words||ALL).filter(w=>W[w]);if(!P.words.length)P.words=ALL;P.mode=m.mode==="math"?"math":"vocab";P.topics=Array.isArray(m.topics)&&m.topics.length?m.topics:["mul","int","eq"];applyMode();
    if(m.restore){const r=m.restore;Object.assign(P,{e:r.e|0,c:r.c|0,bl:r.bl|0,w:r.w|0,ar:r.ar|0});if(r.own&&Array.isArray(r.own.w))P.own={w:r.own.w.map(Number),a:(r.own.a||[0]).map(Number)};P.correct=m.correct|0;P.total=m.total|0}
    $("waitMe").innerHTML=skinSVG(P.skin)+`<span class="lil" style="font-size:26px">${esc(P.name)}</span>`;
    if(!P.playing)show("wait");break;
@@ -1153,13 +1237,14 @@ function onHostMsg(m){
   case"w":if(!P.playing||m.r!==V.room)enterRoom(m.r);applySnap(V,m);if(!!m.ps!==P.paused){P.paused=!!m.ps;if(P.paused)overlay(`<h2>Paused</h2><p>Eyes on your teacher.</p>`);else closeOverlay()}break;
   case"coin":P.c+=m.v;beep("coin");if(ME.x!=null)dmgNum(V,ME.x,ME.y-36,"+"+m.v,"#ffd43b");hud();break;
   case"sentRes":showSentRes(m);break;
+  case"ppRes":showPowerRes(m);break;
   case"msg":if(m.kind==="bonus"){P.e+=m.energy;P.c+=m.coins;beep("win")}toast(m.text,5000);hud();break;
   case"gate":toast("The gate is open! 🔑");beep("win");break;
   case"open":toast("Room cleared! Head through the door on the right ➜",4000);beep("win");break;
   case"wave":toast(`Wave ${m.w} of ${m.of} incoming!`);break;
   case"keysdone":toast(m.boss?"Barnaby's armor is CRACKED! Attack!":"All keys found!",4000);beep("win");break;
   case"roar":toast("ROOOAR! Barnaby called for backup!");shakeT=.5;break;
-  case"cleared":if(!m.last){overlay(`<h2>Room cleared!</h2><p>Next: <b>${esc(ROOMS[m.room+1].name)}</b></p>`,2100)}else overlay(`<h2>Barnaby is down!</h2><p>Freeing Mr. Moustakas…</p>`,2400);beep("win");break;
+  case"cleared":if(m.bonus&&!m.last){P.c+=m.bonus;hud()}if(!m.last){overlay(`<h2>Room cleared!</h2><p>Team bonus: <b>+${m.bonus||0} coins</b> each</p><p>Next: <b>${esc(ROOMS[m.room+1].name)}</b></p>`,2400)}else overlay(`<h2>Barnaby is down!</h2><p>Freeing Mr. Moustakas…</p>`,2400);beep("win");break;
   case"pause":P.paused=m.v;if(m.v)overlay(`<h2>Paused</h2><p>Eyes on your teacher.</p>`);else closeOverlay();break;
   case"over":P.playing=false;showEnd(m.won,false);break;
   case"kicked":P.net=null;P.playing=false;show("home");toast("You were removed from the game.",5000);break;
@@ -1293,7 +1378,7 @@ function hud(){
 function objective(s){
  if(!s)return"";const R=ROOMS[s.r];
  if(s.wp)return`TEAM DOWN! Answer questions to get back up: ${s.wp}s`;
- if(R.boss)return s.k<s.kn?`Crack Barnaby's armor with power sentences: ${s.k}/${s.kn}`:`Armor broken! Defeat Barnaby!`;
+ if(R.boss)return s.k<s.kn?`Crack Barnaby's armor with power ${(H?H.eng.mode:P.mode)==="math"?"problems":"sentences"}: ${s.k}/${s.kn}`:`Armor broken! Defeat Barnaby!`;
  if(s.o)return"Door open! Head right ➜";
  let t=s.e.length?`${R.name} · Wave ${s.wv[0]}/${s.wv[1]} · ${s.e.length} left`:`${R.name} · Enemies incoming…`;if(s.kn)t+=` · Keys ${s.k}/${s.kn}`;return t;
 }
@@ -1301,8 +1386,9 @@ function objective(s){
 /* ================= SIDE PANEL ================= */
 function selectTab(k){document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.tab===k));["q","s","b"].forEach(x=>$("pane-"+x).classList.toggle("hide",x!==k));if(k==="b")renderShop()}
 document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(b){selectTab(b.dataset.tab);b.blur()}});
+function applyMode(){const m=P.mode==="math";document.querySelector('.tab[data-tab="s"]').textContent=m?"Power problem":"Sentence";$("sentBlock").classList.toggle("hide",m);$("powerBlock").classList.toggle("hide",!m);$("gateHow").innerHTML=m?"<b>Gates</b>Solve power problems to earn keys and crack Barnaby's armor.":"<b>Gates</b>Write strong sentences to earn keys and crack Barnaby's armor.";if(m&&!P.pp)newPower()}
 function nextQ(){
- P.q=makeQuestion(P.words,P.lastW);P.lastW=P.q.w;P.locked=false;
+ P.q=P.mode==="math"?mathQuestion(P.topics,P.lastW):makeQuestion(P.words,P.lastW);P.lastW=P.q.math?P.q.text:P.q.w;P.locked=false;
  $("qType").textContent=P.q.label;$("qPrompt").textContent=P.q.prompt;$("qFb").innerHTML="";
  $("qOpts").innerHTML=P.q.options.map((o,i)=>`<button class="opt" data-i="${i}" tabindex="-1"><kbd>${i+1}</kbd><span>${esc(o)}</span></button>`).join("");
  $("qStreak").textContent=P.streak>=2?`🔥 ${P.streak} streak`:"";
@@ -1311,13 +1397,22 @@ $("qOpts").addEventListener("click",e=>{
  const b=e.target.closest(".opt");if(!b||P.locked)return;P.locked=true;b.blur();
  const q=P.q,ok=q.options[+b.dataset.i]===q.answer;P.total++;
  [...$("qOpts").children].forEach((x,i)=>x.classList.add(q.options[i]===q.answer?"good":"bad"));
- if(ok){P.correct++;P.streak++;const bonus=P.streak>=3?Math.round(EPC[P.bl]*.5):0,g=EPC[P.bl]+bonus;P.e+=g;beep("good");$("qFb").innerHTML=`<span style="color:#18a36a">Correct! +${g} energy${bonus?" (streak bonus)":""}</span>`;if(ME.down){ME.revQ++;if(ME.revQ>=3)revive()}}
- else{P.streak=0;beep("bad");$("qFb").innerHTML=`<span style="color:#e5383b">Not quite.</span> <b>${esc(q.w)}</b> means ${esc(W[q.w].def)}.`}
+ if(ok){P.correct++;P.streak++;const bonus=P.streak>=3?Math.round(EPC[P.bl]*.5):0,g=EPC[P.bl]+bonus,cg=P.streak>=3?5:3;P.e+=g;P.c+=cg;beep("good");$("qFb").innerHTML=`<span style="color:#18a36a">Correct! +${g} energy, +${cg} coins${bonus?" (streak bonus)":""}</span>`;if(ME.down){ME.revQ++;if(ME.revQ>=3)revive()}}
+ else{P.streak=0;beep("bad");$("qFb").innerHTML=q.math?`<span style="color:#e5383b">Not quite.</span> <b>${esc(q.explain)}</b>`:`<span style="color:#e5383b">Not quite.</span> <b>${esc(q.w)}</b> means ${esc(W[q.w].def)}.`}
  hud();send({t:"ans",ok});setTimeout(nextQ,ok?700:2400);
 });
 function newSWord(){let w;do{w=pick(P.words)}while(P.words.length>1&&w===P.sWord);P.sWord=w;$("sWord").textContent=w;$("sDef").textContent=`(${W[w].pos}) means: ${W[w].def}`}
 $("sNew").addEventListener("click",newSWord);
 $("sGo").addEventListener("click",()=>{const text=$("sText").value.trim();if(!text){toast("Write your sentence first!");return}$("sGo").disabled=true;send({t:"sent",word:P.sWord,text});setTimeout(()=>$("sGo").disabled=false,4000)});
+function newPower(){P.pp=genMath(P.topics);$("ppText").textContent=mathText(P.pp);$("ppType").textContent=MATH_LABEL[P.pp.k];$("ppIn").value=""}
+$("ppNew").addEventListener("click",newPower);
+const ppSubmit=()=>{const a=$("ppIn").value.trim();if(!a){toast("Type your answer first!");return}if($("ppGo").disabled)return;$("ppGo").disabled=true;send({t:"pp",p:P.pp,a});setTimeout(()=>$("ppGo").disabled=false,3000)};
+$("ppGo").addEventListener("click",ppSubmit);$("ppIn").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();ppSubmit()}});
+function showPowerRes(m){
+ $("ppGo").disabled=false;P.e+=m.energy;P.c+=m.coins;hud();
+ $("ppRes").innerHTML=m.ok?`<div style="border:3px solid #d6f5e3;border-radius:14px;padding:10px;margin-top:10px"><span class="score s-hi" style="font-size:24px">Correct!</span><div style="font-weight:800">+${m.energy} energy · +${m.coins} coins${m.key?" · 🔑 key!":""}</div></div>`:`<div style="border:3px solid #ffe3e3;border-radius:14px;padding:10px;margin-top:10px"><span class="score s-lo" style="font-size:24px">Not quite</span><div style="font-weight:800">${esc(m.text.replace("?",sgn(m.ans)))}${m.text.includes("x")?` → x = ${esc(sgn(m.ans))}`:""}</div></div>`;
+ beep(m.ok?"win":"bad");newPower();$("ppIn").focus();
+}
 function showSentRes(m){
  $("sGo").disabled=false;P.e+=m.energy;P.c+=m.coins;hud();
  const cls=m.score>=8?"s-hi":m.score>=6?"s-mid":"s-lo";
@@ -1351,7 +1446,8 @@ function equipArmor(i){const pct=ME.hp/ME.max;P.ar=i;ME.max=100+ARMOR[i].hp;ME.h
 let soloEngine=null;
 function startSolo(){
  P.pid="solo";
- soloEngine=new Engine({words:ALL,mult:.6},(pid,m)=>setTimeout(()=>onHostMsg(m),0));
+ const sm=(document.querySelector("input[name=soloMode]:checked")||{}).value==="math"?"math":"vocab";
+ soloEngine=new Engine({words:ALL,mode:sm,topics:["mul","int","eq"],mult:.6},(pid,m)=>setTimeout(()=>onHostMsg(m),0));
  P.net={send:m=>setTimeout(()=>soloEngine&&soloEngine.handle("solo",m),0)};
  soloEngine.handle("solo",{t:"join",name:P.name,skin:P.skin});
  setTimeout(()=>soloEngine.start(),60);
@@ -1359,24 +1455,27 @@ function startSolo(){
 
 /* ================= HOST UI ================= */
 let H=null;
+let hostMode="vocab";
+$("modePick").addEventListener("click",e=>{const b=e.target.closest(".mode");if(!b)return;hostMode=b.dataset.mode;document.querySelectorAll("#modePick .mode").forEach(x=>x.setAttribute("aria-pressed",x===b));$("vocabSetup").classList.toggle("hide",hostMode!=="vocab");$("mathSetup").classList.toggle("hide",hostMode!=="math")});
+function buildTopics(){$("topicList").innerHTML=MATH_TOPICS.map(t=>`<label class="set"><input type="checkbox" value="${t.id}" checked><span><b>${t.name}</b><br><span class="muted">${t.sub}</span></span></label>`).join("")}
 function buildSets(){$("setList").innerHTML=SETS.map((s,i)=>`<label class="set"><input type="checkbox" value="${i}" checked><span><b>${s.name}</b><br><span class="muted">${s.words.join(", ")}</span></span></label>`).join("")}
 $("allSets").onclick=()=>document.querySelectorAll("#setList input").forEach(i=>i.checked=true);
 $("noSets").onclick=()=>document.querySelectorAll("#setList input").forEach(i=>i.checked=false);
 $("createBtn").addEventListener("click",async()=>{
- const sets=[...document.querySelectorAll("#setList input:checked")].map(i=>+i.value);
- if(!sets.length){$("hostMsg").textContent="Pick at least one set.";return}
- const words=sets.flatMap(i=>SETS[i].words);const mult=parseFloat(document.querySelector("input[name=len]:checked").value)||1;
- $("createBtn").disabled=true;$("hostMsg").textContent="Opening the game…";await openHost(words,mult);$("createBtn").disabled=false;$("hostMsg").textContent="";
+ const mult=parseFloat(document.querySelector("input[name=len]:checked").value)||1;let words=ALL,topics=[];
+ if(hostMode==="vocab"){const sets=[...document.querySelectorAll("#setList input:checked")].map(i=>+i.value);if(!sets.length){$("hostMsg").textContent="Pick at least one set.";return}words=sets.flatMap(i=>SETS[i].words)}
+ else{topics=[...document.querySelectorAll("#topicList input:checked")].map(i=>i.value);if(!topics.length){$("hostMsg").textContent="Pick at least one math topic.";return}}
+ $("createBtn").disabled=true;$("hostMsg").textContent="Opening the game…";await openHost(words,mult,hostMode,topics);$("createBtn").disabled=false;$("hostMsg").textContent="";
 });
-async function openHost(words,mult){
+async function openHost(words,mult,mode="vocab",topics=[]){
  const code=String(Math.floor(10000+Math.random()*90000));
- const eng=new Engine({words,mult},(pid,m)=>H.net.api.send(pid,m));
+ const eng=new Engine({words,mult,mode,topics},(pid,m)=>H.net.api.send(pid,m));
  const hv=newViewer();
  H={eng,code,net:null,V:hv,lastUi:0};
  const status=s=>{$("hNet").textContent=s==="online"?"Live: students on any device can join with this code.":s==="offline"?"Couldn't reach the game server (Google Firebase) from this page, so only tabs in this same browser can join. Open the hosted game link for class play.":""};
  H.net=hostNetwork(code,(pid,m)=>eng.handle(pid,m),pid=>eng.leave(pid),status);eng.bcast=m=>H.net.api.bcast(m);
  const r=await Promise.race([H.net.ready,new Promise(res=>setTimeout(()=>res("slow"),2500))]);
- if(r==="taken"){H.net.api.close();return openHost(words,mult)}
+ if(r==="taken"){H.net.api.close();return openHost(words,mult,mode,topics)}
  if(r==="slow")$("hNet").textContent="Connecting to the multiplayer server…";
  eng.onChange=()=>renderHost();
  eng.onSnap=s=>{hv.roster={};for(const[n,name,skin]of eng.rosterCache||[])hv.roster[n]=[name,skin];applySnap(hv,s)};
@@ -1407,12 +1506,12 @@ function renderHost(){
  if(e.phase==="lobby"){$("hCount").textContent=ps.length;$("startBtn").disabled=!ps.length;$("hRoster").innerHTML=ps.map(p=>`<div class="pl ${p.on?"":"off"}">${skinSVG(p.skin)}${esc(p.name)}<button data-kick="${esc(p.pid)}" aria-label="Remove ${esc(p.name)}">×</button></div>`).join("");return}
  if(e.phase==="over")return showEnd(e.result,true);
  const R=ROOMS[e.room];
- if(lastRoomUi!==e.room){lastRoomUi=e.room;$("hRoom").textContent=`${e.room+1}. ${R.name}`;$("hDesc").textContent=R.desc}
+ if(lastRoomUi!==e.room){lastRoomUi=e.room;$("hRoom").textContent=`${e.room+1}. ${R.name}`;$("hDesc").textContent=e.mode==="math"?R.desc.replace(/power sentences|sentence keys|sentences/g,"power problems"):R.desc;const mm=e.mode==="math";$("feedTitle").textContent=mm?"Power problem feed":"Sentence feed";$("feedHelp").classList.toggle("hide",mm);$("lbW").textContent=mm?"Power":"Writing"}
  $("hObj").textContent=objective(H.V.info);
  $("hMap").innerHTML=ROOMS.map((s,i)=>`<div class="${i<e.room?"done":i===e.room?"now":""}">${i+1}. ${s.name}</div>`).join("");
  const top=ps.slice().sort((a,b)=>b.dmg-a.dmg).slice(0,8);
- $("hLb").innerHTML=top.map(p=>`<tr><td>${skinSVG(p.skin)}</td><td>${esc(p.name)}</td><td>${p.kills}</td><td>${p.coinsEarned}</td><td>${p.correct}/${p.total}</td><td>${p.sents?(p.wpts/p.sents).toFixed(1):"–"}</td></tr>`).join("");
- const f=e.feed;if(f.length){const html=f.slice(0,40).map(it=>{const cls=it.score>=8?"s-hi":it.score>=6?"s-mid":"s-lo";return `<div class="fi"><div class="meta"><span>${esc(it.name)} · <span style="color:var(--red)">${esc(it.word)}</span></span><span class="score ${cls}">${it.score}/10</span></div><p>${esc(it.text)}</p>${it.state?`<span class="muted" style="font-weight:800">${it.state==="star"?"⭐ Bonus given":"↺ Redo requested"}</span>`:`<div class="row" style="gap:6px"><button class="btn green small" data-rev="star" data-id="${it.id}">⭐ Bonus</button><button class="btn ghost small" data-rev="redo" data-id="${it.id}">Redo</button></div>`}</div>`}).join("");if($("hFeed").dataset.h!==html){$("hFeed").innerHTML=html;$("hFeed").dataset.h=html}}
+ $("hLb").innerHTML=top.map(p=>`<tr><td>${skinSVG(p.skin)}</td><td>${esc(p.name)}</td><td>${p.kills}</td><td>${p.coinsEarned}</td><td>${p.correct}/${p.total}</td><td>${p.sents?(e.mode==="math"?Math.round(10*p.wpts/p.sents)+"%":(p.wpts/p.sents).toFixed(1)):"–"}</td></tr>`).join("");
+ const f=e.feed;if(f.length){const html=f.slice(0,40).map(it=>{if(it.state==="math")return `<div class="fi"><div class="meta"><span>${esc(it.name)}</span><span class="score ${it.ok?"s-hi":"s-lo"}">${it.ok?"✔ correct":"✘ wrong"}</span></div><p>${esc(it.word)} &nbsp;→&nbsp; <b>${esc(it.text)}</b>${it.ok?"":` <span class="muted">(answer: ${esc(sgn(it.ans))})</span>`}</p></div>`;const cls=it.score>=8?"s-hi":it.score>=6?"s-mid":"s-lo";return `<div class="fi"><div class="meta"><span>${esc(it.name)} · <span style="color:var(--red)">${esc(it.word)}</span></span><span class="score ${cls}">${it.score}/10</span></div><p>${esc(it.text)}</p>${it.state?`<span class="muted" style="font-weight:800">${it.state==="star"?"⭐ Bonus given":"↺ Redo requested"}</span>`:`<div class="row" style="gap:6px"><button class="btn green small" data-rev="star" data-id="${it.id}">⭐ Bonus</button><button class="btn ghost small" data-rev="redo" data-id="${it.id}">Redo</button></div>`}</div>`}).join("");if($("hFeed").dataset.h!==html){$("hFeed").innerHTML=html;$("hFeed").dataset.h=html}}
 }
 
 /* ================= END ================= */
@@ -1425,29 +1524,29 @@ function showEnd(won,isHost){
  if(isHost&&H){
   const ps=Object.values(H.eng.players);const best=(arr,f)=>arr.length?arr.slice().sort((a,b)=>f(b)-f(a))[0]:null;
   const ko=best(ps,p=>p.kills),wr=best(ps.filter(p=>p.sents>=2),p=>p.wpts/p.sents),ac=best(ps.filter(p=>p.total>=8),p=>p.correct/p.total);
-  $("rPod").innerHTML=[[ko,"Minion smasher",p=>p.kills+" KOs"],[wr,"Best writer",p=>(p.wpts/p.sents).toFixed(1)+" avg points"],[ac,"Sharpest mind",p=>Math.round(100*p.correct/p.total)+"% correct"]].filter(x=>x[0]).map(([p,t,f])=>`<div>${skinSVG(p.skin)}<div class="lil" style="font-size:20px">${esc(p.name)}</div><div>${t}</div><div class="muted">${f(p)}</div></div>`).join("");
+  $("rPod").innerHTML=[[ko,"Minion smasher",p=>p.kills+" KOs"],[wr,H.eng.mode==="math"?"Power solver":"Best writer",p=>H.eng.mode==="math"?Math.round(10*p.wpts/p.sents)+"% power problems":(p.wpts/p.sents).toFixed(1)+" avg points"],[ac,"Sharpest mind",p=>Math.round(100*p.correct/p.total)+"% correct"]].filter(x=>x[0]).map(([p,t,f])=>`<div>${skinSVG(p.skin)}<div class="lil" style="font-size:20px">${esc(p.name)}</div><div>${t}</div><div class="muted">${f(p)}</div></div>`).join("");
   const rows=ps.slice().sort((a,b)=>a.name.localeCompare(b.name));
-  $("rTable").innerHTML=`<thead><tr><th>Player</th><th>Correct</th><th>Accuracy</th><th>Sentences</th><th>Writing avg</th><th>KOs</th><th>Coins</th></tr></thead><tbody>`+rows.map(p=>`<tr><td>${esc(p.name)}</td><td>${p.correct}/${p.total}</td><td>${p.total?Math.round(100*p.correct/p.total)+"%":"–"}</td><td>${p.sents}</td><td>${p.sents?(p.wpts/p.sents).toFixed(1):"–"}</td><td>${p.kills}</td><td>${p.coinsEarned}</td></tr>`).join("")+"</tbody>";
-  $("rHost").classList.remove("hide");
+  $("rTable").innerHTML=`<thead><tr><th>Player</th><th>Correct</th><th>Accuracy</th><th>${H.eng.mode==="math"?"Power problems":"Sentences"}</th><th>${H.eng.mode==="math"?"Power correct":"Writing avg"}</th><th>KOs</th><th>Coins</th></tr></thead><tbody>`+rows.map(p=>`<tr><td>${esc(p.name)}</td><td>${p.correct}/${p.total}</td><td>${p.total?Math.round(100*p.correct/p.total)+"%":"–"}</td><td>${p.sents}</td><td>${p.sents?(H.eng.mode==="math"?Math.round(10*p.wpts/p.sents)+"%":(p.wpts/p.sents).toFixed(1)):"–"}</td><td>${p.kills}</td><td>${p.coinsEarned}</td></tr>`).join("")+"</tbody>";
+  $("rHost").classList.remove("hide");$("copySent").textContent=H.eng.mode==="math"?"Copy all power problems":"Copy all sentences";
  }else{$("rPod").innerHTML=`<div>${skinSVG(P.skin)}<div class="lil" style="font-size:20px">${esc(P.name)}</div><div>${P.correct} of ${P.total} questions correct</div></div>`;$("rHost").classList.add("hide")}
  show("results");
 }
 function copyText(txt){$("copyBox").value=txt;$("copyBox").classList.remove("hide");$("copyBox").select();(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>$("copyMsg").textContent="Copied! Paste into Google Sheets or a doc.",()=>$("copyMsg").textContent="Select the text below and copy it.")}
 $("copyRes").onclick=()=>{const ps=Object.values(H.eng.players);copyText(["Player\tCorrect\tAnswered\tAccuracy\tSentences\tWriting avg\tKOs\tCoins",...ps.map(p=>[p.name,p.correct,p.total,p.total?Math.round(100*p.correct/p.total)+"%":"",p.sents,p.sents?(p.wpts/p.sents).toFixed(1):"",p.kills,p.coinsEarned].join("\t"))].join("\n"))};
-$("copySent").onclick=()=>{const ps=Object.values(H.eng.players);copyText(["Player\tWord\tScore\tSentence",...ps.flatMap(p=>p.list.map(l=>[p.name,l.word,l.score,l.text.replace(/\t|\n/g," ")].join("\t")))].join("\n"))};
+$("copySent").onclick=()=>{const ps=Object.values(H.eng.players);copyText([H.eng.mode==="math"?"Player\tProblem\tScore\tAnswer given":"Player\tWord\tScore\tSentence",...ps.flatMap(p=>p.list.map(l=>[p.name,l.word,l.score,l.text.replace(/\t|\n/g," ")].join("\t")))].join("\n"))};
 
 /* ================= NAV / BOOT ================= */
 document.addEventListener("click",e=>{if(e.target.closest("[data-home]")){if(H){H.eng.finish&&H.eng.phase!=="over"&&(clearInterval(H.eng.simT),clearInterval(H.eng.bcT));H.net.api.close();H=null;lastRoomUi=-2}soloEngine&&(clearInterval(soloEngine.simT),clearInterval(soloEngine.bcT));soloEngine=null;try{P.net&&P.net.close&&P.net.close()}catch(e){}P.net=null;P.playing=false;window.onbeforeunload=null;show("home")}});
-$("goJoin").onclick=()=>{P.solo=false;$("codeRow").classList.remove("hide");$("joinBtn").textContent="Join!";show("join");$("jCode").focus()};
-$("goSolo").onclick=()=>{P.solo=true;$("codeRow").classList.add("hide");$("joinBtn").textContent="Start practice";show("join");$("jName").focus()};
+$("goJoin").onclick=()=>{P.solo=false;$("codeRow").classList.remove("hide");$("soloPick").classList.add("hide");$("joinBtn").textContent="Join!";show("join");$("jCode").focus()};
+$("goSolo").onclick=()=>{P.solo=true;$("codeRow").classList.add("hide");$("soloPick").classList.remove("hide");$("joinBtn").textContent="Start practice";show("join");$("jName").focus()};
 $("goHost").onclick=()=>show("hostSetup");
 $("joinForm").addEventListener("submit",doJoin);
 $("heroPic").style.backgroundImage=`url(${MEDIA.hero})`;$("waitVid").src=MEDIA.video;$("hVid").src=MEDIA.video;bearImg.src=MEDIA.bear;mrmImg.src=MEDIA.mrm;
 const me=store.get("bbr-me");if(me){$("jName").value=me.name||"";P.skin=me.skin||"honu"}
-buildSkins();buildSets();
+buildSkins();buildSets();buildTopics();
 if(location.hash==="#join")$("goJoin").click();if(location.hash==="#host")$("goHost").click();
 loadFirebase();
-window.__game={fdb:()=>window.firebase&&firebase.database(),level,ROOMS,COLS,ROWS,Engine,scoreSentence,W,P,ME,getV:()=>V,getH:()=>H,getS:()=>soloEngine,keys};
+window.__game={mathQuestion,genMath,mathAnswer,mathText,fdb:()=>window.firebase&&firebase.database(),level,ROOMS,COLS,ROWS,Engine,scoreSentence,W,P,ME,getV:()=>V,getH:()=>H,getS:()=>soloEngine,keys};
 }
 </script>
 </body>
