@@ -70,6 +70,7 @@ label{font-weight:800;display:block;margin:12px 0 6px}
         <button class="btn" id="goJoin">Join a game <small>Students: enter the code</small></button>
         <button class="btn ghost" id="goHost">Host a game <small>Teacher screen</small></button>
         <button class="btn ghost" id="goSolo">Practice solo <small>Play alone</small></button>
+        <button class="btn ghost" id="goTeach">Teacher dashboard <small>Classes, students, PINs</small></button>
       </div>
     </div>
   </div>
@@ -83,10 +84,16 @@ label{font-weight:800;display:block;margin:12px 0 6px}
 .skin[aria-pressed=true]{border-color:var(--honey);background:#fff6dc;box-shadow:0 4px 0 var(--honey2)}
 .skin svg{width:64px;height:64px;display:block;margin:0 auto}
 .skin.locked{opacity:.45;cursor:not-allowed}
+.skin{position:relative}.skin em{display:block;font:800 13px Nunito;font-style:normal;color:#b5179e}.skin.forsale svg{filter:saturate(.75)}
+.acct{background:#fff6dc;border:3px solid #ffd166;border-radius:14px;padding:10px 12px;margin-bottom:12px}.acct.in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.acct.in.hide,.acct.hide{display:none}
+.acct input{font-size:18px;padding:8px 10px}
 .roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-bottom:14px}
 .role{text-align:left;border:3px solid #e2e8e5;border-radius:14px;background:#f5f8f6;padding:8px 12px;cursor:pointer;color:var(--ink);min-height:44px}
 .role b{display:block;font-family:"Lilita One";font-weight:400;font-size:20px}.role span{font:700 13px Nunito;color:var(--mute)}
 .role[aria-pressed=true]{border-color:var(--honey);background:#fff6dc;box-shadow:0 4px 0 var(--honey2)}
+.clsList{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.clsCard{text-align:left;border:3px solid #e2e8e5;border-radius:14px;background:#f5f8f6;padding:12px;cursor:pointer;color:var(--ink)}.clsCard:hover{border-color:var(--honey)}.clsCard b{display:block;font-family:"Lilita One";font-weight:400;font-size:22px}.clsCard span{font:800 15px Nunito;color:#7a4b00;letter-spacing:.1em}
+.addbox{background:#f5f8f6;border-radius:12px;padding:10px 12px;margin-bottom:12px}.addbox textarea{width:100%;font:16px/1.4 monospace;border:2px solid #d5ddd9;border-radius:10px;padding:8px}
+#tcTable td,#tcTable th{white-space:nowrap}#tcTable .pin{font-family:monospace;font-size:17px;font-weight:800}#tcTable button{padding:4px 10px;font-size:13px;min-height:32px}
 .code-in{font-family:"Lilita One";font-size:34px;letter-spacing:.2em;text-align:center}
 </style>
 <section id="join" class="hide wrap">
@@ -94,12 +101,23 @@ label{font-weight:800;display:block;margin:12px 0 6px}
     <h2>Join the rescue team</h2>
     <form id="joinForm" autocomplete="off">
       <div id="codeRow"><label for="jCode">Game code</label><input id="jCode" class="code-in" inputmode="numeric" maxlength="6" placeholder="12345"></div>
-      <div id="soloPick" class="hide"><label>What do you want to practice?</label><div class="seg"><label><input type="radio" name="soloMode" value="vocab" checked> Vocabulary</label><label><input type="radio" name="soloMode" value="math"> Math</label></div></div>
+      <div id="soloPick" class="hide"><label>What do you want to practice?</label><div class="seg"><label><input type="radio" name="soloMode" value="vocab" checked> Vocabulary</label><label><input type="radio" name="soloMode" value="math"> Math</label></div>
+      <label>Which world?</label><div class="seg"><label><input type="radio" name="soloWorld" value="castle" checked> 🏰 Castle</label><label><input type="radio" name="soloWorld" value="volcano"> 🌋 Volcano Island</label><label><input type="radio" name="soloWorld" value="space"> 🚀 Space Station</label></div></div>
+      <div class="acct" id="acctOut">
+        <b>Student account</b> <span class="muted">— sign in to save your points and buy skins</span>
+        <div class="row" style="gap:8px;margin-top:6px"><input id="aCls" placeholder="Class code" maxlength="6" autocomplete="off" style="flex:1.3;min-width:110px;text-transform:uppercase"><input id="aId" placeholder="Student ID" maxlength="12" autocomplete="off" style="flex:2;min-width:120px"><input id="aPin" placeholder="4-digit PIN" inputmode="numeric" maxlength="4" type="password" autocomplete="off" style="flex:1;min-width:100px"></div>
+        <div class="row" style="gap:8px;margin-top:8px"><button class="btn small" type="button" id="acctSignIn">Sign in</button><button class="btn ghost small" type="button" id="acctCreate">Create account</button><span class="muted" style="font-size:13px">New? Type your name below, then Create account. Pick a PIN you'll remember. Your teacher can see it if you forget.</span></div>
+        <div id="acctMsg" style="color:#c1121f;font-weight:800;margin-top:6px"></div>
+      </div>
+      <div class="acct in hide" id="acctIn">Signed in as <b id="acctName"></b> · <b>⭐ <span id="acctPts">0</span> points</b> <button class="btn ghost small" type="button" id="acctOutBtn">Sign out</button></div>
       <label for="jName">Your name (first name + last initial)</label>
       <input id="jName" maxlength="18" placeholder="Kai M.">
       <label>Pick your character</label>
       <div class="muted" id="rankLine" style="font-weight:700;margin-top:-4px"></div>
       <div class="skins" id="skinGrid"></div>
+      <label>Skin shop</label>
+      <div class="muted" id="shopNote" style="font-weight:700;margin-top:-4px"></div>
+      <div class="skins" id="shopGrid"></div>
       <label>Pick your team role</label>
       <div class="roles" id="roleGrid"></div>
       <div class="row"><button class="btn" id="joinBtn" type="submit">Join!</button><button class="btn ghost small" type="button" data-home>Back</button><span id="joinMsg" class="muted" style="font-weight:700"></span></div>
@@ -203,7 +221,7 @@ body.big .q-prompt{font-size:30px}body.big .opt{font-size:21px;min-height:64px}b
         <span class="stat" style="color:#1f7ae0">⚡<span id="enTxt">0</span><i>energy</i></span>
         <span class="stat" style="color:#b8860b">●<span id="coTxt">0</span><i>coins</i></span>
         <span class="stat" id="gearTxt" style="font-size:14px"></span>
-        <span class="obj" id="objTxt"></span>
+        <span class="obj" id="objTxt"></span><b id="hudPts" style="color:#b5179e"></b>
         <span class="stat" style="font-size:13px;flex-basis:100%;gap:8px"><span id="goalTxt">Class goal</span><span class="goalbar"><b id="goalFill" style="width:0%"></b></span></span>
       </div>
       <div class="cv" id="cvWrap"><canvas id="cv" tabindex="0" aria-label="Game world"></canvas><div id="joyZone" class="hide"></div><div id="aimZone" class="hide"></div><div class="keyhelp" id="keyHelp">WASD/arrows move · aim with the mouse · click or hold Space to shoot · 1-4 answer</div></div>
@@ -275,6 +293,8 @@ body.big .q-prompt{font-size:30px}body.big .opt{font-size:21px;min-height:64px}b
     <label>Math topics to include</label>
     <div class="sets" id="topicList"></div>
     </div>
+    <label>Which world?</label>
+    <div class="modes" id="worldPick"><button type="button" class="mode" data-world="castle" aria-pressed="true"><b>🏰 Barnaby's Castle</b><span>The original: courtyard, dungeon, armory and throne room</span></button><button type="button" class="mode" data-world="volcano" aria-pressed="false"><b>🌋 Volcano Island</b><span>Lava pools, steam vents and falling lava rocks</span></button><button type="button" class="mode" data-world="space" aria-pressed="false"><b>🚀 Space Station</b><span>Low gravity drifting, laser grids, drones and aliens</span></button></div>
     <label>Recharge stations</label>
     <div class="seg"><label><input type="radio" name="stations" value="1" checked> On: students walk to a honey station to answer</label><label><input type="radio" name="stations" value="0"> Off: answer anywhere</label></div>
     <label>Difficulty and length</label>
@@ -358,6 +378,42 @@ body.big .q-prompt{font-size:30px}body.big .opt{font-size:21px;min-height:64px}b
 .scroll{overflow-x:auto}
 @media(max-width:600px){.win{grid-template-columns:1fr}}
 </style>
+<section id="teach" class="hide wrap">
+  <div class="card" id="tAuth">
+    <h2>Teacher dashboard</h2>
+    <p class="muted" style="font-weight:700;margin-top:-6px">Sign in to manage your classes, students and PINs.</p>
+    <label for="tEmail">Email</label><input id="tEmail" type="email" autocomplete="username">
+    <label for="tPass">Password</label><input id="tPass" type="password" autocomplete="current-password">
+    <div id="tNameRow" class="hide"><label for="tName">Your name (shown to no one but you)</label><input id="tName" maxlength="40" placeholder="Mr. Moustakas"></div>
+    <div class="row" style="margin-top:14px;gap:8px"><button class="btn" id="tSignIn" type="button">Sign in</button><button class="btn ghost small" id="tSignUp" type="button">Create teacher account</button><button class="btn ghost small" id="tForgot" type="button">Forgot password</button><button class="btn ghost small" data-home type="button">Back</button></div>
+    <div id="tMsg" style="font-weight:800;margin-top:8px;color:#c1121f"></div>
+  </div>
+  <div class="card hide" id="tMain">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">My classes</h2><div class="row" style="gap:8px"><span class="muted" id="tWho" style="font-weight:700"></span><button class="btn ghost small" id="tOut" type="button">Sign out</button><button class="btn ghost small" data-home type="button">Back</button></div></div>
+    <div class="row" style="gap:8px;margin:12px 0"><input id="tNewCls" placeholder="New class name (e.g. Period 5 Math)" maxlength="40" style="flex:1;min-width:220px"><button class="btn small" id="tMkCls" type="button">Create class</button></div>
+    <div class="clsList" id="tClsList"></div>
+  </div>
+  <div class="card hide" id="tClass">
+    <div class="row" style="justify-content:space-between;gap:10px"><div><h2 style="margin:0" id="tcName"></h2><div class="muted" style="font-weight:700">Class code <b class="lil" id="tcCode" style="font-size:30px;color:#7a4b00;letter-spacing:.12em"></b> <span>Students type this when they sign in.</span></div></div>
+     <div class="row" style="gap:8px"><button class="btn ghost small" id="tcBack" type="button">All classes</button></div></div>
+    <div class="row" style="gap:14px;margin:12px 0;flex-wrap:wrap">
+     <label style="margin:0;display:flex;gap:8px;align-items:center"><input type="checkbox" id="tcOpen" style="width:22px;height:22px"> Students can create their own accounts</label>
+     <button class="btn ghost small" id="tcShowPins" type="button">Show PINs</button>
+     <button class="btn ghost small" id="tcRefresh" type="button">Refresh</button>
+     <button class="btn ghost small" id="tcCards" type="button">Print login cards</button>
+     <button class="btn ghost small" id="tcCsv" type="button">Download CSV</button>
+     <button class="btn ghost small" id="tcRename" type="button">Rename class</button>
+     <button class="btn red small" id="tcDelete" type="button">Delete class</button>
+    </div>
+    <details class="addbox"><summary><b>Add students</b></summary>
+     <p class="muted" style="font-weight:700">Paste one student per line: <code>student ID, name</code> (you can paste two columns from a spreadsheet). Each gets a random 4-digit PIN that you can see and change.</p>
+     <textarea id="tcPaste" rows="5" placeholder="10234, Kai M.&#10;10235, Leilani K."></textarea>
+     <div class="row" style="gap:8px;margin-top:8px"><button class="btn small" id="tcAdd" type="button">Add students</button><span id="tcAddMsg" class="muted" style="font-weight:700"></span></div>
+    </details>
+    <div class="scroll"><table class="lb" id="tcTable"></table></div>
+  </div>
+</section>
+
 <section id="results" class="hide wrap">
   <div class="card">
     <div class="win"><img id="rImg" alt="Mr. Moustakas"><div><h1 id="rTitle" style="color:var(--pine)"></h1><p id="rSub" style="font-size:18px"></p></div></div>
@@ -417,7 +473,16 @@ const THEMES={
  wood:{floor:"plank",f1:"#a8713e",f2:"#986433",void:"#1f1712",top:"#3a2b21",brick:"#7d6553",mortar:"#55443a",accent:"#9b2335",dark:.35},
  dungeon:{floor:"cobble",f1:"#6b665e",f2:"#5c5850",void:"#111113",top:"#28272c",brick:"#4f4d56",mortar:"#35343a",accent:"#4f7a34",dark:.55},
  armory:{floor:"marble",f1:"#aaa4c0",f2:"#938da9",void:"#17141f",top:"#302a45",brick:"#625a8a",mortar:"#443d66",accent:"#c9a227",dark:.4},
- throne:{floor:"marble",f1:"#dccba3",f2:"#c8b488",void:"#1c1010",top:"#3b1e1e",brick:"#7e4444",mortar:"#592c2c",accent:"#b3202b",dark:.35}
+ throne:{floor:"marble",f1:"#dccba3",f2:"#c8b488",void:"#1c1010",top:"#3b1e1e",brick:"#7e4444",mortar:"#592c2c",accent:"#b3202b",dark:.35},
+ sand:{floor:"sand",f1:"#45403c",f2:"#3c3734",void:"#0e3d52",top:"#2a2422",brick:"#4a3f3a",mortar:"#2b2523",accent:"#e85d04",dark:.3},
+ basalt:{floor:"basalt",f1:"#3d3634",f2:"#332d2b",void:"#120806",top:"#1e1614",brick:"#4f4542",mortar:"#2a2321",accent:"#e85d04",dark:.45},
+ obsidian:{floor:"marble",f1:"#36314a",f2:"#2b273b",void:"#0b0710",top:"#1a1522",brick:"#3d3550",mortar:"#221d2e",accent:"#ff6d00",dark:.45},
+ magma:{floor:"cobble",f1:"#6a4034",f2:"#3a2420",void:"#1a0500",top:"#2a120c",brick:"#5c2e22",mortar:"#331810",accent:"#ff8800",dark:.5},
+ lavathrone:{floor:"basalt",f1:"#4a2a24",f2:"#3c221c",void:"#1a0500",top:"#2a0f08",brick:"#6a2c1c",mortar:"#3a160c",accent:"#ff6d00",dark:.4},
+ metal:{floor:"metal",f1:"#8a96a3",f2:"#7a8592",void:"#05060f",top:"#1c2230",brick:"#4a5568",mortar:"#2d3748",accent:"#00b4d8",dark:.35,panel:1},
+ lab:{floor:"lab",f1:"#dfe7ef",f2:"#cfd9e3",void:"#05060f",top:"#1c2230",brick:"#94a3b8",mortar:"#64748b",accent:"#2a9d8f",dark:.2,panel:1},
+ grate:{floor:"grate",f1:"#4a5160",f2:"#3c4250",void:"#05060f",top:"#141824",brick:"#3a4152",mortar:"#232838",accent:"#f72585",dark:.5,panel:1},
+ bridge:{floor:"metal",f1:"#5c677d",f2:"#4f596d",void:"#05060f",top:"#141824",brick:"#33415c",mortar:"#1d2638",accent:"#7209b7",dark:.4,panel:1}
 };
 const ROOMS=[
  {name:"Castle Courtyard",theme:"grass",layout:"courtyard",seed:11,honey:3,spikes:0,gate:0,keys:0,desc:"You've crossed the drawbridge into Barnaby's courtyard. Honey slimes roam the gardens. Reach the great doors of the keep on the far side!",
@@ -433,6 +498,28 @@ const ROOMS=[
  {name:"Barnaby's Throne Room",theme:"throne",layout:"throne",gate:0,keys:1,boss:true,desc:"The grand throne hall. Barnaby's armor blocks every shot until power sentences crack it. Then hit him with everything!",
   waves:[["boss@p"]]}
 ];
+const ROOMS_CASTLE=ROOMS.map(r=>({...r}));
+const wv=i=>ROOMS_CASTLE[i].waves;
+const WORLDS={
+ castle:{name:"Barnaby's Castle",rooms:ROOMS_CASTLE},
+ volcano:{name:"Volcano Island",rooms:[
+  {name:"Black Sand Beach",theme:"sand",layout:"courtyard",seed:71,honey:3,spikes:0,gate:0,keys:0,desc:"Barnaby has hidden Mr. Moustakas inside a volcano! Cross the black sand beach. Stay off the glowing lava pools and watch the sky for falling lava rocks.",waves:wv(0)},
+  {name:"Lava Tubes",theme:"basalt",layout:"castle",seed:72,kinds:["guard","storage","guard","plain","storage"],honey:1,spikes:4,gate:1,keys:.8,desc:"Twisting tunnels with steam vents that blast on and off. The rock gate only opens with sentence keys.",waves:wv(1)},
+  {name:"Obsidian Halls",theme:"obsidian",layout:"castle",seed:73,kinds:["dining","library","hall","dining","library"],honey:2,spikes:2,gate:0,keys:0,desc:"Shiny black glass halls full of fire imps. Something big and bubbly is waiting at the end.",waves:wv(2)},
+  {name:"Magma Forge",theme:"magma",layout:"castle",seed:74,kinds:["cell","storage","cell","plain"],honey:5,spikes:5,gate:1,keys:.6,desc:"Barnaby's forge, bubbling with lava. Watch the steam vents and keep moving!",waves:wv(3)},
+  {name:"Fire Armory",theme:"basalt",layout:"castle",seed:75,kinds:["armory","guard","armory","hall","armory"],honey:2,spikes:5,gate:0,keys:0,desc:"Lava cannons, fire bats and the Imp Captain guard the way to the crater.",waves:wv(4)},
+  {name:"Barnaby's Crater Throne",theme:"lavathrone",layout:"throne",gate:0,keys:1,boss:true,desc:"Barnaby sits on a throne at the edge of the crater. His lava armor blocks every shot until power sentences crack it!",waves:wv(5)}]},
+ space:{name:"Space Station",rooms:[
+  {name:"Docking Bay",theme:"metal",layout:"castle",seed:81,kinds:["storage","plain","storage","guard","plain"],honey:2,spikes:0,gate:0,keys:0,desc:"Barnaby blasted off with Mr. Moustakas to his space station! There's low gravity here, so you'll drift. Steer carefully!",waves:wv(0)},
+  {name:"Crew Quarters",theme:"lab",layout:"castle",seed:82,kinds:["guard","storage","guard","plain","storage"],honey:0,spikes:4,gate:1,keys:.8,desc:"Laser grids flick on and off and laser turrets watch every hall. The airlock only opens with sentence keys.",waves:wv(1)},
+  {name:"Hydroponics Lab",theme:"lab",layout:"castle",seed:83,kinds:["dining","library","hall","dining","library"],honey:3,spikes:2,gate:0,keys:0,desc:"Space gardens oozing with sticky alien goo. A Mega Goo is growing somewhere in here.",waves:wv(2)},
+  {name:"Reactor Core",theme:"grate",layout:"castle",seed:84,kinds:["cell","storage","cell","plain"],honey:4,spikes:5,gate:1,keys:.6,desc:"The glowing reactor. Lasers everywhere. Stick together and time your moves.",waves:wv(3)},
+  {name:"Weapons Bay",theme:"grate",layout:"castle",seed:85,kinds:["armory","guard","armory","hall","armory"],honey:2,spikes:5,gate:0,keys:0,desc:"Drones, aliens and the Alien Commander guard the bridge.",waves:wv(4)},
+  {name:"Command Bridge",theme:"bridge",layout:"throne",gate:0,keys:1,boss:true,desc:"Barnaby is at the controls in his space helmet. His force field blocks every shot until power sentences crack it!",waves:wv(5)}]}
+};
+let WORLD="castle";
+function setWorld(w){if(!WORLDS[w])w="castle";WORLD=w;ROOMS.length=0;ROOMS.push(...WORLDS[w].rooms)}
+function miniName(t){const m={volcano:{kingslime:"Magma King",captain:"Imp Captain"},space:{kingslime:"Mega Goo",captain:"Alien Commander"}}[WORLD];return(m&&m[t])||ET[t].mini}
 const ETK=["slime","bee","raccoon","turret","hive","boss","kingslime","captain"];
 const ET={
  slime:{hp:30,r:14,spd:58,cd:10,coins:8,col:"#f4a300"},
@@ -482,10 +569,14 @@ const EPC=[8,11,15,20,26],EPC_COST=[0,100,250,450,800];
 
 /* ================= SKINS ================= */
 const SKINS=[
- {id:"honu",name:"Honu",c:"#3aa66b",b:"#bde8c4",a:"shell"},{id:"ninja",name:"Ninja",c:"#2b2d42",b:"#8d99ae",a:"band"},{id:"astro",name:"Astronaut",c:"#e9eef2",b:"#9db4c0",a:"helmet"},{id:"lava",name:"Lava Blob",c:"#ef5b2a",b:"#ffd166",a:"flame"},{id:"shark",name:"Shark",c:"#5c88b8",b:"#e8f1f8",a:"fin"},{id:"robo",name:"Robot",c:"#9aa5b1",b:"#d9e2ec",a:"antenna"},{id:"pine",name:"Pineapple",c:"#ffc93c",b:"#fff1b8",a:"leaves"},{id:"cat",name:"Kitty",c:"#f4a261",b:"#ffe8d1",a:"ears"},{id:"dino",name:"Dino",c:"#7bc950",b:"#d9f2c4",a:"spikes"},{id:"king",name:"Royal",c:"#8e5cd9",b:"#e3d4fa",a:"crown"},{id:"lei",name:"Aloha",c:"#ff7aa2",b:"#ffd6e3",a:"flower"},{id:"cap",name:"Slugger",c:"#3d85c6",b:"#cfe2f3",a:"cap"},{id:"shadow",name:"Shadow",c:"#1b1b2f",b:"#5c5f7a",a:"band",req:1},{id:"gold",name:"Golden",c:"#f5c518",b:"#fff3b0",a:"crown",req:2},{id:"dragon",name:"Dragon",c:"#c1121f",b:"#ffb4a2",a:"spikes",req:3},{id:"rainbow",name:"Rainbow",c:"#9b5de5",b:"#f15bb5",a:"flame",req:4}
+ {id:"honu",name:"Honu",c:"#3aa66b",b:"#bde8c4",a:"shell"},{id:"ninja",name:"Ninja",c:"#2b2d42",b:"#8d99ae",a:"band"},{id:"astro",name:"Astronaut",c:"#e9eef2",b:"#9db4c0",a:"helmet"},{id:"lava",name:"Lava Blob",c:"#ef5b2a",b:"#ffd166",a:"flame"},{id:"shark",name:"Shark",c:"#5c88b8",b:"#e8f1f8",a:"fin"},{id:"robo",name:"Robot",c:"#9aa5b1",b:"#d9e2ec",a:"antenna"},{id:"pine",name:"Pineapple",c:"#ffc93c",b:"#fff1b8",a:"leaves"},{id:"cat",name:"Kitty",c:"#f4a261",b:"#ffe8d1",a:"ears"},{id:"dino",name:"Dino",c:"#7bc950",b:"#d9f2c4",a:"spikes"},{id:"king",name:"Royal",c:"#8e5cd9",b:"#e3d4fa",a:"crown"},{id:"lei",name:"Aloha",c:"#ff7aa2",b:"#ffd6e3",a:"flower"},{id:"cap",name:"Slugger",c:"#3d85c6",b:"#cfe2f3",a:"cap"},{id:"shadow",name:"Shadow",c:"#1b1b2f",b:"#5c5f7a",a:"band",req:1},{id:"gold",name:"Golden",c:"#f5c518",b:"#fff3b0",a:"crown",req:2},{id:"dragon",name:"Dragon",c:"#c1121f",b:"#ffb4a2",a:"spikes",req:3},{id:"rainbow",name:"Rainbow",c:"#9b5de5",b:"#f15bb5",a:"flame",req:4},
+ {id:"cool",name:"Cool Cat",c:"#ff9f1c",b:"#ffe8c2",a:"shades",cost:200},{id:"bunny",name:"Bunny",c:"#f8f9fa",b:"#ffc8dd",a:"bunny",cost:250},{id:"pirate",name:"Pirate",c:"#8d5524",b:"#f3d5b5",a:"pirate",cost:300},
+ {id:"wizard",name:"Wizard",c:"#3a0ca3",b:"#bdb2ff",a:"wizard",cost:400},{id:"angel",name:"Angel",c:"#caf0f8",b:"#ffffff",a:"halo",cost:500},{id:"devil",name:"Little Devil",c:"#d00000",b:"#ffb3b3",a:"horns",cost:500},
+ {id:"hero",name:"Super Hero",c:"#0077b6",b:"#90e0ef",a:"cape",cost:750},{id:"fairy",name:"Fairy",c:"#80ffdb",b:"#e0fbfc",a:"wings",cost:750},{id:"unicorn",name:"Unicorn",c:"#fff0f6",b:"#ffd6e8",a:"unicorn",cost:1000},
+ {id:"galaxy",name:"Galaxy",c:"#10002b",b:"#7b2cbf",a:"stars",cost:1500},{id:"phoenix",name:"Phoenix",c:"#ff5400",b:"#ffbd00",a:"phoenix",cost:2000},{id:"diamond",name:"Diamond",c:"#a2d2ff",b:"#e7f5ff",a:"gem",cost:3000}
 ];
 function skinSVG(id,ar=0){
- const s=SKINS.find(k=>k.id===id)||SKINS[0];let acc="";
+ const s=SKINS.find(k=>k.id===id)||SKINS[0];let acc="",over=0;
  switch(s.a){
   case"shell":acc=`<ellipse cx="50" cy="66" rx="33" ry="22" fill="#2a7a4f" opacity=".35"/>`;break;
   case"band":acc=`<rect x="16" y="30" width="68" height="11" rx="4" fill="#e5383b"/><path d="M82 34l12-6-4 12z" fill="#e5383b"/>`;break;
@@ -499,9 +590,21 @@ function skinSVG(id,ar=0){
   case"crown":acc=`<path d="M30 22l4-16 9 9 7-12 7 12 9-9 4 16z" fill="#ffd43b" stroke="#c99a00" stroke-width="2"/>`;break;
   case"flower":acc=`<g transform="translate(72 26)"><circle r="7" fill="#fff" cy="-7"/><circle r="7" fill="#fff" cx="7"/><circle r="7" fill="#fff" cy="7"/><circle r="7" fill="#fff" cx="-7"/><circle r="5" fill="#ffd43b"/></g>`;break;
   case"cap":acc=`<path d="M20 34c0-20 60-20 60 0z" fill="#c1121f"/><rect x="50" y="30" width="38" height="7" rx="3" fill="#c1121f"/>`;break;
+  case"shades":acc=`<path d="M24 42h52v4H24z" fill="#111"/><rect x="27" y="40" width="20" height="14" rx="5" fill="#111"/><rect x="53" y="40" width="20" height="14" rx="5" fill="#111"/><rect x="30" y="42" width="6" height="3" fill="#fff" opacity=".7"/>`;over=1;break;
+  case"bunny":acc=`<ellipse cx="36" cy="10" rx="8" ry="20" fill="${s.c}" stroke="rgba(0,0,0,.2)" stroke-width="2"/><ellipse cx="64" cy="10" rx="8" ry="20" fill="${s.c}" stroke="rgba(0,0,0,.2)" stroke-width="2"/><ellipse cx="36" cy="11" rx="4" ry="14" fill="#ffc8dd"/><ellipse cx="64" cy="11" rx="4" ry="14" fill="#ffc8dd"/>`;break;
+  case"pirate":acc=`<path d="M16 32c4-22 64-22 68 0z" fill="#212529"/><path d="M44 22l6-4 6 4-6 4z" fill="#fff"/><path d="M28 44l44-6" stroke="#111" stroke-width="2"/><ellipse cx="62" cy="48" rx="9" ry="8" fill="#111"/>`;over=1;break;
+  case"wizard":acc=`<path d="M22 30L50 -6 78 30z" fill="#3a0ca3" stroke="#240046" stroke-width="2"/><ellipse cx="50" cy="30" rx="34" ry="6" fill="#240046"/><circle cx="50" cy="12" r="4" fill="#ffd43b"/><circle cx="40" cy="22" r="2.5" fill="#ffd43b"/>`;break;
+  case"halo":acc=`<ellipse cx="50" cy="8" rx="20" ry="6" fill="none" stroke="#ffd43b" stroke-width="5"/><path d="M14 62c-14-6-14-26 0-26 4 10 4 18 0 26zM86 62c14-6 14-26 0-26-4 10-4 18 0 26z" fill="#fff" stroke="#adb5bd" stroke-width="2"/>`;break;
+  case"horns":acc=`<path d="M28 26c-8-6-8-18-2-22 0 8 6 12 12 14zM72 26c8-6 8-18 2-22 0 8-6 12-12 14z" fill="#370617"/><path d="M84 78q14 4 8 14l4-2-2 6-6-2 2-2q2-8-8-10z" fill="#370617"/>`;break;
+  case"cape":acc=`<path d="M22 50L8 96h84L78 50z" fill="#d00000"/><path d="M36 58l14 10 14-10-4 16H40z" fill="#ffd43b"/><text x="50" y="72" font-size="11" font-weight="bold" text-anchor="middle" fill="#d00000">★</text>`;break;
+  case"wings":acc=`<path d="M18 56C0 40 0 20 10 18c8 8 10 22 8 38zM82 56c18-16 18-36 8-38-8 8-10 22-8 38z" fill="#c8f7ff" stroke="#48cae4" stroke-width="2" opacity=".9"/><circle cx="50" cy="14" r="3" fill="#ff8fab"/>`;break;
+  case"unicorn":acc=`<path d="M44 20L50 -6 56 20z" fill="#ffd43b" stroke="#e0a800" stroke-width="1.5"/><path d="M22 26c4-10 14-10 18-6-8 0-12 4-14 10zM26 32c-2-6 2-10 8-8" fill="#ff8fab"/><path d="M30 22c2-8 10-10 14-6" stroke="#9d4edd" stroke-width="4" fill="none"/>`;break;
+  case"stars":acc=`<g fill="#fff"><circle cx="32" cy="66" r="1.6"/><circle cx="66" cy="30" r="1.4"/><circle cx="72" cy="70" r="1.8"/><circle cx="26" cy="34" r="1.3"/><circle cx="58" cy="84" r="1.4"/></g><path d="M50 -2l3 8 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z" fill="#ffd43b"/>`;over=1;break;
+  case"phoenix":acc=`<path d="M50 20C40 4 30 6 26 0c10 14 4 18 10 22zM50 20C60 4 70 6 74 0c-10 14-4 18-10 22z" fill="#ffbd00"/><path d="M14 60C-4 50 0 30 6 26c2 10 6 18 14 22zM86 60c18-10 14-30 8-34-2 10-6 18-14 22z" fill="#ff5400" stroke="#ffbd00" stroke-width="2"/>`;break;
+  case"gem":acc=`<path d="M40 14l10-12 10 12-10 10z" fill="#4cc9f0" stroke="#fff" stroke-width="2"/><g fill="#fff" opacity=".8"><path d="M24 40l3 6 6 3-6 3-3 6-3-6-6-3 6-3z"/><path d="M76 60l2 4 4 2-4 2-2 4-2-4-4-2 4-2z"/></g>`;over=1;break;
  }
  const eyes=s.a==="antenna"?`<rect x="32" y="42" width="12" height="12" rx="2" fill="#fff"/><rect x="56" y="42" width="12" height="12" rx="2" fill="#fff"/><rect x="36" y="46" width="5" height="5" fill="#222"/><rect x="60" y="46" width="5" height="5" fill="#222"/>`:`<ellipse cx="38" cy="48" rx="7" ry="9" fill="#fff"/><ellipse cx="62" cy="48" rx="7" ry="9" fill="#fff"/><circle cx="40" cy="50" r="4" fill="#1b1b1b"/><circle cx="64" cy="50" r="4" fill="#1b1b1b"/>`;
- const back=s.a==="helmet"?"":acc,front=s.a==="helmet"?acc:"";
+ const back=(s.a==="helmet"||over)?"":acc,front=(s.a==="helmet"||over)?acc:"";
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="${s.name}">${back}<path d="M50 18c24 0 36 18 36 42s-14 34-36 34-36-10-36-34 12-42 36-42z" fill="${s.c}" stroke="rgba(0,0,0,.25)" stroke-width="3"/><ellipse cx="50" cy="72" rx="20" ry="15" fill="${s.b}"/>${eyes}<path d="M42 62q8 7 16 0" stroke="#1b1b1b" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="34" cy="94" rx="9" ry="5" fill="${s.c}" stroke="rgba(0,0,0,.25)" stroke-width="2"/><ellipse cx="66" cy="94" rx="9" ry="5" fill="${s.c}" stroke="rgba(0,0,0,.25)" stroke-width="2"/>${front}${ar?ASVG[ar]:""}</svg>`;
 }
 const IMG={};const svgImg=svg=>{const im=new Image();im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);return im};
@@ -518,7 +621,7 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const uid=()=>Math.random().toString(36).slice(2,10);
 const hyp=Math.hypot;
-const views=["home","join","wait","play","hostSetup","host","results"];
+const views=["home","join","wait","play","hostSetup","host","results","teach"];
 let curView="home";
 function show(v){curView=v;views.forEach(x=>$(x).classList.toggle("hide",x!==v));window.scrollTo(0,0)}
 let toastT;function toast(msg,ms=2600){const t=$("toast");t.textContent=msg;t.classList.remove("hide","pop");void t.offsetWidth;t.classList.add("pop");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add("hide"),ms)}
@@ -627,7 +730,7 @@ function cleanMathParams(p){
 /* ================= GRID / PHYSICS ================= */
 function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const LV={};
-function level(i){return LV[i]||(LV[i]=genLevel(i))}
+function level(i){const k=WORLD+i;return LV[k]||(LV[k]=genLevel(i))}
 function buildGrid(i){return level(i).g}
 const FLOORISH=t=>t===0||t===2||t===3;
 function genLevel(i){
@@ -776,7 +879,7 @@ function spikesUp(t){return(t/1000)%3.2<1.4}
 
 /* ================= HOST ENGINE ================= */
 class Engine{
- constructor(opt,out){this.words=opt.words;this.mode=opt.mode||"vocab";this.topics=opt.topics||[];this.stations=opt.stations!==false;this.mult=opt.mult;this.goalCount=0;this.goalLvl=0;this.goalStep=20;this.freezeUntil=0;this.out=out;this.players={};this.nextN=1;this.banned=new Set();this.phase="lobby";this.paused=false;this.feed=[];this.enemies=[];this.coins=[];this.epBuf=[];this.shBuf=[];this.eid=1;this.cid=1;this.room=-1;this.onChange=()=>{};this.onSnap=()=>{};this.result=null}
+ constructor(opt,out){this.world=WORLDS[opt.world]?opt.world:"castle";setWorld(this.world);this.hz=[];this.hzId=1;this.erT=4;this.words=opt.words;this.mode=opt.mode||"vocab";this.topics=opt.topics||[];this.stations=opt.stations!==false;this.mult=opt.mult;this.goalCount=0;this.goalLvl=0;this.goalStep=20;this.freezeUntil=0;this.out=out;this.players={};this.nextN=1;this.banned=new Set();this.phase="lobby";this.paused=false;this.feed=[];this.enemies=[];this.coins=[];this.epBuf=[];this.shBuf=[];this.eid=1;this.cid=1;this.room=-1;this.onChange=()=>{};this.onSnap=()=>{};this.result=null}
  send(pid,m){this.out(pid,m)}
  all(m){if(this.bcast){this.bcast(m);return}for(const pid in this.players)if(this.players[pid].on)this.send(pid,m)}
  handle(pid,m){
@@ -796,7 +899,7 @@ class Engine{
   let p=this.players[pid];
   if(!p)p=this.players[pid]={pid,n:this.nextN++,name,skin,role,rank,miss:{},correct:0,total:0,kills:0,coinsEarned:0,dmg:0,sents:0,wpts:0,keys:0,on:true,list:[],st:null,x:null,y:null,a:0,hp:100,down:0,w:0,ar:0,r:-1};
   else{p.on=true;p.name=name;p.skin=skin;p.role=role;p.rank=rank}
-  this.send(pid,{t:"welcome",n:p.n,words:this.words,mode:this.mode,topics:this.topics,stations:this.stations,restore:p.st,correct:p.correct,total:p.total});
+  this.send(pid,{t:"welcome",n:p.n,world:this.world,words:this.words,mode:this.mode,topics:this.topics,stations:this.stations,restore:p.st,correct:p.correct,total:p.total});
   this.roster();
   if(this.phase==="play"||this.phase==="clear")this.send(pid,{t:"room",i:this.room});
   this.onChange();
@@ -842,7 +945,7 @@ class Engine{
   const R=ROOMS[this.room];this.wave++;const list=R.waves[this.wave];const n=this.count();
   const per=Math.max(1,Math.round((.65+.45*n)*this.mult));let made=0;
   for(const item of list){
-   if(item.endsWith("!")){const t=item.slice(0,-1),sp=this.spawnPoint();this.addEnemy(t,sp.x,sp.y);this.all({t:"mini",name:ET[t].mini});continue}
+   if(item.endsWith("!")){const t=item.slice(0,-1),sp=this.spawnPoint();this.addEnemy(t,sp.x,sp.y);this.all({t:"mini",name:miniName(t)});continue}
    const [t,pos]=item.split("@");
    if(pos){const L=level(this.room),c=L.posts[this.postI++%Math.max(1,L.posts.length)]||L.spawn;this.addEnemy(t,c.x,c.y);continue}
    for(let k=0;k<per&&made<42;k++,made++){const s=this.spawnPoint();this.addEnemy(t,s.x,s.y)}
@@ -887,6 +990,7 @@ class Engine{
   if(here.length&&here.every(p=>p.down)){this.wipeT=(this.wipeT||0)+dt;if(this.wipeT>=15){this.wipe();return}}else this.wipeT=0;
   this.flowT-=dt;if(this.flowT<=0){this.flowT=.35;this.computeFlow()}
   if(now<this.freezeUntil)return;
+  if(this.world==="volcano"){this.hz=this.hz.filter(h=>now<h.at+600);this.erT-=dt;const al=this.alive().filter(p=>p.r===this.room);if(this.erT<=0&&al.length){this.erT=5+Math.random()*3;const n=Math.min(4,1+Math.ceil(al.length/2));for(let k=0;k<n;k++){const p=al[Math.floor(Math.random()*al.length)];const a=Math.random()*7,d=Math.random()*80;const hx=p.x+Math.cos(a)*d,hy=p.y+Math.sin(a)*d;if(FLOORISH(tileAt(this.grid,hx,hy)))this.hz.push({id:this.hzId++,x:hx,y:hy,at:now+1700})}}}
   for(const e of this.enemies.slice()){
    const T=ET[e.t];const tg=this.nearest(e);
    if(e.t==="boss"){this.boss(e,dt,tg);continue}
@@ -962,7 +1066,7 @@ class Engine{
  finish(won){this.phase="over";clearInterval(this.simT);clearInterval(this.bcT);this.result=won;this.all({t:"over",won});this.onChange()}
  broadcast(){
   if(this.phase==="lobby"||this.phase==="over")return;
-  const s={t:"w",r:this.room,g:this.gateOpen?1:0,o:this.open?1:0,k:this.keys,kn:this.need,wv:[Math.max(1,this.wave+1),ROOMS[this.room].waves.length],ps:this.paused?1:0,cg:[this.goalCount,this.goalStep*(this.goalLvl+1),this.goalLvl],fz:Math.max(0,Math.ceil((this.freezeUntil-performance.now())/1000)),wp:this.wipeT?Math.ceil(15-this.wipeT):0,
+  const s={t:"w",r:this.room,g:this.gateOpen?1:0,o:this.open?1:0,k:this.keys,kn:this.need,wv:[Math.max(1,this.wave+1),ROOMS[this.room].waves.length],ps:this.paused?1:0,cg:[this.goalCount,this.goalStep*(this.goalLvl+1),this.goalLvl],fz:Math.max(0,Math.ceil((this.freezeUntil-performance.now())/1000)),hz:this.hz.map(h=>[h.id,Math.round(h.x),Math.round(h.y),Math.max(0,Math.round(h.at-performance.now()))]),wp:this.wipeT?Math.ceil(15-this.wipeT):0,
    p:Object.values(this.players).filter(p=>p.on&&p.x!==null&&p.r===this.room).map(p=>[p.n,Math.round(p.x),Math.round(p.y),Math.round(p.a*100)/100,Math.round(p.hp),p.down,p.w,p.ar]),
    e:this.enemies.map(e=>[e.id,ETK.indexOf(e.t),Math.round(e.x),Math.round(e.y),Math.max(0,Math.round(100*e.hp/e.max)),e.t==="boss"&&this.keys<this.need?1:0]),
    c:this.coins.map(c=>[c.id,Math.round(c.x),Math.round(c.y)]),ep:this.epBuf,sh:this.shBuf};
@@ -973,13 +1077,14 @@ class Engine{
 
 /* ================= VIEWER (render state shared by host + players) ================= */
 function newViewer(){return{room:-1,grid:null,gate:false,open:false,t0:performance.now(),enemies:new Map(),others:new Map(),coins:new Map(),eproj:[],vb:[],fx:[],roster:{},info:null,bg:null,myN:-1,me:null,mb:[]}}
-function viewerRoom(V,i){V.room=i;V.grid=buildGrid(i);V.gate=!ROOMS[i].gate;V.open=false;V.t0=performance.now();V.enemies.clear();V.coins.clear();V.eproj=[];V.vb=[];V.mb=[];V.fx=[];V.bg=null;V.spk=null;V.others.clear()}
+function viewerRoom(V,i){V.room=i;V.grid=buildGrid(i);V.gate=!ROOMS[i].gate;V.open=false;V.t0=performance.now();V.enemies.clear();V.coins.clear();V.eproj=[];V.vb=[];V.mb=[];V.fx=[];V.bg=null;V.spk=null;V.hz=new Map();V.others.clear()}
 function puff(V,x,y,col,n=10){for(let k=0;k<n;k++){const a=Math.random()*6.28,s=40+Math.random()*90;V.fx.push({k:"p",x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.5,col})}}
 function dmgNum(V,x,y,txt,col){V.fx.push({k:"t",x,y,vy:-40,life:.8,txt,col})}
 function applySnap(V,s){
  if(s.r!==V.room)viewerRoom(V,s.r);
  const g=!!s.g,o=!!s.o;if(g!==V.gate||o!==V.open){V.gate=g;V.open=o;V.bg=null}
- for(const key of["p","e","c","ep","sh"])if(!Array.isArray(s[key]))s[key]=s[key]?Object.values(s[key]):[];if(!Array.isArray(s.wv))s.wv=[1,1];
+ for(const key of["p","e","c","ep","sh","hz"])if(!Array.isArray(s[key]))s[key]=s[key]?Object.values(s[key]):[];
+ {V.hz=V.hz||new Map();const nw=performance.now();for(const h of s.hz){if(!Array.isArray(h))continue;const[id,hx,hy,ms]=h;if(!V.hz.has(id))V.hz.set(id,{x:hx,y:hy,at:nw+ms,hit:false})}}if(!Array.isArray(s.wv))s.wv=[1,1];
  V.info=s;
  const seen=new Set();
  for(const[id,ti,x,y,hp,sh]of s.e){seen.add(id);let e=V.enemies.get(id);if(!e){e={id,t:ETK[ti],x,y,flash:0};V.enemies.set(id,e);puff(V,x,y,"rgba(255,255,255,.7)",6)}e.tx=x;e.ty=y;if(hp<e.hp)e.flash=.12;e.hp=hp;e.sh=sh}
@@ -1020,15 +1125,23 @@ function drawBg(V){
   else if(fs==="flag"){x.fillStyle=shade(T.f1,.92+h*.14);x.fillRect(px,py,TS,TS);x.strokeStyle="rgba(0,0,0,.18)";x.lineWidth=2;x.strokeRect(px+1,py+1,TS-2,TS-2);if(h>.85){x.beginPath();x.moveTo(px+6,py+8);x.lineTo(px+14,py+15);x.lineTo(px+12,py+24);x.stroke()}}
   else if(fs==="plank"){x.fillStyle=shade(T.f1,.9+((ty*3+Math.floor((tx+ty%2*2)/3))%4)*.05);x.fillRect(px,py,TS,TS);x.fillStyle="rgba(0,0,0,.25)";x.fillRect(px,py+TS-2,TS,2);if((tx+(ty%2)*2)%3===0)x.fillRect(px,py,2,TS);x.fillStyle="rgba(255,255,255,.06)";x.fillRect(px,py+3,TS,2)}
   else if(fs==="cobble"){x.fillStyle=T.f2;x.fillRect(px,py,TS,TS);for(const[a,b,r]of[[8,8,7],[24,9,7],[9,24,7],[24,24,7],[16,16,5]]){x.fillStyle=shade(T.f1,.85+tileHash(tx*3+a,ty*3+b)*.3);x.beginPath();x.arc(px+a,py+b,r,0,7);x.fill()}}
+  else if(fs==="sand"){x.fillStyle=shade(T.f1,.92+h*.16);x.fillRect(px,py,TS,TS);for(let k=0;k<6;k++){x.fillStyle=tileHash(tx,ty,k+20)>.5?"rgba(255,255,255,.08)":"rgba(0,0,0,.18)";x.fillRect(px+tileHash(tx,ty,k+1)*30,py+tileHash(tx,ty,k+9)*30,2,2)}}
+  else if(fs==="basalt"){x.fillStyle=(tx+ty)%2?T.f1:T.f2;x.fillRect(px,py,TS,TS);x.strokeStyle="rgba(0,0,0,.35)";x.lineWidth=1.5;x.strokeRect(px+.5,py+.5,TS-1,TS-1);if(h>.86){x.strokeStyle="rgba(255,120,20,.75)";x.lineWidth=2;x.beginPath();x.moveTo(px+4,py+6+h*10);x.lineTo(px+14,py+16);x.lineTo(px+12,py+28);x.moveTo(px+14,py+16);x.lineTo(px+27,py+12);x.stroke()}}
+  else if(fs==="metal"){x.fillStyle=(tx+ty)%2?T.f1:T.f2;x.fillRect(px,py,TS,TS);x.fillStyle="rgba(0,0,0,.25)";x.fillRect(px,py+TS-2,TS,2);x.fillRect(px+TS-2,py,2,TS);x.fillStyle="rgba(255,255,255,.18)";x.fillRect(px,py,TS,1.5);x.fillStyle="rgba(0,0,0,.3)";for(const[a,b]of[[4,4],[27,4],[4,27],[27,27]]){x.beginPath();x.arc(px+a,py+b,1.6,0,7);x.fill()}if(h>.9){x.fillStyle="rgba(255,200,0,.5)";for(let k=0;k<4;k++)x.fillRect(px+k*8,py+13,4,6)}}
+  else if(fs==="lab"){x.fillStyle=(tx+ty)%2?T.f1:T.f2;x.fillRect(px,py,TS,TS);x.strokeStyle="rgba(100,116,139,.35)";x.lineWidth=1;x.strokeRect(px+.5,py+.5,TS-1,TS-1);if(h>.93){x.fillStyle="rgba(0,180,216,.25)";x.fillRect(px+4,py+4,TS-8,TS-8)}}
+  else if(fs==="grate"){x.fillStyle=T.f2;x.fillRect(px,py,TS,TS);x.fillStyle="rgba(247,37,133,.12)";x.fillRect(px,py,TS,TS);x.fillStyle=T.f1;for(let k=0;k<4;k++){x.fillRect(px+k*8,py,4,TS)}x.fillStyle="rgba(0,0,0,.35)";x.fillRect(px,py+TS-2,TS,2)}
   else if(fs==="marble"){x.fillStyle=(tx+ty)%2?T.f1:T.f2;x.fillRect(px,py,TS,TS);x.strokeStyle="rgba(255,255,255,.18)";x.lineWidth=1;x.beginPath();x.moveTo(px+h*TS,py);x.quadraticCurveTo(px+16,py+16,px+TS,py+tileHash(tx,ty,2)*TS);x.stroke()}
  }
  // dirt paths, rugs, deco
- for(const[px,py,w,h]of L.paths){x.fillStyle="#c8a96a";for(let j=0;j<h;j++)for(let k=0;k<w;k++){const tx=px+k,ty=py+j;if(FLOORISH(T_(tx,ty))||T_(tx,ty)===7){x.fillRect(tx*TS,ty*TS,TS,TS)}}x.fillStyle="rgba(120,90,40,.35)";for(let j=0;j<h;j++)for(let k=0;k<w;k++){const tx=px+k,ty=py+j;if(tileHash(tx,ty,7)>.6)x.fillRect(tx*TS+tileHash(tx,ty,8)*24,ty*TS+tileHash(tx,ty,9)*24,5,4)}}
- for(const r of L.rugs){x.save();if(r.round){x.fillStyle=r.b;x.beginPath();x.ellipse((r.x+r.w/2)*TS,(r.y+r.h/2)*TS,r.w*TS/2,r.h*TS/2,0,0,7);x.fill();x.fillStyle=r.c;x.beginPath();x.ellipse((r.x+r.w/2)*TS,(r.y+r.h/2)*TS,r.w*TS/2-6,r.h*TS/2-6,0,0,7);x.fill()}
+ for(const[px,py,w,h]of L.paths){x.fillStyle=WORLD==="volcano"?"#5e4b42":WORLD==="space"?"#3d4656":"#c8a96a";for(let j=0;j<h;j++)for(let k=0;k<w;k++){const tx=px+k,ty=py+j;if(FLOORISH(T_(tx,ty))||T_(tx,ty)===7){x.fillRect(tx*TS,ty*TS,TS,TS)}}x.fillStyle="rgba(120,90,40,.35)";for(let j=0;j<h;j++)for(let k=0;k<w;k++){const tx=px+k,ty=py+j;if(tileHash(tx,ty,7)>.6)x.fillRect(tx*TS+tileHash(tx,ty,8)*24,ty*TS+tileHash(tx,ty,9)*24,5,4)}}
+ for(const r0 of L.rugs){const r=WORLD==="castle"?r0:{...r0,c:WORLD==="volcano"?"#2b2523":"#1e293b",b:T.accent};x.save();if(r.round){x.fillStyle=r.b;x.beginPath();x.ellipse((r.x+r.w/2)*TS,(r.y+r.h/2)*TS,r.w*TS/2,r.h*TS/2,0,0,7);x.fill();x.fillStyle=r.c;x.beginPath();x.ellipse((r.x+r.w/2)*TS,(r.y+r.h/2)*TS,r.w*TS/2-6,r.h*TS/2-6,0,0,7);x.fill()}
   else{const X=r.x*TS+4,Y=r.y*TS+4,Wd=r.w*TS-8,Ht=r.h*TS-8;x.fillStyle=r.b;x.fillRect(X,Y,Wd,Ht);x.fillStyle=r.c;x.fillRect(X+5,Y+5,Wd-10,Ht-10);x.strokeStyle=r.b;x.lineWidth=2;x.strokeRect(X+11,Y+11,Wd-22,Ht-22);x.fillStyle=r.b;for(let k=X+24;k<X+Wd-20;k+=48){x.beginPath();x.moveTo(k,Y+Ht/2-7);x.lineTo(k+7,Y+Ht/2);x.lineTo(k,Y+Ht/2+7);x.lineTo(k-7,Y+Ht/2);x.fill()}}x.restore()}
  for(const d of L.deco){const px=d.x*TS,py=d.y*TS;if(d.k==="hay"){x.fillStyle="#d4b44a";x.beginPath();x.ellipse(px+16,py+18,14,9,0,0,7);x.fill();x.strokeStyle="#a8862a";x.lineWidth=1.5;for(let k=0;k<5;k++){x.beginPath();x.moveTo(px+5+k*5,py+12);x.lineTo(px+8+k*5,py+24);x.stroke()}}}
  // traps
  for(let ty=0;ty<ROWS;ty++)for(let tx=0;tx<COLS;tx++){const t=g[ty*COLS+tx],px=tx*TS,py=ty*TS;
+  if(t===2&&WORLD==="volcano"){x.fillStyle="#7a1d00";x.beginPath();x.roundRect(px-3,py-3,TS+6,TS+6,12);x.fill();x.fillStyle="#ff5400";x.beginPath();x.roundRect(px,py,TS,TS,10);x.fill();x.fillStyle="#ffbd00";x.beginPath();x.arc(px+10,py+12,5,0,7);x.arc(px+22,py+21,3.5,0,7);x.fill();continue}
+  if(t===2&&WORLD==="space"){x.fillStyle="#2b9348";x.beginPath();x.roundRect(px-3,py-3,TS+6,TS+6,12);x.fill();x.fillStyle="#80ed99";x.beginPath();x.roundRect(px,py,TS,TS,10);x.fill();x.fillStyle="rgba(255,255,255,.6)";x.beginPath();x.arc(px+10,py+10,4,0,7);x.arc(px+22,py+20,2.5,0,7);x.fill();continue}
+  if(t===3&&WORLD!=="castle"){x.fillStyle=WORLD==="volcano"?"#2a2422":"#2d3748";x.fillRect(px+1,py+1,TS-2,TS-2);x.fillStyle=WORLD==="volcano"?"#ff6d00":"#f72585";for(const[a,b]of[[9,9],[23,9],[9,23],[23,23]]){x.beginPath();x.arc(px+a,py+b,2.8,0,7);x.fill()}continue}
   if(t===2){x.fillStyle="#e89a00";x.beginPath();x.roundRect(px-3,py-3,TS+6,TS+6,12);x.fill();x.fillStyle="#ffb703";x.beginPath();x.roundRect(px,py,TS,TS,10);x.fill();x.fillStyle="rgba(255,240,170,.75)";x.beginPath();x.arc(px+10,py+10,4,0,7);x.arc(px+22,py+20,2.5,0,7);x.fill()}
   if(t===3){x.fillStyle="#4a4d54";x.fillRect(px+1,py+1,TS-2,TS-2);x.fillStyle="#2a2c31";for(const[a,b]of[[9,9],[23,9],[9,23],[23,23]]){x.beginPath();x.arc(px+a,py+b,3.5,0,7);x.fill()}}}
  // floor shadows from walls
@@ -1042,7 +1155,8 @@ function drawBg(V){
   const below=T_(tx,ty+1),face=!wallish(below)&&below!==5;
   if(face){
    x.fillStyle=T.brick;x.fillRect(px,py,TS,TS);x.fillStyle=T.mortar;
-   for(let r=0;r<4;r++){const yy=py+r*8;x.fillRect(px,yy,TS,1.5);const off=((r+ty)%2)*10;for(let k=off;k<TS;k+=20)x.fillRect(px+k,yy,1.5,8)}
+   if(T.panel){x.fillRect(px,py+15,TS,2);x.fillRect(px+TS-2,py,2,TS);x.fillStyle="rgba(255,255,255,.25)";for(const[a,b]of[[5,8],[25,8],[5,24],[25,24]]){x.beginPath();x.arc(px+a,py+b,1.6,0,7);x.fill()}if(tileHash(tx,ty,4)>.8){x.fillStyle=tileHash(tx,ty,5)>.5?"#00f5d4":"#f72585";x.fillRect(px+12,py+20,8,3)}}
+   else for(let r=0;r<4;r++){const yy=py+r*8;x.fillRect(px,yy,TS,1.5);const off=((r+ty)%2)*10;for(let k=off;k<TS;k+=20)x.fillRect(px+k,yy,1.5,8)}
    x.fillStyle="rgba(255,255,255,.12)";x.fillRect(px,py,TS,3);x.fillStyle="rgba(0,0,0,.35)";x.fillRect(px,py+TS-3,TS,3);
    x.fillStyle=T.top;x.fillRect(px,py,TS,6);
   }else{
@@ -1071,10 +1185,46 @@ function drawBg(V){
  for(let ty=0;ty<ROWS;ty++)for(let tx=0;tx<COLS;tx++){const t=g[ty*COLS+tx];if(t===6)continue;m.fillStyle=t===1?"#5c6168":t===2?"#f2a400":t===3?"#9a9da3":t===4?"#ffd43b":t===5?"#c97400":t===7?shade(T.f2,.6):T.f1;m.fillRect(tx*4,ty*4,4,4)}
  V.mm=mm;
 }
+function drawPropAlt(x,p,px,py,w,h,cx,cy){
+ const k=p.k,V_=WORLD==="volcano";
+ const rock=(X,Y,r,c)=>{x.fillStyle=c||"#3a3330";x.beginPath();x.moveTo(X-r,Y+r*.6);x.lineTo(X-r*.7,Y-r*.5);x.lineTo(X-r*.1,Y-r);x.lineTo(X+r*.8,Y-r*.4);x.lineTo(X+r,Y+r*.6);x.closePath();x.fill();x.fillStyle="rgba(255,255,255,.08)";x.beginPath();x.moveTo(X-r*.6,Y-r*.4);x.lineTo(X-r*.1,Y-r*.9);x.lineTo(X+r*.3,Y-r*.5);x.closePath();x.fill()};
+ const crystal=(X,Y,c)=>{x.fillStyle=c;for(const[d,hh]of[[-7,16],[0,22],[7,14]]){x.beginPath();x.moveTo(X+d-4,Y+8);x.lineTo(X+d,Y+8-hh);x.lineTo(X+d+4,Y+8);x.closePath();x.fill()}x.fillStyle="rgba(255,255,255,.35)";x.beginPath();x.moveTo(X-1,Y+6);x.lineTo(X,Y-12);x.lineTo(X+1,Y+6);x.fill()};
+ const box=(c1,c2)=>{x.fillStyle=c1;x.fillRect(px+3,py+3,w-6,h-6);x.strokeStyle=c2;x.lineWidth=2;x.strokeRect(px+3,py+3,w-6,h-6)};
+ if(V_){switch(k){
+  case"table":x.fillStyle="#1f1a24";x.beginPath();x.roundRect(px+2,py+3,w-4,h-6,6);x.fill();x.strokeStyle="#ff6d00";x.lineWidth=2;x.beginPath();x.moveTo(px+8,cy);for(let q=px+8;q<px+w-8;q+=12)x.lineTo(q+6,cy+(q%24?4:-4));x.stroke();break;
+  case"barrel":case"bucket":rock(cx,cy+2,12);break;
+  case"crate":case"rack":crystal(cx,cy,"#ff7b00");break;
+  case"shelf":case"pillar":x.fillStyle="#2b2523";x.fillRect(px+4,py+2,w-8,h-4);x.fillStyle="#3a3330";for(let q=0;q<3;q++)x.fillRect(px+4+q*((w-8)/3),py+2,(w-8)/3-2,h-4);x.fillStyle="rgba(255,109,0,.6)";x.fillRect(px+4,py+h-6,w-8,3);break;
+  case"armor":case"statue":x.fillStyle="#6b4423";x.fillRect(cx-9,py+4,18,26);x.fillStyle="#3d2614";x.fillRect(cx-6,py+9,4,4);x.fillRect(cx+2,py+9,4,4);x.fillRect(cx-6,py+18,12,4);x.fillStyle="#ff6d00";x.fillRect(cx-6,py+9,2,2);x.fillRect(cx+2,py+9,2,2);break;
+  case"hedge":for(let q=0;q<p.w;q++)rock(px+16+q*TS,cy+2,14,"#2b2523");break;
+  case"tree":x.strokeStyle="#2b2523";x.lineWidth=4;x.beginPath();x.moveTo(cx,cy+12);x.quadraticCurveTo(cx-4,cy-6,cx+2,cy-14);x.stroke();x.fillStyle="#3b5d2a";for(const a of[-2.6,-1.9,-1.2,-.5,.2]){x.beginPath();x.ellipse(cx+2+Math.cos(a)*11,cy-14+Math.sin(a)*6,11,3.5,a,0,7);x.fill()}break;
+  case"bush":rock(cx,cy+3,10);x.fillStyle="rgba(230,230,230,.35)";x.beginPath();x.arc(cx+2,cy-10,5,0,7);x.arc(cx-2,cy-16,4,0,7);x.fill();break;
+  case"fountain":x.fillStyle="#2b2523";x.beginPath();x.arc(cx,cy,w/2-2,0,7);x.fill();x.fillStyle="#ff5400";x.beginPath();x.arc(cx,cy,w/2-8,0,7);x.fill();x.fillStyle="#ffbd00";x.beginPath();x.arc(cx-6,cy-4,6,0,7);x.fill();break;
+  case"throne":x.fillStyle="#1f1a24";x.fillRect(px-6,py-4,w+12,h+8);x.fillStyle="#36314a";x.beginPath();x.roundRect(px,py-8,w,h+10,[14,14,4,4]);x.fill();x.fillStyle="#ff6d00";x.fillRect(px+8,py+4,w-16,h-12);break;
+  case"brazier":x.fillStyle="#2b2523";x.beginPath();x.ellipse(cx,cy+4,12,7,0,0,7);x.fill();x.fillStyle="#ff6d00";x.beginPath();x.ellipse(cx,cy+2,8,4,0,0,7);x.fill();break;
+  default:rock(cx,cy,11)}}
+ else{switch(k){
+  case"table":x.fillStyle="#2d3748";x.fillRect(px+2,py+4,w-4,h-8);for(let q=px+6;q<px+w-14;q+=20){x.fillStyle="#0f172a";x.fillRect(q,py+7,16,10);x.fillStyle=(q/20|0)%2?"#00f5d4":"#4cc9f0";x.fillRect(q+2,py+9,12,2);x.fillRect(q+2,py+13,8,2)}x.fillStyle="#f72585";x.beginPath();x.arc(px+w-8,py+h-9,2.5,0,7);x.fill();break;
+  case"barrel":x.fillStyle="#adb5bd";x.beginPath();x.roundRect(cx-9,cy-12,18,24,5);x.fill();x.fillStyle="#ffbe0b";x.fillRect(cx-9,cy-3,18,6);x.fillStyle="#212529";x.fillRect(cx-3,cy-2,6,4);break;
+  case"bucket":x.fillStyle="#ced4da";x.beginPath();x.arc(cx,cy,9,0,7);x.fill();x.fillStyle="#00b4d8";x.beginPath();x.arc(cx,cy-1,3,0,7);x.fill();break;
+  case"crate":box("#6c757d","#343a40");x.fillStyle="#ffbe0b";x.fillRect(px+8,py+13,16,5);break;
+  case"shelf":x.fillStyle="#1e293b";x.fillRect(px+2,py+1,TS-4,TS-2);for(let r=0;r<4;r++){x.fillStyle="#334155";x.fillRect(px+5,py+4+r*7,TS-10,5);x.fillStyle=(r+p.x)%3?"#22c55e":"#f72585";x.fillRect(px+7,py+5+r*7,2,2)}break;
+  case"armor":x.fillStyle="#f8f9fa";x.beginPath();x.arc(cx,py+10,8,0,7);x.fill();x.fillStyle="#4cc9f0";x.beginPath();x.arc(cx,py+10,5,0,7);x.fill();x.fillStyle="#e9ecef";x.fillRect(cx-8,py+17,16,13);x.fillStyle="#f77f00";x.fillRect(cx-3,py+20,6,4);break;
+  case"rack":x.strokeStyle="#64748b";x.lineWidth=5;x.beginPath();x.moveTo(px+4,py+10);x.lineTo(px+28,py+10);x.moveTo(px+4,py+22);x.lineTo(px+28,py+22);x.stroke();x.fillStyle="#f72585";x.fillRect(px+14,py+7,4,18);break;
+  case"statue":x.fillStyle="#1e293b";x.beginPath();x.ellipse(cx,py+26,11,4,0,0,7);x.fill();x.fillStyle="rgba(76,201,240,.45)";x.beginPath();x.moveTo(cx-9,py+25);x.lineTo(cx,py+3);x.lineTo(cx+9,py+25);x.fill();x.fillStyle="rgba(255,255,255,.7)";x.beginPath();x.arc(cx,py+13,4,0,7);x.fill();break;
+  case"pillar":x.fillStyle="#334155";x.fillRect(px+4,py+2,w-8,h-4);x.fillStyle="#00f5d4";x.fillRect(cx-3,py+6,6,h-12);x.fillStyle="rgba(0,245,212,.25)";x.fillRect(px+4,py+2,w-8,h-4);break;
+  case"hedge":x.fillStyle="#495057";x.fillRect(px+1,py+8,w-2,h-12);x.fillStyle="#52b788";for(let q=0;q<p.w*3;q++){x.beginPath();x.arc(px+6+q*(w-12)/(p.w*3-1),py+10,6,Math.PI,0);x.fill()}break;
+  case"tree":case"bush":x.fillStyle="#adb5bd";x.beginPath();x.arc(cx,cy+3,10,0,7);x.fill();x.fillStyle="#2d6a4f";x.beginPath();x.arc(cx-5,cy-5,7,0,7);x.arc(cx+5,cy-6,7,0,7);x.arc(cx,cy-11,7,0,7);x.fill();x.strokeStyle="rgba(144,224,239,.6)";x.lineWidth=2;x.beginPath();x.arc(cx,cy-3,15,Math.PI*1.05,Math.PI*1.95);x.stroke();break;
+  case"fountain":x.fillStyle="#1e293b";x.beginPath();x.arc(cx,cy,w/2-2,0,7);x.fill();x.fillStyle="rgba(76,201,240,.5)";x.beginPath();x.arc(cx,cy,w/2-8,0,7);x.fill();x.strokeStyle="#4cc9f0";x.lineWidth=2;x.beginPath();x.arc(cx,cy,w/4,0,7);x.stroke();break;
+  case"throne":x.fillStyle="#1e293b";x.fillRect(px-6,py-4,w+12,h+8);x.fillStyle="#7209b7";x.beginPath();x.roundRect(px,py-8,w,h+10,[14,14,4,4]);x.fill();x.fillStyle="#4cc9f0";x.fillRect(px+8,py+4,w-16,h-12);break;
+  case"brazier":x.fillStyle="#334155";x.beginPath();x.arc(cx,cy,9,0,7);x.fill();x.fillStyle="#00f5d4";x.beginPath();x.arc(cx,cy,4,0,7);x.fill();break;
+  default:box("#6c757d","#343a40")}}
+}
 function drawProp(x,p,T){
  const px=p.x*TS,py=p.y*TS,w=p.w*TS,h=p.h*TS,cx=px+w/2,cy=py+h/2;
  x.save();
  x.fillStyle="rgba(0,0,0,.28)";x.beginPath();x.ellipse(cx+3,py+h-4,w/2-2,7,0,0,7);x.fill();
+ if(WORLD!=="castle"&&p.k!=="cage"){drawPropAlt(x,p,px,py,w,h,cx,cy);x.restore();return}
  switch(p.k){
   case"table":x.fillStyle="#6b4423";x.fillRect(px+2,py+4,w-4,h-6);x.fillStyle="#8b5a2b";x.fillRect(px+2,py+2,w-4,h-10);x.fillStyle="rgba(0,0,0,.2)";for(let k=px+12;k<px+w-6;k+=16)x.fillRect(k,py+2,1.5,h-10);
    for(let k=px+14;k<px+w-8;k+=28){x.fillStyle="#eee";x.beginPath();x.ellipse(k,py+12,6,4,0,0,7);x.fill();x.fillStyle="#fffbe6";x.fillRect(k+9,py+4,3,8);x.fillStyle="#ffb703";x.beginPath();x.arc(k+10.5,py+3,2.5,0,7);x.fill()}break;
@@ -1103,7 +1253,10 @@ function drawWorld(ctx,V,cam,now){
  ctx.drawImage(V.bg,0,0);
  const t=now-V.t0,up=spikesUp(t),R=ROOMS[V.room];
  // spikes
- if(up){ctx.fillStyle="#d9dde3";if(!V.spk){V.spk=[];for(let j=0;j<V.grid.length;j++)if(V.grid[j]===3)V.spk.push(j)}for(const j of V.spk){const px=(j%COLS)*TS,py=Math.floor(j/COLS)*TS;for(const[a,b]of[[9,9],[23,9],[9,23],[23,23]]){ctx.beginPath();ctx.moveTo(px+a-5,py+b+4);ctx.lineTo(px+a,py+b-8);ctx.lineTo(px+a+5,py+b+4);ctx.fill()}}}
+ if(up&&WORLD!=="castle"){if(!V.spk){V.spk=[];for(let j=0;j<V.grid.length;j++)if(V.grid[j]===3)V.spk.push(j)}for(const j of V.spk){const px=(j%COLS)*TS,py=Math.floor(j/COLS)*TS;
+   if(WORLD==="volcano"){for(const[a,b]of[[9,9],[23,9],[9,23],[23,23]]){const f=.6+.4*Math.sin(now/60+a+b+j);ctx.fillStyle=`rgba(230,230,230,${.55*f})`;ctx.beginPath();ctx.arc(px+a,py+b-6,6+3*f,0,7);ctx.fill()}ctx.fillStyle="rgba(255,109,0,.35)";ctx.fillRect(px+2,py+2,TS-4,TS-4)}
+   else{ctx.strokeStyle=`rgba(247,37,133,${.7+.3*Math.sin(now/40)})`;ctx.lineWidth=2.5;ctx.beginPath();for(const yy of[8,16,24]){ctx.moveTo(px+2,py+yy);ctx.lineTo(px+TS-2,py+yy)}ctx.stroke();ctx.fillStyle="rgba(247,37,133,.15)";ctx.fillRect(px,py,TS,TS)}}}
+ else if(up){ctx.fillStyle="#d9dde3";if(!V.spk){V.spk=[];for(let j=0;j<V.grid.length;j++)if(V.grid[j]===3)V.spk.push(j)}for(const j of V.spk){const px=(j%COLS)*TS,py=Math.floor(j/COLS)*TS;for(const[a,b]of[[9,9],[23,9],[9,23],[23,23]]){ctx.beginPath();ctx.moveTo(px+a-5,py+b+4);ctx.lineTo(px+a,py+b-8);ctx.lineTo(px+a+5,py+b+4);ctx.fill()}}}
  // gate
  if(R.gate&&!V.gate){let first=null;for(let ty=0;ty<ROWS;ty++)for(let tx=0;tx<COLS;tx++){if(V.grid[ty*COLS+tx]!==4)continue;const gx=tx*TS,gy=ty*TS;if(!first)first=[gx,gy];ctx.fillStyle="rgba(30,30,35,.45)";ctx.fillRect(gx,gy,TS,TS);ctx.fillStyle="#3a3d44";for(let k=0;k<3;k++)ctx.fillRect(gx+4+k*10,gy,5,TS);if(ty%2===0)ctx.fillRect(gx,gy+12,TS,5)}
   const inf=V.info;ctx.font="bold 15px Nunito,sans-serif";ctx.textAlign="center";const tx=level(V.room).gateX;for(let ty=0;ty<ROWS;ty++){if(V.grid[ty*COLS+tx]===4&&V.grid[(ty-1)*COLS+tx]!==4){ctx.fillStyle="#000";ctx.fillText(`KEYS ${inf?inf.k:0}/${inf?inf.kn:0}`,tx*TS+TS/2+1,ty*TS-3);ctx.fillStyle="#ffd43b";ctx.fillText(`KEYS ${inf?inf.k:0}/${inf?inf.kn:0}`,tx*TS+TS/2,ty*TS-4)}}}
@@ -1118,6 +1271,12 @@ function drawWorld(ctx,V,cam,now){
   const gr=ctx.createRadialGradient(0,0,4,0,0,40);gr.addColorStop(0,"rgba(255,210,90,.55)");gr.addColorStop(1,"rgba(255,210,90,0)");ctx.fillStyle=gr;ctx.beginPath();ctx.arc(0,0,40,0,7);ctx.fill();
   ctx.fillStyle="#8a5a00";ctx.beginPath();ctx.ellipse(0,10,15,6,0,0,7);ctx.fill();ctx.fillStyle="#f4a300";ctx.beginPath();ctx.moveTo(-14,8);ctx.quadraticCurveTo(-18,-12,0,-14);ctx.quadraticCurveTo(18,-12,14,8);ctx.closePath();ctx.fill();ctx.fillStyle="#6b4423";ctx.fillRect(-10,-18,20,6);ctx.fillStyle="#ffe08a";ctx.beginPath();ctx.arc(-5,-4,3,0,7);ctx.fill();
   ctx.fillStyle="#fff";ctx.font="bold 11px Nunito,sans-serif";ctx.textAlign="center";ctx.strokeStyle="#000";ctx.lineWidth=3;ctx.strokeText("RECHARGE",0,30);ctx.fillText("RECHARGE",0,30);ctx.restore()}
+ // falling lava rocks
+ if(V.hz)for(const h of V.hz.values()){const t=(h.at-now)/1700;ctx.save();ctx.translate(h.x,h.y);
+  if(t>0){ctx.strokeStyle=`rgba(255,60,0,${.5+.4*Math.sin(now/70)})`;ctx.lineWidth=3;ctx.setLineDash([6,5]);ctx.beginPath();ctx.arc(0,0,52,0,7);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle="rgba(255,60,0,.18)";ctx.beginPath();ctx.arc(0,0,52*(1-t),0,7);ctx.fill();
+   const ry=-t*360;ctx.fillStyle="rgba(0,0,0,.3)";ctx.beginPath();ctx.ellipse(0,4,14*(1-t*.6),6*(1-t*.6),0,0,7);ctx.fill();ctx.fillStyle="#3a3330";ctx.beginPath();ctx.arc(0,ry,13,0,7);ctx.fill();ctx.fillStyle="#ff6d00";ctx.beginPath();ctx.arc(-3,ry-3,5,0,7);ctx.fill();ctx.fillStyle="rgba(255,140,0,.35)";ctx.beginPath();ctx.ellipse(0,ry-26,7,22,0,0,7);ctx.fill()}
+  else{const k=Math.min(1,-t*1700/600);ctx.fillStyle=`rgba(255,${120-80*k|0},0,${.8*(1-k)})`;ctx.beginPath();ctx.arc(0,0,20+40*k,0,7);ctx.fill();ctx.fillStyle=`rgba(255,220,120,${.9*(1-k)})`;ctx.beginPath();ctx.arc(0,0,10+16*k,0,7);ctx.fill()}
+  ctx.restore()}
  // coins
  for(const c of V.coins.values()){const b=Math.sin(now/200+c.ph)*2;ctx.fillStyle="#b8860b";ctx.beginPath();ctx.arc(c.x,c.y+b+1,8,0,7);ctx.fill();ctx.fillStyle="#ffd43b";ctx.beginPath();ctx.arc(c.x,c.y+b,7,0,7);ctx.fill();ctx.strokeStyle="#e0a800";ctx.lineWidth=2;ctx.beginPath();ctx.arc(c.x,c.y+b,4,0,7);ctx.stroke()}
  // enemies
@@ -1140,20 +1299,40 @@ function drawEnemy(ctx,e,now,V){
  ctx.save();ctx.translate(x,y);
  ctx.fillStyle="rgba(0,0,0,.2)";ctx.beginPath();ctx.ellipse(0,r*.8,r,r*.35,0,0,7);ctx.fill();
  if(e.flash>0)ctx.filter="brightness(2.2)";
- if(kind==="slime"){const sq=1+Math.sin(now/180+e.id)*.1;ctx.scale(1/sq,sq);ctx.fillStyle="#f4a300";ctx.beginPath();ctx.arc(0,0,r,Math.PI,0);ctx.lineTo(r,r*.6);ctx.quadraticCurveTo(0,r*1.1,-r,r*.6);ctx.fill();ctx.fillStyle="rgba(255,240,170,.8)";ctx.beginPath();ctx.arc(-5,-5,4,0,7);ctx.fill();eyes(ctx,-5,0,5,0,3)}
+ if(WORLD!=="castle"&&e.t!=="boss")drawAltEnemy(ctx,e,kind,r,now,V,x,y);
+ else if(kind==="slime"){const sq=1+Math.sin(now/180+e.id)*.1;ctx.scale(1/sq,sq);ctx.fillStyle="#f4a300";ctx.beginPath();ctx.arc(0,0,r,Math.PI,0);ctx.lineTo(r,r*.6);ctx.quadraticCurveTo(0,r*1.1,-r,r*.6);ctx.fill();ctx.fillStyle="rgba(255,240,170,.8)";ctx.beginPath();ctx.arc(-5,-5,4,0,7);ctx.fill();eyes(ctx,-5,0,5,0,3)}
  else if(e.t==="bee"){const fl=Math.sin(now/30)*3;ctx.fillStyle="rgba(255,255,255,.8)";ctx.beginPath();ctx.ellipse(-4,-r+fl*.3,6,4+fl*.3,-.5,0,7);ctx.ellipse(4,-r-fl*.3,6,4-fl*.3,.5,0,7);ctx.fill();ctx.fillStyle="#ffd60a";ctx.beginPath();ctx.ellipse(0,0,r+2,r-1,0,0,7);ctx.fill();ctx.fillStyle="#222";ctx.fillRect(-3,-r+1,3,2*r-2);ctx.fillRect(4,-r+2,3,2*r-4);eyes(ctx,-7,-2,-2,-2,2)}
  else if(kind==="raccoon"){ctx.fillStyle=e.t==="captain"?"#6c757d":"#8d99ae";ctx.beginPath();ctx.moveTo(-r,-r*.4);ctx.lineTo(-r*.7,-r*1.2);ctx.lineTo(-r*.2,-r*.7);ctx.moveTo(r,-r*.4);ctx.lineTo(r*.7,-r*1.2);ctx.lineTo(r*.2,-r*.7);ctx.fill();ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();ctx.fillStyle="#2b2d42";ctx.beginPath();ctx.ellipse(0,-2,r*.9,5,0,0,7);ctx.fill();eyes(ctx,-6,-2,6,-2,3);ctx.fillStyle="#e5383b";ctx.fillRect(-r*.7,r*.45,r*1.4,4);ctx.fillStyle="#222";ctx.beginPath();ctx.arc(0,5,2.5,0,7);ctx.fill()}
  else if(e.t==="turret"){ctx.fillStyle="#5c3a1c";ctx.fillRect(-r,-r*.6,2*r,r*1.4);let a=0;const tg=nearestP(V,x,y);if(tg)a=Math.atan2(tg.y-y,tg.x-x);ctx.rotate(a);ctx.fillStyle="#3d2614";ctx.fillRect(0,-5,r+8,10);ctx.fillStyle="#8b5a2b";ctx.beginPath();ctx.ellipse(0,0,r*.7,r*.85,0,0,7);ctx.fill();ctx.strokeStyle="#5c3a1c";ctx.lineWidth=2;for(let k=-1;k<=1;k++){ctx.beginPath();ctx.moveTo(-r*.6,k*6);ctx.lineTo(r*.6,k*6);ctx.stroke()}}
  else if(e.t==="hive"){ctx.fillStyle="#f4b400";ctx.beginPath();ctx.ellipse(0,0,r,r*1.1,0,0,7);ctx.fill();ctx.strokeStyle="#a86e00";ctx.lineWidth=3;for(let k=-2;k<=2;k++){ctx.beginPath();ctx.moveTo(-r*.9*Math.cos(k*.35),k*8);ctx.lineTo(r*.9*Math.cos(k*.35),k*8);ctx.stroke()}ctx.fillStyle="#3d2614";ctx.beginPath();ctx.ellipse(0,6,5,4,0,0,7);ctx.fill()}
  else if(e.t==="boss"){const bob=Math.sin(now/300)*2;ctx.save();ctx.beginPath();ctx.arc(0,bob,r,0,7);ctx.clip();if(bearImg.complete)ctx.drawImage(bearImg,-r,-r+bob,2*r,2*r);ctx.restore();ctx.strokeStyle="#7a3b12";ctx.lineWidth=6;ctx.beginPath();ctx.arc(0,bob,r,0,7);ctx.stroke();ctx.fillStyle="#ffd43b";ctx.beginPath();ctx.moveTo(-22,-r+2);ctx.lineTo(-18,-r-20);ctx.lineTo(-8,-r-6);ctx.lineTo(0,-r-24);ctx.lineTo(8,-r-6);ctx.lineTo(18,-r-20);ctx.lineTo(22,-r+2);ctx.fill();
   if(e.sh){ctx.strokeStyle="rgba(124,200,245,.9)";ctx.fillStyle="rgba(124,200,245,.25)";ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,bob,r+10+Math.sin(now/150)*2,0,7);ctx.fill();ctx.stroke()}}
+ if(e.t==="boss"&&WORLD!=="castle"){const bob=Math.sin(now/300)*2;if(WORLD==="space"){ctx.fillStyle="rgba(180,230,255,.25)";ctx.strokeStyle="rgba(220,245,255,.9)";ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,bob,r+6,0,7);ctx.fill();ctx.stroke();ctx.fillStyle="rgba(255,255,255,.6)";ctx.beginPath();ctx.ellipse(-r*.45,bob-r*.5,8,4,-.6,0,7);ctx.fill()}else{for(let k=0;k<9;k++){const a=-Math.PI+k*Math.PI/8,f=.7+.3*Math.sin(now/90+k);ctx.fillStyle=k%2?"#ff5400":"#ffbd00";ctx.beginPath();ctx.moveTo(Math.cos(a)*r*.9,bob+Math.sin(a)*r*.9);ctx.lineTo(Math.cos(a)*(r+14*f),bob+Math.sin(a)*(r+14*f));ctx.lineTo(Math.cos(a+.2)*r*.9,bob+Math.sin(a+.2)*r*.9);ctx.fill()}}}
  if(e.t==="kingslime"){ctx.fillStyle="#ffd43b";ctx.strokeStyle="#7a5c00";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-14,-r+4);ctx.lineTo(-12,-r-12);ctx.lineTo(-5,-r-3);ctx.lineTo(0,-r-15);ctx.lineTo(5,-r-3);ctx.lineTo(12,-r-12);ctx.lineTo(14,-r+4);ctx.closePath();ctx.fill();ctx.stroke()}
  if(e.t==="captain"){ctx.fillStyle="#1d3557";ctx.beginPath();ctx.ellipse(0,-r+2,r*.95,7,0,0,7);ctx.fill();ctx.fillRect(-r*.55,-r-12,r*1.1,12);ctx.fillStyle="#ffd43b";ctx.beginPath();ctx.arc(0,-r-6,4,0,7);ctx.fill();ctx.fillStyle="#ffd43b";ctx.fillRect(-r-2,r*.2,7,4);ctx.fillRect(r-5,r*.2,7,4)}
  if(V.info&&V.info.fz){ctx.fillStyle="rgba(160,220,255,.45)";ctx.beginPath();ctx.arc(0,0,r+3,0,7);ctx.fill()}
  ctx.filter="none";ctx.restore();
- if(T.mini){hpBar(ctx,x,y-r-16,80,e.hp,"#ff9f1c");ctx.fillStyle="#fff";ctx.font="bold 12px Nunito,sans-serif";ctx.textAlign="center";ctx.strokeStyle="#000";ctx.lineWidth=3;ctx.strokeText(T.mini,x,y-r-22);ctx.fillText(T.mini,x,y-r-22)}
+ if(T.mini){const mn=miniName(e.t);hpBar(ctx,x,y-r-16,80,e.hp,"#ff9f1c");ctx.fillStyle="#fff";ctx.font="bold 12px Nunito,sans-serif";ctx.textAlign="center";ctx.strokeStyle="#000";ctx.lineWidth=3;ctx.strokeText(mn,x,y-r-22);ctx.fillText(mn,x,y-r-22)}
  else if(e.t==="boss"){hpBar(ctx,x,y-r-34,120,e.hp,"#e5383b");if(e.sh){ctx.fillStyle="#7cc8f5";ctx.font="bold 14px Nunito,sans-serif";ctx.textAlign="center";ctx.fillText("ARMORED",x,y-r-40)}}
  else if(e.hp<100)hpBar(ctx,x,y-r-10,r*2,e.hp,"#e5383b");
+}
+function drawAltEnemy(ctx,e,kind,r,now,V,x,y){
+ const vol=WORLD==="volcano";
+ if(kind==="slime"){const sq=1+Math.sin(now/180+e.id)*.1;ctx.scale(1/sq,sq);ctx.fillStyle=vol?"#9d0208":"#38b000";ctx.beginPath();ctx.arc(0,0,r,Math.PI,0);ctx.lineTo(r,r*.6);ctx.quadraticCurveTo(0,r*1.1,-r,r*.6);ctx.fill();
+  if(vol){ctx.strokeStyle=`rgba(255,${150+60*Math.sin(now/200+e.id)|0},0,.95)`;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-r*.6,-r*.2);ctx.lineTo(-r*.1,r*.1);ctx.lineTo(r*.2,-r*.4);ctx.moveTo(-r*.1,r*.1);ctx.lineTo(r*.1,r*.5);ctx.stroke()}else{ctx.fillStyle="rgba(204,255,51,.7)";ctx.beginPath();ctx.arc(-r*.35,-r*.35,r*.22,0,7);ctx.fill()}
+  eyes(ctx,-r*.35,-r*.05,r*.35,-r*.05,r*.18)}
+ else if(kind==="bee"){const fl=Math.sin(now/40+e.id)*6;
+  if(vol){ctx.fillStyle="#212529";for(const sd of[-1,1]){ctx.beginPath();ctx.moveTo(sd*4,-2);ctx.lineTo(sd*(r+10),-6-fl);ctx.lineTo(sd*(r+4),2);ctx.lineTo(sd*(r+8),6-fl*.5);ctx.lineTo(sd*4,4);ctx.fill()}ctx.fillStyle="#e85d04";ctx.beginPath();ctx.arc(0,0,r*.75,0,7);ctx.fill();ctx.fillStyle="#ffbd00";ctx.beginPath();ctx.arc(-3,-2,2.2,0,7);ctx.arc(3,-2,2.2,0,7);ctx.fill()}
+  else{ctx.strokeStyle="rgba(200,200,200,.7)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-r-4,-r*.7+fl*.2);ctx.lineTo(r+4,-r*.7-fl*.2);ctx.stroke();ctx.fillStyle="#adb5bd";ctx.beginPath();ctx.ellipse(0,0,r+1,r*.7,0,0,7);ctx.fill();ctx.fillStyle="#495057";ctx.fillRect(-1.5,-r*.7-3,3,4);ctx.fillStyle="#e5383b";ctx.beginPath();ctx.arc(0,1,3.5,0,7);ctx.fill()}}
+ else if(kind==="raccoon"){
+  if(vol){ctx.fillStyle=e.t==="captain"?"#6a040f":"#d00000";ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();ctx.fillStyle="#370617";ctx.beginPath();ctx.moveTo(-r*.6,-r*.6);ctx.lineTo(-r*.8,-r*1.4);ctx.lineTo(-r*.2,-r*.85);ctx.moveTo(r*.6,-r*.6);ctx.lineTo(r*.8,-r*1.4);ctx.lineTo(r*.2,-r*.85);ctx.fill();ctx.fillStyle="#ffbd00";ctx.beginPath();ctx.ellipse(-r*.35,-r*.1,r*.2,r*.13,.3,0,7);ctx.ellipse(r*.35,-r*.1,r*.2,r*.13,-.3,0,7);ctx.fill();ctx.strokeStyle="#370617";ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,r*.3,r*.3,.2,Math.PI-.2);ctx.stroke()}
+  else{ctx.fillStyle=e.t==="captain"?"#5a189a":"#9d4edd";ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();ctx.strokeStyle="#5a189a";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-r);ctx.lineTo(0,-r-9);ctx.stroke();ctx.fillStyle="#ccff33";ctx.beginPath();ctx.arc(0,-r-10,3,0,7);ctx.fill();for(const dx of[-r*.42,0,r*.42]){ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(dx,-r*.15,r*.17,0,7);ctx.fill();ctx.fillStyle="#111";ctx.beginPath();ctx.arc(dx,-r*.12,r*.08,0,7);ctx.fill()}}}
+ else if(kind==="turret"){let a=0;const tg=nearestP(V,x,y);if(tg)a=Math.atan2(tg.y-y,tg.x-x);
+  if(vol){ctx.fillStyle="#2b2523";ctx.beginPath();ctx.moveTo(-r-2,r*.8);ctx.lineTo(-r*.5,-r*.8);ctx.lineTo(r*.5,-r*.8);ctx.lineTo(r+2,r*.8);ctx.fill();ctx.rotate(a);ctx.fillStyle="#3a3330";ctx.fillRect(0,-6,r+8,12);ctx.fillStyle="#ff6d00";ctx.beginPath();ctx.arc(r+8,0,5,0,7);ctx.fill()}
+  else{ctx.fillStyle="#495057";ctx.beginPath();ctx.roundRect(-r,-r,2*r,2*r,5);ctx.fill();ctx.rotate(a);ctx.fillStyle="#adb5bd";ctx.fillRect(0,-4,r+10,8);ctx.fillStyle="#4cc9f0";ctx.fillRect(r+6,-4,4,8);ctx.fillStyle="#dee2e6";ctx.beginPath();ctx.arc(0,0,r*.6,0,7);ctx.fill();ctx.fillStyle="#e5383b";ctx.beginPath();ctx.arc(0,0,3,0,7);ctx.fill()}}
+ else if(kind==="hive"){const pu=.5+.5*Math.sin(now/250+e.id);
+  if(vol){ctx.fillStyle="#3a3330";ctx.beginPath();ctx.moveTo(-r-4,r);ctx.lineTo(-r*.35,-r);ctx.lineTo(r*.35,-r);ctx.lineTo(r+4,r);ctx.fill();ctx.fillStyle=`rgba(255,${90+100*pu|0},0,1)`;ctx.beginPath();ctx.ellipse(0,-r,r*.38,5,0,0,7);ctx.fill();ctx.strokeStyle="#ff5400";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-3,-r+3);ctx.lineTo(-6,0);ctx.moveTo(4,-r+3);ctx.lineTo(8,r*.3);ctx.stroke()}
+  else{ctx.fillStyle="#6c757d";ctx.beginPath();ctx.ellipse(0,0,r*.85,r*1.1,0,0,7);ctx.fill();ctx.strokeStyle="#343a40";ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=`rgba(204,255,51,${.5+.5*pu})`;ctx.beginPath();ctx.ellipse(0,-2,r*.4,r*.55,0,0,7);ctx.fill();ctx.fillStyle="#212529";ctx.beginPath();ctx.arc(0,-2,r*.18,0,7);ctx.fill()}}
 }
 function eyes(ctx,x1,y1,x2,y2,r){ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(x1,y1,r+1.5,0,7);ctx.arc(x2,y2,r+1.5,0,7);ctx.fill();ctx.fillStyle="#111";ctx.beginPath();ctx.arc(x1+.5,y1+.5,r*.6,0,7);ctx.arc(x2+.5,y2+.5,r*.6,0,7);ctx.fill()}
 function nearestP(V,x,y){let b=null,bd=1e9;const ps=[...V.others.values()];if(V.me&&V.me.x!=null)ps.push(V.me);for(const p of ps){if(p.dn||p.down)continue;const d=hyp(p.x-x,p.y-y);if(d<bd){bd=d;b=p}}return b}
@@ -1254,15 +1433,119 @@ let V=newViewer();
 const ME={heal:0,x:null,y:null,a:0,hp:100,max:100,down:false,rev:0,revQ:0,cdC:0,cdS:0,cdHit:0,lastShot:0,me:true,name:"",skin:"honu",w:0,ar:0};
 V.me=ME;
 const net={hits:[],shots:[],picks:new Set(),pending:new Set(),lastSend:0,lastSt:0};
-const PROG={get(){return store.get("bbr-prog")||{xp:0,games:0}},rank(xp){let r=0;RANKS.forEach((k,i)=>{if(xp>=k.xp)r=i});return r}};
+// ===== student accounts (Firebase: acct/<hash of student ID + PIN>) =====
+const CODE_CH="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const ACC={key:null,d:null,saveT:null,cls:null,
+ async hash(cls,id,pin){const t=new TextEncoder().encode("rmm-v2|"+cls.toUpperCase()+"|"+id.trim().toLowerCase()+"|"+pin);const h=await crypto.subtle.digest("SHA-256",t);return[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,"0")).join("").slice(0,40)},
+ ref(k){return fdb().ref("acct/"+(k||this.key))},
+ async open(cls,id,pin,create,name){
+  cls=(cls||"").trim().toUpperCase();id=(id||"").trim();
+  if(!/^[A-Z0-9]{6}$/.test(cls))throw"Type the 6-letter class code from your teacher.";
+  if(!/^[A-Za-z0-9]{3,12}$/.test(id))throw"Student ID should be 3–12 letters or numbers.";
+  if(!/^\d{4}$/.test(pin))throw"PIN must be exactly 4 numbers.";
+  if(!(window.crypto&&crypto.subtle))throw"This browser can't sign in here. Use the class link.";
+  if(!await loadFirebase())throw"Can't reach the account server. Play as a guest for now.";
+  const T8=p=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r("timeout"),9000))]);
+  const pub=(await T8(fdb().ref("pub/"+cls).once("value")).catch(()=>{throw"The account server isn't answering. Check your Wi-Fi."})).val();
+  if(!pub)throw"No class with that code. Check the code with your teacher.";
+  const key=await this.hash(cls,id,pin);
+  let d=(await T8(this.ref(key).once("value")).catch(()=>{throw"Couldn't open your account. Try again."})).val(),made=false;
+  if(!d){if(!create)throw"Wrong student ID or PIN. Ask your teacher if you forgot your PIN.";
+   if(!pub.open)throw"Your teacher hasn't turned on sign-ups for this class. Ask them to add you.";
+   if(!name)throw"Type your name first (first name + last initial).";
+   try{await T8(fdb().ref(`classes/${cls}/roster/${id.toLowerCase()}`).set({id,name:name.slice(0,18),pin,key,made:Date.now()}))}catch(e){throw"That student ID already has an account in this class. Ask your teacher for your PIN."}
+   d={name:name.slice(0,18),pts:0,xp:0,games:0,owned:{},skin:"honu",cls,sid:id.toLowerCase(),made:Date.now()};await T8(this.ref(key).set(d));made=true}
+  this.key=key;this.cls=cls;this._base={pts:d.pts|0,xp:d.xp|0};d.owned=d.owned||{};d.pts=d.pts|0;d.xp=d.xp|0;d.games=d.games|0;this.d=d;store.set("bbr-acct",key);store.set("bbr-cls",cls);return made},
+ async resume(){const k=store.get("bbr-acct");if(!k)return;if(!await loadFirebase())return;try{const v=(await this.ref(k).once("value")).val();if(v){this.key=k;this._base={pts:v.pts|0,xp:v.xp|0};this.cls=v.cls||store.get("bbr-cls");v.owned=v.owned||{};this.d=v;afterSignIn()}else store.set("bbr-acct",null)}catch(e){}},
+ save(now){if(!this.key||!this.d)return;clearTimeout(this.saveT);const k=this.key,d=this.d;const go=async()=>{try{const cur=(await this.ref(k).once("value")).val();if(!cur){toast("Your teacher changed your account. Please sign in again.",5000);this.out(true);acctUI();return}
+   const pd=(d.pts|0)-(this._base?this._base.pts:cur.pts),xd=(d.xp|0)-(this._base?this._base.xp:cur.xp);
+   const nu={name:d.name,pts:Math.max(0,(cur.pts|0)+pd),xp:Math.max(0,(cur.xp|0)+xd),games:Math.max(d.games|0,cur.games|0),owned:Object.assign({},cur.owned||{},d.owned),skin:d.skin,seen:Date.now()};
+   await this.ref(k).update(nu);d.pts=nu.pts;d.xp=nu.xp;this._base={pts:nu.pts,xp:nu.xp};if($("acctPts"))$("acctPts").textContent=d.pts}catch(e){}};if(now)go();else this.saveT=setTimeout(go,1500)},
+ out(skipSave){if(!skipSave)this.save(true);this.key=null;this.d=null;this.cls=null;this._base=null;store.set("bbr-acct",null)}
+};
+const PROG={get(){return ACC.d||store.get("bbr-prog")||{xp:0,games:0}},set(pr){if(ACC.d){ACC.d.xp=pr.xp;ACC.d.games=pr.games|0;ACC.save()}else store.set("bbr-prog",pr)},rank(xp){let r=0;RANKS.forEach((k,i)=>{if(xp>=k.xp)r=i});return r}};
+function owns(s){if(!s.cost)return true;return!!(ACC.d&&ACC.d.owned[s.id])}
+function acctUI(){const d=ACC.d;$("acctOut").classList.toggle("hide",!!d);$("acctIn").classList.toggle("hide",!d);
+ if(d){$("acctName").textContent=d.name;$("acctPts").textContent=d.pts;if(!$("jName").value)$("jName").value=d.name}
+ $("hudPts").textContent=d?`⭐ ${d.pts}`:"";buildSkins()}
+function afterSignIn(){const d=ACC.d;$("jName").value=d.name;const sk=SKINS.find(s=>s.id===d.skin);if(sk&&owns(sk))P.skin=d.skin;acctUI()}
+async function acctGo(create){const btns=[$("acctSignIn"),$("acctCreate")];btns.forEach(b=>b.disabled=true);$("acctMsg").textContent=create?"Making your account…":"Signing in…";
+ try{const made=await ACC.open($("aCls").value,$("aId").value.trim(),$("aPin").value.trim(),create,$("jName").value.trim());$("aPin").value="";$("acctMsg").textContent="";afterSignIn();toast(made?`Account made! Welcome, ${ACC.d.name}. Remember your student ID and PIN.`:`Welcome back, ${ACC.d.name}!`,4000);beep("win")}
+ catch(e){$("acctMsg").textContent=typeof e==="string"?e:"Something went wrong. Try again."}
+ btns.forEach(b=>b.disabled=false)}
+function buySkin(s){const d=ACC.d;if(!d){toast("Sign in with your student ID to buy skins with points.",3500);$("aId").focus();return}
+ if(d.pts<s.cost){toast(`You need ${s.cost-d.pts} more points for ${s.name}. Keep answering questions!`,3500);return}
+ if(!confirm(`Buy ${s.name} for ${s.cost} points?`))return;
+ d.pts-=s.cost;d.owned[s.id]=true;d.skin=s.id;P.skin=s.id;ACC.save(true);beep("win");toast(`You bought ${s.name}!`,3000);acctUI()}
 let xpBuf=0,xpT=null;
-function addXP(n,why){if(!n)return;const pr=PROG.get(),before=PROG.rank(pr.xp);pr.xp+=n;store.set("bbr-prog",pr);const after=PROG.rank(pr.xp);
+function addXP(n,why){if(!n)return;const pr=PROG.get(),before=PROG.rank(pr.xp);pr.xp+=n;if(ACC.d){ACC.d.pts+=n;$("hudPts").textContent=`⭐ ${ACC.d.pts}`}PROG.set(pr);const after=PROG.rank(pr.xp);
  if(after>before){const nk=SKINS.filter(s=>s.req===after).map(s=>s.name);toast(`RANK UP! You're now a ${RANKS[after].name}!${nk.length?` New skin unlocked: ${nk.join(", ")}`:""}`,6000);beep("win")}}
 function rankLine(){const pr=PROG.get(),r=PROG.rank(pr.xp),nx=RANKS[r+1];return`Rank: <b>${RANKS[r].name}</b> · ${pr.xp} XP${nx?` · next: ${nx.name} at ${nx.xp} XP`:" · top rank!"}`}
 function buildRoles(){$("roleGrid").innerHTML=Object.entries(ROLES).map(([k,r])=>`<button type="button" class="role" data-role="${k}" aria-pressed="${k===P.role}"><b style="color:${r.col}">${r.name}</b><span>${r.desc}</span></button>`).join("")}
-function buildSkins(){const rk=PROG.rank(PROG.get().xp);if((SKINS.find(s=>s.id===P.skin)||{}).req>rk)P.skin="honu";$("rankLine").innerHTML=rankLine();$("skinGrid").innerHTML=SKINS.map(s=>{const lock=(s.req||0)>rk;return`<button type="button" class="skin${lock?" locked":""}" data-skin="${s.id}" aria-pressed="${s.id===P.skin}" ${lock?"disabled":""}>${skinSVG(s.id)}${lock?"Locked: "+RANKS[s.req].name:s.name}</button>`}).join("");buildRoles()}
+function buildSkins(){const rk=PROG.rank(PROG.get().xp);if((SKINS.find(s=>s.id===P.skin)||{}).req>rk)P.skin="honu";$("rankLine").innerHTML=rankLine();const cur=SKINS.find(s=>s.id===P.skin);if(cur&&!owns(cur))P.skin="honu";
+ const free=SKINS.filter(s=>!s.cost),shop=SKINS.filter(s=>s.cost);
+ const btn=s=>{const lock=(s.req||0)>rk,buy=s.cost&&!owns(s);return`<button type="button" class="skin${lock?" locked":""}${buy?" forsale":""}" data-skin="${s.id}" aria-pressed="${s.id===P.skin}" ${lock?"disabled":""}>${skinSVG(s.id)}${lock?"Locked: "+RANKS[s.req].name:s.name}${buy?`<em>⭐ ${s.cost}</em>`:""}</button>`};
+ $("skinGrid").innerHTML=free.map(btn).join("");$("shopGrid").innerHTML=shop.map(btn).join("");
+ $("shopNote").innerHTML=ACC.d?`You have <b>⭐ ${ACC.d.pts}</b> points. Tap a skin to buy it.`:"Sign in with your student ID to earn points and buy these.";buildRoles()}
 $("roleGrid").addEventListener("click",e=>{const b=e.target.closest(".role");if(!b)return;P.role=b.dataset.role;document.querySelectorAll(".role").forEach(x=>x.setAttribute("aria-pressed",x===b));store.set("bbr-role",P.role)});
-$("skinGrid").addEventListener("click",e=>{const b=e.target.closest(".skin");if(!b)return;P.skin=b.dataset.skin;document.querySelectorAll(".skin").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+for(const gid of["skinGrid","shopGrid"])$(gid).addEventListener("click",e=>{const b=e.target.closest(".skin");if(!b)return;const s=SKINS.find(k=>k.id===b.dataset.skin);if(!owns(s))return buySkin(s);P.skin=s.id;if(ACC.d){ACC.d.skin=s.id;ACC.save()}document.querySelectorAll(".skin").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+// ===== TEACHER DASHBOARD =====
+let authLib=null;
+async function loadAuth(){if(!await loadFirebase())return false;if(!authLib)authLib=(async()=>{for(const base of["https://www.gstatic.com/firebasejs/10.12.2/","https://cdn.jsdelivr.net/npm/firebase@10.12.2/"]){try{if(!firebase.auth)await loadScript(base+"firebase-auth-compat.js");if(firebase.auth)return true}catch(e){}}return false})();return authLib}
+const TD={user:null,cls:null,roster:{},accts:{},showPins:false};
+const tMsg=(t,ok)=>{$("tMsg").style.color=ok?"#18a36a":"#c1121f";$("tMsg").textContent=t||""};
+const authErr=e=>{const c=(e&&e.code)||"";return c.includes("invalid-credential")||c.includes("wrong-password")||c.includes("user-not-found")?"Wrong email or password.":c.includes("email-already")?"There's already a teacher account with that email. Sign in instead.":c.includes("weak-password")?"Use a password with at least 6 characters.":c.includes("invalid-email")?"That email doesn't look right.":c.includes("operation-not-allowed")?"Teacher sign-in isn't turned on in Firebase yet.":c.includes("too-many")?"Too many tries. Wait a minute and try again.":"Couldn't sign in ("+(c||e)+")."};
+async function openTeach(){show("teach");if(!await loadAuth()){tMsg("Can't load the sign-in system. Check your internet, or open the game from the class link.");return}
+ if(!TD.wired){TD.wired=true;firebase.auth().onAuthStateChanged(u=>{TD.user=u;if(curView!=="teach")return;teachView()})}teachView()}
+function teachView(){const u=TD.user;$("tAuth").classList.toggle("hide",!!u);$("tMain").classList.toggle("hide",!u||!!TD.cls);$("tClass").classList.toggle("hide",!u||!TD.cls);if(u){$("tWho").textContent=u.email;if(TD.cls)loadClass();else loadClasses()}}
+$("goTeach").addEventListener("click",openTeach);
+$("tSignIn").addEventListener("click",async()=>{tMsg("Signing in…",1);try{await firebase.auth().signInWithEmailAndPassword($("tEmail").value.trim(),$("tPass").value);$("tPass").value="";tMsg("")}catch(e){tMsg(authErr(e))}});
+$("tSignUp").addEventListener("click",async()=>{if($("tNameRow").classList.contains("hide")){$("tNameRow").classList.remove("hide");tMsg("Type your name, email and a password (6+ characters), then tap Create teacher account again.",1);return}
+ tMsg("Creating your account…",1);try{const c=await firebase.auth().createUserWithEmailAndPassword($("tEmail").value.trim(),$("tPass").value);$("tPass").value="";await fdb().ref("teachers/"+c.user.uid+"/name").set($("tName").value.trim().slice(0,40)||"Teacher");tMsg("")}catch(e){tMsg(authErr(e))}});
+$("tForgot").addEventListener("click",async()=>{const em=$("tEmail").value.trim();if(!em){tMsg("Type your email first.");return}try{await firebase.auth().sendPasswordResetEmail(em);tMsg("Check your email for a link to reset your password.",1)}catch(e){tMsg(authErr(e))}});
+$("tOut").addEventListener("click",()=>{TD.cls=null;firebase.auth().signOut()});
+async function loadClasses(){const v=(await fdb().ref(`teachers/${TD.user.uid}/classes`).once("value")).val()||{};const ks=Object.keys(v).sort((a,b)=>String(v[a]).localeCompare(String(v[b])));
+ $("tClsList").innerHTML=ks.length?ks.map(k=>`<button type="button" class="clsCard" data-c="${k}"><b>${esc(v[k])}</b><span>${k}</span></button>`).join(""):`<p class="muted" style="font-weight:700">No classes yet. Type a class name above and tap Create class.</p>`}
+$("tClsList").addEventListener("click",e=>{const b=e.target.closest(".clsCard");if(!b)return;TD.cls=b.dataset.c;TD.showPins=false;teachView()});
+$("tMkCls").addEventListener("click",async()=>{const name=$("tNewCls").value.trim().slice(0,40);if(!name){toast("Type a class name first.");return}
+ let code;for(let k=0;k<20;k++){code=Array.from({length:6},()=>CODE_CH[Math.floor(Math.random()*CODE_CH.length)]).join("");if(!(await fdb().ref("pub/"+code).once("value")).exists())break}
+ try{await fdb().ref("classes/"+code).set({owner:TD.user.uid,name,open:true,made:Date.now()});await fdb().ref("pub/"+code).set({name,open:true});await fdb().ref(`teachers/${TD.user.uid}/classes/${code}`).set(name);$("tNewCls").value="";TD.cls=code;teachView()}catch(e){toast("Couldn't create the class: "+(e.message||e),5000)}});
+$("tcBack").addEventListener("click",()=>{TD.cls=null;teachView()});
+const rankOf=xp=>RANKS[PROG.rank(xp|0)].name;
+async function loadClass(){const c=TD.cls;const v=(await fdb().ref("classes/"+c).once("value")).val();if(!v){toast("That class is gone.");TD.cls=null;return teachView()}
+ TD.info=v;TD.roster=v.roster||{};$("tcName").textContent=v.name;$("tcCode").textContent=c;$("tcOpen").checked=!!v.open;
+ const ids=Object.keys(TD.roster);const res=await Promise.all(ids.map(id=>fdb().ref("acct/"+TD.roster[id].key).once("value").then(s=>s.val()).catch(()=>null)));TD.accts={};ids.forEach((id,i)=>TD.accts[id]=res[i]);renderRoster()}
+function renderRoster(){const ids=Object.keys(TD.roster).sort((a,b)=>String(TD.roster[a].name).localeCompare(String(TD.roster[b].name)));
+ const ago=t=>{if(!t)return"never";const d=(Date.now()-t)/864e5;return d<1?"today":d<2?"yesterday":Math.floor(d)+" days ago"};
+ $("tcShowPins").textContent=TD.showPins?"Hide PINs":"Show PINs";
+ $("tcTable").innerHTML=`<thead><tr><th>Student ID</th><th>Name</th><th>PIN</th><th>Points</th><th>Rank</th><th>Skins</th><th>Games</th><th>Last played</th><th></th></tr></thead><tbody>`+(ids.length?ids.map(id=>{const r=TD.roster[id],a=TD.accts[id]||{};return`<tr data-id="${esc(id)}"><td>${esc(r.id||id)}</td><td>${esc(r.name)}</td><td class="pin">${TD.showPins?esc(r.pin):"••••"}</td><td>${a.pts|0}</td><td>${rankOf(a.xp)}</td><td>${Object.keys(a.owned||{}).length}</td><td>${a.games|0}</td><td>${ago(a.seen)}</td><td><button class="btn ghost" data-act="pin">Reset PIN</button> <button class="btn ghost" data-act="pts">Points</button> <button class="btn ghost" data-act="name">Rename</button> <button class="btn red" data-act="del">Remove</button></td></tr>`}).join(""):`<tr><td colspan="9" class="muted" style="font-weight:700">No students yet. Add them below, or turn on "Students can create their own accounts".</td></tr>`)+"</tbody>"}
+$("tcShowPins").addEventListener("click",()=>{TD.showPins=!TD.showPins;renderRoster()});
+$("tcRefresh").addEventListener("click",loadClass);
+$("tcOpen").addEventListener("change",async e=>{const o=e.target.checked;await fdb().ref(`classes/${TD.cls}/open`).set(o);await fdb().ref(`pub/${TD.cls}/open`).set(o);toast(o?"Students can now create their own accounts with this class code.":"Sign-ups are off. Only students you add can sign in.")});
+$("tcRename").addEventListener("click",async()=>{const n=prompt("New class name:",TD.info.name);if(!n||!n.trim())return;const name=n.trim().slice(0,40);await fdb().ref(`classes/${TD.cls}/name`).set(name);await fdb().ref(`pub/${TD.cls}/name`).set(name);await fdb().ref(`teachers/${TD.user.uid}/classes/${TD.cls}`).set(name);loadClass()});
+$("tcDelete").addEventListener("click",async()=>{if(prompt(`This deletes the class "${TD.info.name}" and ALL its students' points and skins. It can't be undone.\n\nType DELETE to confirm.`)!=="DELETE")return;
+ const c=TD.cls;for(const id of Object.keys(TD.roster))await fdb().ref("acct/"+TD.roster[id].key).remove().catch(()=>{});await fdb().ref("pub/"+c).remove();await fdb().ref("classes/"+c).remove();await fdb().ref(`teachers/${TD.user.uid}/classes/${c}`).remove();TD.cls=null;toast("Class deleted.");teachView()});
+const newPin=()=>String(Math.floor(Math.random()*10000)).padStart(4,"0");
+$("tcAdd").addEventListener("click",async()=>{const lines=$("tcPaste").value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);let ok=0,skip=[];$("tcAdd").disabled=true;
+ for(const l of lines){const m=l.split(/\t|,|;/).map(x=>x.trim());let id=m[0],name=m.slice(1).join(" ").trim();if(!/^[A-Za-z0-9]{3,12}$/.test(id||"")){skip.push(l+" (ID must be 3–12 letters/numbers)");continue}if(!name)name=id;const sid=id.toLowerCase();if(TD.roster[sid]){skip.push(id+" (already in class)");continue}
+  const pin=newPin(),key=await ACC.hash(TD.cls,id,pin);try{await fdb().ref(`classes/${TD.cls}/roster/${sid}`).set({id,name:name.slice(0,18),pin,key,made:Date.now()});await fdb().ref("acct/"+key).set({name:name.slice(0,18),pts:0,xp:0,games:0,owned:{},skin:"honu",cls:TD.cls,sid,made:Date.now()});TD.roster[sid]={id,name,pin,key};ok++}catch(e){skip.push(id+" ("+(e.message||e)+")")}}
+ $("tcAdd").disabled=false;$("tcAddMsg").textContent=`Added ${ok} student${ok===1?"":"s"}.`+(skip.length?` Skipped: ${skip.join("; ")}`:"");if(ok)$("tcPaste").value="";loadClass()});
+$("tcTable").addEventListener("click",async e=>{const b=e.target.closest("button[data-act]");if(!b)return;const sid=b.closest("tr").dataset.id,r=TD.roster[sid],a=TD.accts[sid];const act=b.dataset.act;
+ try{
+ if(act==="pin"){const p=prompt(`New 4-digit PIN for ${r.name} (leave blank for a random one):`,"");if(p===null)return;const pin=p.trim()||newPin();if(!/^\d{4}$/.test(pin)){toast("A PIN must be exactly 4 numbers.");return}
+  const key=await ACC.hash(TD.cls,r.id||sid,pin);const cur=(await fdb().ref("acct/"+r.key).once("value")).val()||{name:r.name,pts:0,xp:0,games:0,owned:{},skin:"honu",cls:TD.cls,sid};await fdb().ref("acct/"+key).set(cur);await fdb().ref(`classes/${TD.cls}/roster/${sid}`).update({pin,key});if(key!==r.key)await fdb().ref("acct/"+r.key).remove();toast(`${r.name}'s new PIN is ${pin}`,6000)}
+ else if(act==="pts"){const p=prompt(`${r.name} has ${a?a.pts|0:0} points. Type a number to add (use - to take away, e.g. 100 or -50):`,"");if(p===null||!p.trim())return;const n=parseInt(p,10);if(isNaN(n)){toast("Type a number.");return}const cur=(await fdb().ref("acct/"+r.key).once("value")).val();if(!cur){toast("No account data found.");return}await fdb().ref("acct/"+r.key+"/pts").set(Math.max(0,(cur.pts|0)+n));toast(`${r.name} now has ${Math.max(0,(cur.pts|0)+n)} points.`)}
+ else if(act==="name"){const n=prompt("New name (first name + last initial):",r.name);if(!n||!n.trim())return;const name=n.trim().slice(0,18);await fdb().ref(`classes/${TD.cls}/roster/${sid}/name`).set(name);await fdb().ref("acct/"+r.key+"/name").set(name)}
+ else if(act==="del"){if(!confirm(`Remove ${r.name} from this class? Their points and skins will be deleted. This can't be undone.`))return;await fdb().ref("acct/"+r.key).remove();await fdb().ref(`classes/${TD.cls}/roster/${sid}`).remove()}
+ }catch(err){toast("That didn't work: "+(err.message||err),5000)}
+ loadClass()});
+$("tcCsv").addEventListener("click",()=>{const rows=[["Student ID","Name","PIN","Points","Rank","Skins","Games"]];for(const sid of Object.keys(TD.roster)){const r=TD.roster[sid],a=TD.accts[sid]||{};rows.push([r.id||sid,r.name,r.pin,a.pts|0,rankOf(a.xp),Object.keys(a.owned||{}).length,a.games|0])}
+ const csv=rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(",")).join("\n");const u=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));const l=document.createElement("a");l.href=u;l.download=`${TD.info.name.replace(/[^\w ]+/g,"")} students.csv`;l.click();setTimeout(()=>URL.revokeObjectURL(u),2000)});
+$("tcCards").addEventListener("click",()=>{const w=window.open("","_blank");if(!w){toast("Allow pop-ups to print cards.");return}const link=location.origin+location.pathname;
+ const cards=Object.keys(TD.roster).sort((a,b)=>String(TD.roster[a].name).localeCompare(String(TD.roster[b].name))).map(sid=>{const r=TD.roster[sid];return`<div class="c"><h3>Rescue Mr. Moustakas</h3><p><b>${esc(r.name)}</b></p><table><tr><td>Class code</td><td><b>${esc(TD.cls)}</b></td></tr><tr><td>Student ID</td><td><b>${esc(r.id||sid)}</b></td></tr><tr><td>PIN</td><td><b>${esc(r.pin)}</b></td></tr></table><small>${esc(link)}</small></div>`}).join("");
+ w.document.write(`<!doctype html><title>Login cards</title><style>body{font-family:Arial,sans-serif;margin:10px}.g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.c{border:2px dashed #999;border-radius:10px;padding:10px;break-inside:avoid}h3{margin:0 0 4px;font-size:15px}p{margin:4px 0;font-size:18px}td{padding:2px 8px 2px 0;font-size:16px}small{color:#555;font-size:10px;word-break:break-all}</style><div class="g">${cards}</div><script>setTimeout(()=>print(),300)<\/script>`);w.document.close()});
+$("acctSignIn").addEventListener("click",()=>acctGo(false));$("acctCreate").addEventListener("click",()=>acctGo(true));
+$("acctOutBtn").addEventListener("click",()=>{ACC.out();$("jName").value="";P.skin="honu";acctUI();toast("Signed out.")});
 function resetPlayer(){P.missed=new Map();Object.assign(P,{pp:null,lastW:null,e:30,c:0,bl:0,w:0,ar:0,own:{w:[0],a:[0]},correct:0,total:0,streak:0,q:null,sWord:null,playing:false,paused:false});V=newViewer();V.me=ME;ME.x=null;ME.down=false}
 
 async function doJoin(ev){
@@ -1270,7 +1553,7 @@ async function doJoin(ev){
  const name=$("jName").value.trim();const code=$("jCode").value.replace(/\D/g,"");
  if(!P.solo&&code.length<4){$("joinMsg").textContent="Enter the game code from the board.";return}
  if(!name){$("joinMsg").textContent="Type your name.";return}
- P.name=name;store.set("bbr-me",{name,skin:P.skin});resetPlayer();
+ P.name=name;store.set("bbr-me",{name,skin:P.skin});if(ACC.d&&ACC.d.name!==name){ACC.d.name=name.slice(0,18);ACC.save()}resetPlayer();
  if(P.solo)return startSolo();
  let saved=null;try{saved=sessionStorage.getItem("bbr-pid-"+code)}catch(e){}P.pid=saved||("p"+uid());try{sessionStorage.setItem("bbr-pid-"+code,P.pid)}catch(e){}
  $("joinBtn").disabled=true;$("joinMsg").textContent="Connecting…";
@@ -1288,6 +1571,7 @@ function stPayload(){return{e:P.e,c:P.c,bl:P.bl,w:P.w,ar:P.ar,own:P.own}}
 function onHostMsg(m){
  switch(m.t){
   case"welcome":
+   if((m.world||"castle")!==WORLD||V.world!==WORLD){setWorld(m.world||"castle");V.world=WORLD;V.room=-1;V.bg=null}
    P.n=m.n;V.myN=m.n;P.words=(m.words||ALL).filter(w=>W[w]);if(!P.words.length)P.words=ALL;P.mode=m.mode==="math"?"math":"vocab";P.stationsOn=m.stations!==false;V.stationsOn=P.stationsOn;P.topics=Array.isArray(m.topics)&&m.topics.length?m.topics:["mul","int","eq"];applyMode();
    if(m.restore){const r=m.restore;Object.assign(P,{e:r.e|0,c:r.c|0,bl:r.bl|0,w:r.w|0,ar:r.ar|0});if(r.own&&Array.isArray(r.own.w))P.own={w:r.own.w.map(Number),a:(r.own.a||[0]).map(Number)};P.correct=m.correct|0;P.total=m.total|0}
    $("waitMe").innerHTML=skinSVG(P.skin)+`<span class="lil" style="font-size:26px">${esc(P.name)}</span>`;
@@ -1313,14 +1597,14 @@ function onHostMsg(m){
   case"roar":toast("ROOOAR! Barnaby called for backup!");shakeT=.5;break;
   case"cleared":if(m.bonus&&!m.last){P.c+=m.bonus;addXP(20);hud()}if(!m.last){overlay(`<h2>Room cleared!</h2><p>Team bonus: <b>+${m.bonus||0} coins</b> each</p><p>Next: <b>${esc(ROOMS[m.room+1].name)}</b></p>`,2400)}else overlay(`<h2>Barnaby is down!</h2><p>Freeing Mr. Moustakas…</p>`,2400);beep("win");break;
   case"pause":P.paused=m.v;if(m.v)overlay(`<h2>Paused</h2><p>Eyes on your teacher.</p>`);else closeOverlay();break;
-  case"over":P.playing=false;if(m.won)addXP(100);{const pr=PROG.get();pr.games=(pr.games||0)+1;store.set("bbr-prog",pr)}showEnd(m.won,false);break;
+  case"over":P.playing=false;if(m.won)addXP(100);{addXP(20);const pr=PROG.get();pr.games=(pr.games||0)+1;PROG.set(pr);if(ACC.d)ACC.save(true)}showEnd(m.won,false);break;
   case"kicked":P.net=null;P.playing=false;show("home");toast("You were removed from the game.",5000);break;
  }
 }
 function enterRoom(i,force){
  if(V.room!==i||force)viewerRoom(V,i);
  const first=!P.playing;P.playing=true;
- {const sp=level(i).spawn;ME.x=sp.x+(Math.random()-.5)*TS*1.6;ME.y=sp.y+(Math.random()-.5)*TS*2}ME.max=maxHp();ME.hp=ME.max;ME.down=false;ME.rev=0;ME.revQ=0;net.pending.clear();
+ {const sp=level(i).spawn;ME.x=sp.x+(Math.random()-.5)*TS*1.6;ME.y=sp.y+(Math.random()-.5)*TS*2}ME.max=maxHp();ME.hp=ME.max;ME.vx=0;ME.vy=0;ME.down=false;ME.rev=0;ME.revQ=0;net.pending.clear();
  if(first||curView!=="play"){show("play");$("pAv").innerHTML=skinSVG(P.skin);ME.name=P.name;ME.skin=P.skin;if(!P.q)nextQ();if(!P.sWord)newSWord();renderShop();resize();setTimeout(()=>$("cv").focus(),50)}
  hud();
 }
@@ -1363,7 +1647,8 @@ function stepPlayer(dt,now){
  if(!ME.down&&!P.paused){
   let mx=0,my=0;if(keys.has("KeyW")||keys.has("ArrowUp"))my--;if(keys.has("KeyS")||keys.has("ArrowDown"))my++;if(keys.has("KeyA")||keys.has("ArrowLeft"))mx--;if(keys.has("KeyD")||keys.has("ArrowRight"))mx++;
   mx+=joy.x;my+=joy.y;const ml=hyp(mx,my);
-  if(ml>.05){const sp=170*(ROLES[P.role]?.spd||1)*(tile===2?.45:1)*Math.min(1,ml)/ml;moveC(ME,mx*sp*dt,my*sp*dt,13,V.grid,V.gate,V.open)}
+  if(WORLD==="space"){const k=ml>.05?170*(ROLES[P.role]?.spd||1)*(tile===2?.45:1)*Math.min(1,ml)/ml:0;const f=Math.min(1,dt*(ml>.05?2.4:1.5));ME.vx=(ME.vx||0)+(mx*k-(ME.vx||0))*f;ME.vy=(ME.vy||0)+(my*k-(ME.vy||0))*f;const ox=ME.x,oy=ME.y;moveC(ME,ME.vx*dt,ME.vy*dt,13,V.grid,V.gate,V.open);if(Math.abs(ME.vx)>1&&Math.abs(ME.x-ox)<.01)ME.vx*=-.35;if(Math.abs(ME.vy)>1&&Math.abs(ME.y-oy)<.01)ME.vy*=-.35}
+  else if(ml>.05){const sp=170*(ROLES[P.role]?.spd||1)*(tile===2?.45:1)*Math.min(1,ml)/ml;moveC(ME,mx*sp*dt,my*sp*dt,13,V.grid,V.gate,V.open)}
   // aim
   let firing=false;
   if(aimT.on){ME.a=aimT.a;firing=true}
@@ -1385,6 +1670,8 @@ function stepPlayer(dt,now){
  // hazards
  if(!ME.down&&!P.paused){
   if(tile===3&&spikesUp(now-V.t0)&&ME.cdS<=0){ME.cdS=.8;takeDmg(12)}
+  if(tile===2&&WORLD==="volcano"&&ME.cdS<=0){ME.cdS=.8;takeDmg(7)}
+  if(V.hz)for(const[id,h]of V.hz){if(!h.hit&&now>=h.at){h.hit=true;const d=hyp(h.x-ME.x,h.y-ME.y);if(d<52){takeDmg(16);shakeT=.25}else if(d<200)shakeT=Math.max(shakeT,.1)}if(now>h.at+700)V.hz.delete(id)}
   for(const e of V.enemies.values()){const T=ET[e.t];if(ME.cdC<=0&&hyp(e.x-ME.x,e.y-ME.y)<T.r+12){ME.cdC=.6;takeDmg(T.cd)}}
   for(const b of V.eproj){if(b.life>0&&hyp(b.x-ME.x,b.y-ME.y)<EP[b.k].r+12){b.life=0;takeDmg(EP[b.k].d)}}
   for(const c of V.coins.values()){if(!net.pending.has(c.id)&&hyp(c.x-ME.x,c.y-ME.y)<(P.role==="scout"?60:28)){net.pending.add(c.id);net.picks.add(c.id)}}
@@ -1537,7 +1824,7 @@ let soloEngine=null;
 function startSolo(){
  P.pid="solo";
  const sm=(document.querySelector("input[name=soloMode]:checked")||{}).value==="math"?"math":"vocab";
- soloEngine=new Engine({words:ALL,mode:sm,topics:["mul","int","eq"],mult:.6},(pid,m)=>setTimeout(()=>onHostMsg(m),0));
+ soloEngine=new Engine({world:(document.querySelector("input[name=soloWorld]:checked")||{}).value||"castle",words:ALL,mode:sm,topics:["mul","int","eq"],mult:.6},(pid,m)=>setTimeout(()=>onHostMsg(m),0));
  P.net={send:m=>setTimeout(()=>soloEngine&&soloEngine.handle("solo",m),0)};
  soloEngine.handle("solo",{t:"join",name:P.name,skin:P.skin,role:P.role,rank:PROG.rank(PROG.get().xp)});
  setTimeout(()=>soloEngine.start(),60);
@@ -1545,7 +1832,8 @@ function startSolo(){
 
 /* ================= HOST UI ================= */
 let H=null;
-let hostMode="vocab";
+let hostMode="vocab",hostWorld="castle";
+$("worldPick").addEventListener("click",e=>{const b=e.target.closest(".mode");if(!b)return;hostWorld=b.dataset.world;document.querySelectorAll("#worldPick .mode").forEach(x=>x.setAttribute("aria-pressed",x===b))});
 $("modePick").addEventListener("click",e=>{const b=e.target.closest(".mode");if(!b)return;hostMode=b.dataset.mode;document.querySelectorAll("#modePick .mode").forEach(x=>x.setAttribute("aria-pressed",x===b));$("vocabSetup").classList.toggle("hide",hostMode!=="vocab");$("mathSetup").classList.toggle("hide",hostMode!=="math")});
 function buildTopics(){$("topicList").innerHTML=MATH_TOPICS.map(t=>`<label class="set"><input type="checkbox" value="${t.id}" checked><span><b>${t.name}</b><br><span class="muted">${t.sub}</span></span></label>`).join("")}
 function buildSets(){$("setList").innerHTML=SETS.map((s,i)=>`<label class="set"><input type="checkbox" value="${i}" checked><span><b>${s.name}</b><br><span class="muted">${s.words.join(", ")}</span></span></label>`).join("")}
@@ -1555,17 +1843,17 @@ $("createBtn").addEventListener("click",async()=>{
  const mult=parseFloat(document.querySelector("input[name=len]:checked").value)||1;let words=ALL,topics=[];
  if(hostMode==="vocab"){const sets=[...document.querySelectorAll("#setList input:checked")].map(i=>+i.value);if(!sets.length){$("hostMsg").textContent="Pick at least one set.";return}words=sets.flatMap(i=>SETS[i].words)}
  else{topics=[...document.querySelectorAll("#topicList input:checked")].map(i=>i.value);if(!topics.length){$("hostMsg").textContent="Pick at least one math topic.";return}}
- $("createBtn").disabled=true;$("hostMsg").textContent="Opening the game…";await openHost(words,mult,hostMode,topics,(document.querySelector("input[name=stations]:checked")||{}).value!=="0");$("createBtn").disabled=false;$("hostMsg").textContent="";
+ $("createBtn").disabled=true;$("hostMsg").textContent="Opening the game…";await openHost(words,mult,hostMode,topics,(document.querySelector("input[name=stations]:checked")||{}).value!=="0",hostWorld);$("createBtn").disabled=false;$("hostMsg").textContent="";
 });
-async function openHost(words,mult,mode="vocab",topics=[],stations=true){
+async function openHost(words,mult,mode="vocab",topics=[],stations=true,world="castle"){
  const code=String(Math.floor(10000+Math.random()*90000));
- const eng=new Engine({words,mult,mode,topics,stations},(pid,m)=>H.net.api.send(pid,m));
+ const eng=new Engine({world,words,mult,mode,topics,stations},(pid,m)=>H.net.api.send(pid,m));
  const hv=newViewer();
  H={eng,code,net:null,V:hv,lastUi:0};
  const status=s=>{$("hNet").textContent=s==="online"?"Live: students on any device can join with this code.":s==="offline"?"Couldn't reach the game server (Google Firebase) from this page, so only tabs in this same browser can join. Open the hosted game link for class play.":""};
  H.net=hostNetwork(code,(pid,m)=>eng.handle(pid,m),pid=>eng.leave(pid),status);eng.bcast=m=>H.net.api.bcast(m);
  const r=await Promise.race([H.net.ready,new Promise(res=>setTimeout(()=>res("slow"),2500))]);
- if(r==="taken"){H.net.api.close();return openHost(words,mult,mode,topics,stations)}
+ if(r==="taken"){H.net.api.close();return openHost(words,mult,mode,topics,stations,world)}
  if(r==="slow")$("hNet").textContent="Connecting to the multiplayer server…";
  eng.onChange=()=>renderHost();
  eng.onSnap=s=>{hv.roster={};for(const[n,name,skin,role,rank]of eng.rosterCache||[])hv.roster[n]=[name,skin,role,rank];hv.stationsOn=eng.stations;applySnap(hv,s)};
@@ -1638,10 +1926,10 @@ $("goHost").onclick=()=>show("hostSetup");
 $("joinForm").addEventListener("submit",doJoin);
 $("heroPic").style.backgroundImage=`url(${MEDIA.hero})`;$("waitVid").src=MEDIA.video;$("hVid").src=MEDIA.video;bearImg.src=MEDIA.bear;mrmImg.src=MEDIA.mrm;
 const me=store.get("bbr-me");if(me){$("jName").value=me.name||"";P.skin=me.skin||"honu"}P.role=store.get("bbr-role")||"scout";
-buildSkins();buildSets();buildTopics();applyA11y();
+buildSkins();buildSets();buildTopics();applyA11y();ACC.resume();{const c=store.get("bbr-cls");if(c)$("aCls").value=c}
 if(location.hash==="#join")$("goJoin").click();if(location.hash==="#host")$("goHost").click();
 loadFirebase();
-window.__game={addXP,PROG,A11Y,nearStation,canAnswer,mathQuestion,genMath,mathAnswer,mathText,fdb:()=>window.firebase&&firebase.database(),level,ROOMS,COLS,ROWS,Engine,scoreSentence,W,P,ME,getV:()=>V,getH:()=>H,getS:()=>soloEngine,keys};
+window.__game={TD,loadClass,setWorld,getWorld:()=>WORLD,ACC,acctUI,afterSignIn,addXP,PROG,A11Y,nearStation,canAnswer,mathQuestion,genMath,mathAnswer,mathText,fdb:()=>window.firebase&&firebase.database(),level,ROOMS,COLS,ROWS,Engine,scoreSentence,W,P,ME,getV:()=>V,getH:()=>H,getS:()=>soloEngine,keys};
 }
 </script>
 </body>
