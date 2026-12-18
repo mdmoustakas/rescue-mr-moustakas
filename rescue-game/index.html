@@ -103,7 +103,7 @@ label{font-weight:800;display:block;margin:12px 0 6px}
       <div id="codeRow"><label for="jCode">Game code</label><input id="jCode" class="code-in" inputmode="numeric" maxlength="6" placeholder="12345"></div>
       <div id="soloPick" class="hide"><label>What do you want to practice?</label><div class="seg"><label><input type="radio" name="soloMode" value="vocab" checked> Vocabulary</label><label><input type="radio" name="soloMode" value="math"> Math</label></div>
       <div id="soloLvRow" class="hide"><label for="soloLv">Math level</label><select id="soloLv" style="font-size:18px;padding:8px;border-radius:10px;max-width:100%"></select></div>
-      <label>Which game?</label><div class="seg"><label><input type="radio" name="soloGame" value="castle" checked> 🛡️ Rescue Mission</label><label><input type="radio" name="soloGame" value="race"> 🧗 Race to the Top</label></div>
+      <label>Which game?</label><div class="seg"><label><input type="radio" name="soloGame" value="castle" checked> 🛡️ Rescue Mission</label><label><input type="radio" name="soloGame" value="race"> 🧗 Race to the Top</label><label><input type="radio" name="soloGame" value="defend"> 🏰 Defend the Fort</label></div>
       <label>Which world?</label><div class="seg"><label><input type="radio" name="soloWorld" value="castle" checked> 🏰 Castle</label><label><input type="radio" name="soloWorld" value="volcano"> 🌋 Volcano Island</label><label><input type="radio" name="soloWorld" value="space"> 🚀 Space Station</label></div></div>
       <div class="acct" id="acctOut">
         <b>Student account</b> <span class="muted">— sign in to save your points and buy skins</span>
@@ -203,6 +203,7 @@ label{font-weight:800;display:block;margin:12px 0 6px}
 .opt:nth-child(1){background:#2f6fde}.opt:nth-child(2){background:#18a36a}.opt:nth-child(3){background:#e0882a}.opt:nth-child(4){background:#c2386d}
 .opt.good{outline:5px solid #3ccf7a;outline-offset:2px}.opt.bad{opacity:.4}
 .fb{margin-top:10px;font-weight:800;min-height:24px}
+#buildBtn{display:none;position:absolute;right:10px;bottom:46px;z-index:5;background:#ffd43b;color:#3d2614;border:3px solid #3d2614;border-radius:14px;font:900 16px Nunito,sans-serif;padding:8px 14px;cursor:pointer;box-shadow:0 4px 0 #3d2614}#buildBtn small{display:block;font-size:11px;font-weight:800}body.defending #buildBtn{display:block}body.defending.racing #buildBtn{display:none}
 body.racing .hudbar .stat:has(#goalTxt),body.racing #play .hpb,body.racing #hpTxt,body.racing .tab[data-tab="b"],body.racing #gearTxt{display:none!important}
 .stationBox{background:#fff1c7;color:#7a4b00;border-radius:12px;padding:8px 10px;font-weight:800;margin-bottom:10px}
 .qlocked .opts{opacity:.35;filter:grayscale(.6)}
@@ -235,7 +236,7 @@ body.big .q-prompt{font-size:30px}body.big .opt{font-size:21px;min-height:64px}b
         <span class="obj" id="objTxt"></span><b id="hudPts" style="color:#b5179e"></b>
         <span class="stat" style="font-size:13px;flex-basis:100%;gap:8px"><span id="goalTxt">Class goal</span><span class="goalbar"><b id="goalFill" style="width:0%"></b></span></span>
       </div>
-      <div class="cv" id="cvWrap"><canvas id="cv" tabindex="0" aria-label="Game world"></canvas><div id="joyZone" class="hide"></div><div id="aimZone" class="hide"></div><div class="keyhelp" id="keyHelp">WASD/arrows move · aim with the mouse · click or hold Space to shoot · 1-4 answer</div></div>
+      <div class="cv" id="cvWrap"><canvas id="cv" tabindex="0" aria-label="Game world"></canvas><div id="joyZone" class="hide"></div><div id="aimZone" class="hide"></div><button type="button" class="buildbtn" id="buildBtn">🏹 Build turret <small>60 coins · B</small></button><div class="keyhelp" id="keyHelp">WASD/arrows move · aim with the mouse · click or hold Space to shoot · 1-4 answer</div></div>
     </div>
     <aside class="card side">
       <div class="tabs" role="tablist"><button class="tab" role="tab" aria-selected="true" data-tab="q">Questions</button><button class="tab" role="tab" aria-selected="false" data-tab="s">Sentence</button><button class="tab" role="tab" aria-selected="false" data-tab="b">Shop</button></div>
@@ -307,7 +308,7 @@ body.big .q-prompt{font-size:30px}body.big .opt{font-size:21px;min-height:64px}b
     <div class="sets" id="topicList"></div>
     </div>
     <label>Game type</label>
-    <div class="modes" id="gamePick"><button type="button" class="mode" data-game="castle" aria-pressed="true"><b>🛡️ Rescue Mission</b><span>The whole class works together through 6 rooms of minions and traps</span></button><button type="button" class="mode" data-game="race" aria-pressed="false"><b>🧗 Race to the Top</b><span>Everyone races up a tower: jumping, double jumps, save points and question gates</span></button></div>
+    <div class="modes" id="gamePick"><button type="button" class="mode" data-game="castle" aria-pressed="true"><b>🛡️ Rescue Mission</b><span>The whole class works together through 6 rooms of minions and traps</span></button><button type="button" class="mode" data-game="race" aria-pressed="false"><b>🧗 Race to the Top</b><span>Everyone races up a tower: jumping, double jumps, save points and question gates</span></button><button type="button" class="mode" data-game="defend" aria-pressed="false"><b>🏰 Defend the Fort</b><span>Hold off 10 waves of Barnaby's army. Answers repair the fort; coins build turrets</span></button></div>
     <div id="raceSetup" class="hide"><label for="raceTime">Time limit</label><select id="raceTime" style="font-size:18px;padding:8px;border-radius:10px"><option value="180">3 minutes</option><option value="300">5 minutes</option><option value="480" selected>8 minutes</option><option value="600">10 minutes</option><option value="900">15 minutes</option><option value="1200">20 minutes</option><option value="0">No time limit</option></select></div>
     <label>Which world?</label>
     <div class="modes" id="worldPick"><button type="button" class="mode" data-world="castle" aria-pressed="true"><b>🏰 Barnaby's Castle</b><span>The original: courtyard, dungeon, armory and throne room</span></button><button type="button" class="mode" data-world="volcano" aria-pressed="false"><b>🌋 Volcano Island</b><span>Lava pools, steam vents and falling lava rocks</span></button><button type="button" class="mode" data-world="space" aria-pressed="false"><b>🚀 Space Station</b><span>Low gravity drifting, laser grids, drones and aliens</span></button></div>
@@ -524,7 +525,7 @@ const ROOMS=[
  {name:"Barnaby's Throne Room",theme:"throne",layout:"throne",gate:0,keys:1,boss:true,desc:"The grand throne hall. Barnaby's armor blocks every shot until power sentences crack it. Then hit him with everything!",
   waves:[["boss@p"]]}
 ];
-const ROOMS_CASTLE=ROOMS.map(r=>({...r}));
+const ROOMS_CASTLE=ROOMS.slice(0,6).map(r=>({...r}));
 const wv=i=>ROOMS_CASTLE[i].waves;
 const WORLDS={
  castle:{name:"Barnaby's Castle",rooms:ROOMS_CASTLE},
@@ -543,8 +544,17 @@ const WORLDS={
   {name:"Weapons Bay",theme:"grate",layout:"castle",seed:85,kinds:["armory","guard","armory","hall","armory"],honey:2,spikes:5,gate:0,keys:0,desc:"Drones, aliens and the Alien Commander guard the bridge.",waves:wv(4)},
   {name:"Command Bridge",theme:"bridge",layout:"throne",gate:0,keys:1,boss:true,desc:"Barnaby is at the controls in his space helmet. His force field blocks every shot until power sentences crack it!",waves:wv(5)}]}
 };
+
+const DEF=6;
+const DEFROOMS={castle:{name:"Defend the Fort",theme:"grass",layout:"defend",seed:91,gate:0,keys:0,defend:1,desc:"You rescued Mr. Moustakas, but Barnaby wants him back! His army is marching on the fort from every side. Stop the minions before they break the walls. Correct answers repair the fort, and coins build honey turrets.",waves:[[]]},
+ volcano:{name:"Defend the Lava Fort",theme:"sand",layout:"defend",seed:92,gate:0,keys:0,defend:1,desc:"Barnaby's fire army is climbing out of the volcano to take Mr. Moustakas back! Hold the fort. Correct answers repair it, and coins build turrets.",waves:[[]]},
+ space:{name:"Defend the Space Base",theme:"metal",layout:"defend",seed:93,gate:0,keys:0,defend:1,desc:"Barnaby's alien fleet is landing to grab Mr. Moustakas! Protect the base. Correct answers repair it, and coins build laser turrets.",waves:[[]]}};
+// [type, how many per group] ; "type!" = one big enemy
+const DWAVES=[[["slime",1.4]],[["slime",1.4],["bee",.8]],[["slime",1.1],["raccoon",.6],["bee",.8]],[["kingslime!"],["slime",1.3]],[["raccoon",1.1],["bee",1.3]],
+ [["slime",1.6],["raccoon",1],["bee",1]],[["captain!"],["raccoon",.9],["slime",1]],[["kingslime!"],["bee",1.6],["slime",1.2]],[["captain!"],["kingslime!"],["raccoon",1.2],["bee",1]],[["boss!"],["slime",1.2],["bee",.9],["raccoon",.6]]];
+const TOWER_COST=60;
 let WORLD="castle";
-function setWorld(w){if(!WORLDS[w])w="castle";WORLD=w;ROOMS.length=0;ROOMS.push(...WORLDS[w].rooms)}
+function setWorld(w){if(!WORLDS[w])w="castle";WORLD=w;ROOMS.length=0;ROOMS.push(...WORLDS[w].rooms);ROOMS[DEF]=DEFROOMS[w]}
 function miniName(t){const m={volcano:{kingslime:"Magma King",captain:"Imp Captain"},space:{kingslime:"Mega Goo",captain:"Alien Commander"}}[WORLD];return(m&&m[t])||ET[t].mini}
 const ETK=["slime","bee","raccoon","turret","hive","boss","kingslime","captain"];
 const ET={
@@ -1107,6 +1117,11 @@ function genLevel(i){
   ent=room(2,14,8,9,{kind:"plain"});
   const hall=room(14,4,43,29,{kind:"throne"});
   hLine(8,16,MIDY);exit=null;
+ }else if(R.layout==="defend"){
+  ent=room(2,2,57,33,{kind:"arena"});exit=null;
+  for(const[cx,cy,r]of[[2,2,4],[58,2,4],[2,34,4],[58,34,4]])for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++)if(hyp(x-cx,y-cy)<=r)set(x,y,6);
+  L.portals=[{x:3.5*TS,y:(MIDY+.5)*TS,d:"W"},{x:57.5*TS,y:(MIDY+.5)*TS,d:"E"},{x:30.5*TS,y:3.5*TS,d:"N"},{x:30.5*TS,y:33.5*TS,d:"S"}];
+  L.fort={x:28*TS,y:16*TS,w:5*TS,h:5*TS,cx:30.5*TS,cy:18.5*TS};
  }else{
   const ws=[6,ri(8,10),ri(8,10),ri(7,9),7];const tot=ws.reduce((a,b)=>a+b,0);const gap=Math.floor((COLS-5-tot)/4);
   let x=2;const cols=[];
@@ -1144,6 +1159,7 @@ function genLevel(i){
  // entrance archway + spawn
  const ex=ent.x-1;L.entrance={x:ex,y:ent.cy-1,h:3};
  L.spawn={x:(ent.x+1.6)*TS,y:(ent.cy+.5)*TS};
+ if(R.layout==="defend"){L.entrance=null;L.spawn={x:30.5*TS,y:24.5*TS}}
  // exit door
  if(exit){const dx=exit.x2+1;for(let y=exit.cy-1;y<=exit.cy+1;y++)g[y*COLS+dx]=5;L.door={x:dx,y:exit.cy-1,h:3}}
  // gate on the only way into the exit room
@@ -1167,7 +1183,13 @@ function genLevel(i){
   const mine=[];
   // torches along the top wall (on the brick face)
   for(let x=r.x+1;x<=r.x2-1;x+=4){let y=r.y;while(y<=r.y2&&g[y*COLS+x]!==0)y++;if(y<=r.y2&&at(x,y-1)===1)L.torches.push({x,y:y-1})}
-  if(r.kind==="yard"){
+  if(r.kind==="arena"){
+   prop(28,16,5,5,"fort",mine);
+   for(const[x,y]of[[22,11],[38,11],[22,25],[38,25]]){prop(x,y,2,1,"crate",mine)}
+   for(const[x,y]of[[16,MIDY-5],[16,MIDY+5],[44,MIDY-5],[44,MIDY+5]])prop(x,y,1,1,"barrel",mine);
+   for(const[x,y]of[[9,7],[51,7],[9,29],[51,29],[18,5],[42,5],[18,31],[42,31]])prop(x,y,1,1,rand()<.5?"tree":"bush",mine);
+   for(const[x,y]of[[25,13],[35,13],[25,23],[35,23]])prop(x,y,1,1,"statue",mine);
+  }else if(r.kind==="yard"){
    prop(28,MIDY-1,3,3,"fountain",mine);
    for(const[x,y]of[[12,8],[12,26],[42,8],[42,26]])prop(x,y,6,2,"hedge",mine);
    for(let k=0;k<22;k++){const x=ri(6,54),y=ri(6,30);if(Math.abs(y-MIDY)<4)continue;if(rand()<.7)prop(x,y,1,1,"tree",mine);else prop(x,y,1,1,"bush",mine)}
@@ -1212,7 +1234,8 @@ function genLevel(i){
  // honey recharge stations
  {const nearF=(x,y)=>{if(g[y*COLS+x]===0)return[x,y];for(let d=0;d<8;d++)for(let dy=-d;dy<=d;dy++)for(let dx=-d;dx<=d;dx++){const X=x+dx,Y=y+dy;if(X>1&&Y>1&&X<COLS-2&&Y<ROWS-2&&g[Y*COLS+X]===0&&!keep[Y*COLS+X])return[X,Y]}for(let d=0;d<8;d++)for(let dy=-d;dy<=d;dy++)for(let dx=-d;dx<=d;dx++){const X=x+dx,Y=y+dy;if(g[Y*COLS+X]===0)return[X,Y]}return[x,y]};
   let pts=[];
-  if(R.layout==="courtyard")pts=[[8,MIDY-3],[30,MIDY+6],[50,MIDY-3]];
+  if(R.layout==="defend")pts=[[0,0],[24,MIDY],[37,MIDY]];
+  else if(R.layout==="courtyard")pts=[[8,MIDY-3],[30,MIDY+6],[50,MIDY-3]];
   else if(R.layout==="throne")pts=[[ent.cx,ent.cy-2],[16,MIDY+6],[16,MIDY-6]];
   else{const rs=L.rooms.filter(r=>r!==exit).sort((a,b)=>a.cx-b.cx);pts=[[ent.cx,ent.cy-2]];for(const f of[.45,.8]){const r=rs[Math.min(rs.length-1,Math.floor(rs.length*f))];if(r&&r!==ent)pts.push([r.cx+2,r.cy])}}
   pts[0]=[Math.floor(L.spawn.x/TS)+2,Math.floor(L.spawn.y/TS)-1];
@@ -1234,7 +1257,7 @@ const WT={w:null,n:0,cb:new Map(),ok:true};
 function wInterval(fn,ms){if(WT.ok){try{if(!WT.w){const src="const t={};onmessage=e=>{const d=e.data;if(d.c==='s')t[d.id]=setInterval(()=>postMessage(d.id),d.ms);else{clearInterval(t[d.id]);delete t[d.id]}}";WT.w=new Worker(URL.createObjectURL(new Blob([src],{type:"text/javascript"})));WT.w.onmessage=e=>{const f=WT.cb.get(e.data);if(f)f()};WT.w.onerror=()=>{WT.ok=false}}const id=++WT.n;WT.cb.set(id,fn);WT.w.postMessage({c:"s",id,ms});return"w"+id}catch(e){WT.ok=false}}return setInterval(fn,ms)}
 function wClear(h){if(typeof h==="string"&&h[0]==="w"){const id=+h.slice(1);WT.cb.delete(id);try{WT.w&&WT.w.postMessage({c:"c",id})}catch(e){}}else clearInterval(h)}
 class Engine{
- constructor(opt,out){this.wait=opt.wait==null?3:Math.max(0,Math.min(10,+opt.wait||0));this.game=opt.game==="race"?"race":"castle";this.timeLimit=opt.time|0;this.seed=(Math.random()*1e9)|0;this.places=0;this.world=WORLDS[opt.world]?opt.world:"castle";setWorld(this.world);this.hz=[];this.hzId=1;this.erT=4;this.words=opt.words;this.mode=opt.mode||"vocab";this.topics=opt.topics||[];this.stations=opt.stations!==false&&opt.game!=="race";this.mult=opt.mult;this.goalCount=0;this.goalLvl=0;this.goalStep=20;this.freezeUntil=0;this.out=out;this.players={};this.nextN=1;this.banned=new Set();this.phase="lobby";this.paused=false;this.feed=[];this.enemies=[];this.coins=[];this.epBuf=[];this.shBuf=[];this.eid=1;this.cid=1;this.room=-1;this.onChange=()=>{};this.onSnap=()=>{};this.result=null}
+ constructor(opt,out){this.wait=opt.wait==null?3:Math.max(0,Math.min(10,+opt.wait||0));this.game=opt.game==="race"?"race":opt.game==="defend"?"defend":"castle";this.timeLimit=opt.time|0;this.seed=(Math.random()*1e9)|0;this.places=0;this.world=WORLDS[opt.world]?opt.world:"castle";setWorld(this.world);this.hz=[];this.hzId=1;this.erT=4;this.words=opt.words;this.mode=opt.mode||"vocab";this.topics=opt.topics||[];this.stations=opt.stations!==false&&opt.game!=="race";this.mult=opt.mult;this.goalCount=0;this.goalLvl=0;this.goalStep=20;this.freezeUntil=0;this.out=out;this.players={};this.nextN=1;this.banned=new Set();this.phase="lobby";this.paused=false;this.feed=[];this.enemies=[];this.coins=[];this.epBuf=[];this.shBuf=[];this.eid=1;this.cid=1;this.room=-1;this.onChange=()=>{};this.onSnap=()=>{};this.result=null}
  send(pid,m){this.out(pid,m)}
  all(m){if(this.bcast){this.bcast(m);return}for(const pid in this.players)if(this.players[pid].on)this.send(pid,m)}
  handle(pid,m){
@@ -1244,9 +1267,11 @@ class Engine{
   if(m.t==="p"){if(this.game!=="race")this.pmsg(p,m)}
   else if(m.t==="rp"){if(this.game==="race"&&this.phase==="play")this.rmsg(p,m)}
   else if(m.t==="ans"){p.total++;if(m.ok)p.correct++;else if(typeof m.key==="string"){const k=m.key.slice(0,40);p.miss=p.miss||{};p.miss[k]=(p.miss[k]||0)+1}
+   if(m.ok&&this.game==="defend")this.repair(p,.015);
    if(m.ok&&(this.phase==="play"||this.phase==="clear")){this.goalCount++;if(this.goalCount>=this.goalStep*(this.goalLvl+1)){this.goalLvl++;this.all({t:"goal",lvl:this.goalLvl,coins:100,energy:60})}}this.onChange()}
   else if(m.t==="sent"&&this.mode==="vocab")this.sentence(pid,p,m);
   else if(m.t==="pp"&&this.mode==="math")this.power(pid,p,m);
+  else if(m.t==="build")this.build(p,m);
  }
  join(pid,m){
   if(this.banned.has(pid)){this.send(pid,{t:"kicked"});return}
@@ -1257,6 +1282,7 @@ class Engine{
   else{p.on=true;p.name=name;p.skin=skin;p.role=role;p.rank=rank}
   this.send(pid,{t:"welcome",n:p.n,wait:this.wait,game:this.game,world:this.world,words:this.words,mode:this.mode,topics:this.topics,stations:this.stations,restore:p.st,correct:p.correct,total:p.total});
   this.roster();
+  if(this.game==="defend"&&(this.phase==="play")&&this.dw)this.send(pid,{t:"dinfo",w:this.dw,of:DWAVES.length});
   if(this.game==="race"){if(this.phase==="play")this.send(pid,{t:"rstart",seed:this.seed,time:this.raceLeft(),world:this.world})}
   else if(this.phase==="play"||this.phase==="clear")this.send(pid,{t:"room",i:this.room});
   this.onChange();
@@ -1284,7 +1310,7 @@ class Engine{
   this.enemies=this.enemies.filter(x=>x!==e);
   const p=this.players[e.last];if(p)p.kills++;
   if(p)this.send(p.pid,{t:"ko"});
-  if(e.t==="boss"){this.phase="clear";this.all({t:"cleared",last:true});setTimeout(()=>this.finish(true),2500);return}
+  if(e.t==="boss"){this.phase="clear";this.all({t:"cleared",last:true,def:this.game==="defend"?1:0});setTimeout(()=>this.finish(true),2500);return}
   if(e.t==="kingslime")for(let k=0;k<3;k++)this.addEnemy("slime",e.x+(k-1)*30,e.y+(Math.random()-.5)*20);
   let v=ET[e.t].coins;while(v>0){const c=Math.min(5,v);v-=c;this.coins.push({id:this.cid++,x:e.x+(Math.random()-.5)*34,y:e.y+(Math.random()-.5)*34,v:c})}
   this.onChange();
@@ -1298,7 +1324,7 @@ class Engine{
    this.all({t:"rstart",seed:this.seed,time:this.timeLimit,world:this.world});wClear(this.simT);wClear(this.bcT);
    this.simT=wInterval(()=>{if(this.timeLimit&&!this.paused&&this.raceLeft()<=0)this.finish(true)},250);
    this.bcT=wInterval(()=>{if(this.phase!=="play")return;this.all({t:"rw",tl:this.raceLeft(),ps:this.paused?1:0,p:Object.values(this.players).filter(p=>p.on&&p.rx!=null).map(p=>[p.n,Math.round(p.rx),Math.round(p.ry),p.stg|0,p.ht|0,p.finT!=null?p.place:0])})},this.bcast?250:150);this.onChange();return}
-  this.goalStep=Math.max(15,Math.round(20*this.count()*this.mult));this.phase="play";this.setRoom(0);wClear(this.simT);wClear(this.bcT);let last=performance.now();this.simT=wInterval(()=>{const now=performance.now();this.sim(Math.min(.1,(now-last)/1000),now);last=now},33);this.bcT=wInterval(()=>this.broadcast(),this.bcast?200:100)}
+  this.goalStep=Math.max(15,Math.round(20*this.count()*this.mult));this.phase="play";if(this.game==="defend"){this.setRoom(DEF);this.dInit()}else this.setRoom(0);wClear(this.simT);wClear(this.bcT);let last=performance.now();this.simT=wInterval(()=>{const now=performance.now();this.sim(Math.min(.1,(now-last)/1000),now);last=now},33);this.bcT=wInterval(()=>this.broadcast(),this.bcast?200:100)}
  setRoom(i){
   const R=ROOMS[i];this.room=i;this.grid=buildGrid(i);this.gateOpen=!R.gate;this.open=false;this.flowT=0;this.flow=null;this.postI=0;this.enemies=[];this.coins=[];this.epBuf=[];
   this.wave=-1;this.nextWave=performance.now()+1800;this.keys=0;this.t0=performance.now();this.phase="play";
@@ -1346,6 +1372,7 @@ class Engine{
  nearest(e){let best=null,bd=1e9;for(const p of this.alive()){const d=hyp(p.x-e.x,p.y-e.y);if(d<bd){bd=d;best=p}}return best?{p:best,d:bd}:null}
  fire(x,y,a,k,spd){this.epBuf.push([Math.round(x),Math.round(y),Math.round(Math.cos(a)*spd),Math.round(Math.sin(a)*spd),k])}
  sim(dt,now){
+  if(this.game==="defend")return this.dsim(dt,now);
   if(this.phase!=="play"||this.paused)return;
   const R=ROOMS[this.room];
   if(this.enemies.length===0&&this.wave<R.waves.length-1){if(now>=this.nextWave)this.spawnWave()}else if(this.enemies.length)this.nextWave=now+1800;
@@ -1373,6 +1400,70 @@ class Engine{
    if(e.t==="hive"){e.cd-=dt;if(e.cd<=0){e.cd=5.5;if(this.enemies.filter(b=>b.owner===e.id).length<3)this.addEnemy("bee",e.x+(Math.random()-.5)*40,e.y+30,e.id)}}
   }
  }
+ dInit(){
+  const n=this.count(),L=level(this.room);this.fmax=Math.round((700+170*n)*(.75+.25*Math.max(.6,this.mult)));this.fhp=this.fmax;this.dw=0;this.dq=[];this.towers=[];this.tid=1;this.tbBuf=[];
+  this.breakAt=performance.now()+9000;this.wipeT=0;
+  // flow field toward the fort walls
+  const g=this.grid,F=L.fort,dist=new Int16Array(COLS*ROWS).fill(-1),q=new Int32Array(COLS*ROWS);let h=0,t=0;
+  const fx0=Math.floor(F.x/TS),fy0=Math.floor(F.y/TS),fx1=fx0+Math.round(F.w/TS)-1,fy1=fy0+Math.round(F.h/TS)-1;
+  for(let y=fy0-1;y<=fy1+1;y++)for(let x=fx0-1;x<=fx1+1;x++){if(x>=fx0&&x<=fx1&&y>=fy0&&y<=fy1)continue;const i=y*COLS+x;if(!solidT(g[i],true,false)&&dist[i]<0){dist[i]=0;q[t++]=i}}
+  while(h<t){const i=q[h++],x=i%COLS,y=(i/COLS)|0,d=dist[i]+1;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=COLS||ny>=ROWS)continue;const j=ny*COLS+nx;if(dist[j]>=0||solidT(g[j],true,false))continue;dist[j]=d;q[t++]=j}}
+  this.fflow=dist;
+  this.all({t:"dbreak",s:9,w:1,bonus:0,first:1});this.onChange();
+ }
+ fortD(x,y){const F=level(this.room).fort;const cx=Math.max(F.x,Math.min(F.x+F.w,x)),cy=Math.max(F.y,Math.min(F.y+F.h,y));return hyp(x-cx,y-cy)}
+ repair(p,frac){if(this.game!=="defend"||this.phase!=="play"||!this.fmax)return;const v=Math.min(Math.round(this.fmax*frac),this.fmax-this.fhp);if(v<=0)return;this.fhp+=v;p.rep=(p.rep||0)+v;this.send(p.pid,{t:"rep",v})}
+ build(p,m){
+  const no=why=>this.send(p.pid,{t:"bres",ok:0,why});
+  if(this.game!=="defend"||this.phase!=="play")return no("You can only build turrets while defending the fort.");
+  const x=+m.x,y=+m.y;if(!isFinite(x)||!isFinite(y))return no("Try a different spot.");
+  if(blocked(this.grid,x,y,14,true,false)||this.fortD(x,y)<20)return no("You can't build there. Stand on open ground.");
+  const now=performance.now();this.towers=this.towers.filter(t=>t.until>now);
+  if(this.towers.filter(t=>t.pid===p.pid).length>=2)return no("You already have 2 turrets. Wait for one to run out.");
+  if(this.towers.length>=14)return no("The fort has the most turrets it can hold right now.");
+  if(this.towers.some(t=>hyp(t.x-x,t.y-y)<40))return no("Too close to another turret.");
+  this.towers.push({id:this.tid++,x,y,pid:p.pid,n:p.n,cd:.4,until:now+90000});p.built=(p.built||0)+1;this.send(p.pid,{t:"bres",ok:1});this.onChange();
+ }
+ portal(k){const L=level(this.room),P_=L.portals[k%L.portals.length];return{x:P_.x+(Math.random()-.5)*70*(P_.d==="N"||P_.d==="S"?1:.2),y:P_.y+(Math.random()-.5)*70*(P_.d==="W"||P_.d==="E"?1:.2)}}
+ dStartWave(now){
+  const list=DWAVES[this.dw];this.dw++;const n=this.count();const per=Math.max(1,(2.2+.8*n)*Math.max(.6,this.mult)*(1+this.dw*.08));
+  const singles=[],groups=[];for(const it of list){if(it[0].endsWith("!"))singles.push(it[0].slice(0,-1));else{const c=Math.max(1,Math.round(it[1]*per));for(let k=0;k<c;k++)groups.push(it[0])}}
+  for(let i=groups.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[groups[i],groups[j]]=[groups[j],groups[i]]}
+  const all=groups.slice(0,55);const mid=Math.floor(all.length/3);all.splice(mid,0,...singles);
+  const ports=this.dw>=4?4:3,gap=Math.max(320,Math.min(1100,18000/Math.max(1,all.length)));
+  this.dq=all.map((t,i)=>({t,at:now+800+i*gap,p:(i+this.dw)%ports}));
+  this.all({t:"wave",w:this.dw,of:DWAVES.length,def:1});this.onChange();
+ }
+ dsim(dt,now){
+  if(this.phase!=="play"||this.paused)return;
+  const L=level(this.room),F=L.fort;
+  if(this.breakAt){if(now>=this.breakAt){this.breakAt=0;this.dStartWave(now)}}
+  else if(!this.dq.length&&!this.enemies.length&&this.dw<DWAVES.length){const b=20+this.dw*5;this.breakAt=now+12000;this.all({t:"dbreak",s:12,w:this.dw+1,bonus:b});this.onChange()}
+  while(this.dq.length&&this.dq[0].at<=now){const d=this.dq.shift(),pt=this.portal(d.p);this.addEnemy(d.t,pt.x,pt.y);if(d.t==="boss")this.all({t:"mini",name:"BARNABY himself"});else if(ET[d.t].mini)this.all({t:"mini",name:miniName(d.t)})}
+  this.flowT-=dt;if(this.flowT<=0){this.flowT=.35;this.computeFlow()}
+  // turrets
+  this.towers=this.towers.filter(t=>t.until>now);
+  for(const t of this.towers){t.cd-=dt;if(t.cd>0)continue;let best=null,bd=270;for(const e of this.enemies){const d=hyp(e.x-t.x,e.y-t.y);if(d<bd){bd=d;best=e}}if(!best)continue;t.cd=.45;best.hp-=7;best.last=t.pid;if(this.tbBuf.length<40)this.tbBuf.push([Math.round(t.x),Math.round(t.y),Math.round(best.x),Math.round(best.y)]);if(best.hp<=0)this.kill(best)}
+  if(this.phase!=="play")return;
+  if(now<this.freezeUntil)return;
+  for(const e of this.enemies.slice()){
+   const T=ET[e.t],tg=this.nearest(e),fd=this.fortD(e.x,e.y);
+   const chase=tg&&tg.d<(e.t==="boss"?240:185)&&los(this.grid,e.x,e.y,tg.p.x,tg.p.y,true);
+   if(e.t==="boss"){const ft={p:{x:F.cx,y:F.cy},d:hyp(F.cx-e.x,F.cy-e.y)};this.boss(e,dt,chase?tg:ft);if(fd<T.r+8){this.fhp-=T.cd*1.6*dt;this.fortHitT=now}continue}
+   if(T.spd){let vx=0,vy=0;
+    if(chase){const dx=tg.p.x-e.x,dy=tg.p.y-e.y,d=tg.d||1;vx=dx/d;vy=dy/d}
+    else if(fd>T.r+4){const f=this.fflow,tx=Math.floor(e.x/TS),ty=Math.floor(e.y/TS),d0=f[ty*COLS+tx];let best=null,bd=d0<0?1e9:d0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const v=f[(ty+dy)*COLS+tx+dx];if(v>=0&&v<bd&&(!dx||!dy||(f[ty*COLS+tx+dx]>=0&&f[(ty+dy)*COLS+tx]>=0))){bd=v;best=[tx+dx,ty+dy]}}
+     if(best){const cx=(best[0]+.5)*TS,cy=(best[1]+.5)*TS,l=hyp(cx-e.x,cy-e.y)||1;vx=(cx-e.x)/l;vy=(cy-e.y)/l}else{const l=hyp(F.cx-e.x,F.cy-e.y)||1;vx=(F.cx-e.x)/l;vy=(F.cy-e.y)/l}}
+    if(e.t==="bee"&&(vx||vy)){const s=Math.sin(now/220+e.id)*.7;const ox=vx;vx+=-vy*s;vy+=ox*s}
+    for(const o of this.enemies){if(o===e)continue;const ox=e.x-o.x,oy=e.y-o.y,od=hyp(ox,oy);if(od>0&&od<T.r+ET[o.t].r){vx+=ox/od*.6;vy+=oy/od*.6}}
+    const vl=hyp(vx,vy);if(vl>.01)moveC(e,vx/vl*T.spd*dt,vy/vl*T.spd*dt,T.r-2,this.grid,true,false)}
+   if(fd<T.r+8){this.fhp-=T.cd*.55*dt;this.fortHitT=now}
+   if(T.shoot){e.cd-=dt;if(e.cd<=0){
+    if(chase||(tg&&tg.d<420&&los(this.grid,e.x,e.y,tg.p.x,tg.p.y,true))){e.cd=T.shoot*(.8+Math.random()*.4);const a=Math.atan2(tg.p.y-e.y,tg.p.x-e.x);if(e.t==="captain"){for(const da of[-.25,0,.25])this.fire(e.x,e.y,a+da,0,250)}else this.fire(e.x,e.y,a,0,230)}
+    else if(fd<330){e.cd=T.shoot*(.9+Math.random()*.4);const a=Math.atan2(F.cy-e.y,F.cx-e.x);this.fire(e.x,e.y,a,0,230);this.fhp-=e.t==="captain"?9:5;this.fortHitT=now}}}
+  }
+  if(this.fhp<=0){this.fhp=0;this.finish(false)}
+ }
  boss(e,dt,tg){
   e.mt-=dt;
   if(e.mode==="chase"&&tg){const dx=tg.p.x-e.x,dy=tg.p.y-e.y,d=tg.d||1;moveC(e,dx/d*ET.boss.spd*dt,dy/d*ET.boss.spd*dt,40,this.grid,true,false)}
@@ -1398,6 +1489,7 @@ class Engine{
  }
  skip(){
   if(this.phase!=="play")return;
+  if(this.game==="defend"){this.enemies=[];this.dq=[];if(this.dw>=DWAVES.length){this.finish(true);return}this.breakAt=performance.now()+3000;this.all({t:"dbreak",s:3,w:this.dw+1,bonus:0});return}
   if(ROOMS[this.room].boss){this.finish(true);return}
   this.enemies=[];this.keys=this.need;this.wave=ROOMS[this.room].waves.length-1;this.advance();
  }
@@ -1409,6 +1501,7 @@ class Engine{
   const text=mathText(prm);
   this.feed.unshift({id:uid(),pid,name:p.name,skin:p.skin,word:text,text:raw,score,state:"math",ok,ans});if(this.feed.length>150)this.feed.pop();
   p.list.push({word:text,text:raw,score});
+  if(ok&&this.game==="defend")this.repair(p,.04);
   this.send(pid,{t:"ppRes",ok,ans,text,energy:ok?30:0,coins:ok?25:0,key});this.onChange();
  }
  sentence(pid,p,m){
@@ -1419,6 +1512,7 @@ class Engine{
   const item={id:uid(),pid,name:p.name,skin:p.skin,word,text,score:r.score,state:""};
   this.feed.unshift(item);if(this.feed.length>150)this.feed.pop();
   p.list.push({word,text,score:r.score});
+  if(r.score>=6&&this.game==="defend")this.repair(p,.04);
   this.send(pid,{t:"sentRes",score:r.score,checks:r.checks,tip:r.tip,energy:r.score*4,coins:r.score*5,key});
   this.onChange();
  }
@@ -1431,7 +1525,7 @@ class Engine{
  pause(v){if(this.game==="race"){if(v&&!this.pausedAt)this.pausedAt=performance.now();if(!v&&this.pausedAt){this.t0+=performance.now()-this.pausedAt;this.pausedAt=0}}this.paused=v;this.all({t:"pause",v});this.onChange()}
  finish(won){if(this.phase==="over")return;this.phase="over";wClear(this.simT);wClear(this.bcT);this.result=won;
   if(this.game==="race"){this.rank=this.raceRank().map((p,i)=>({n:p.n,name:p.name,skin:p.skin,place:i+1,fin:p.finT!=null?Math.round(p.finT):null,stg:p.stg|0,ht:p.ht|0}));this.all({t:"over",won:true,race:this.rank.slice(0,60)})}
-  else this.all({t:"over",won});this.onChange()}
+  else this.all({t:"over",won,def:this.game==="defend"?1:0});this.onChange()}
  addTime(s){if(!this.timeLimit)return;this.timeLimit=Math.max(30,this.timeLimit+s);this.onChange()}
  broadcast(){
   if(this.phase==="lobby"||this.phase==="over")return;
@@ -1439,13 +1533,14 @@ class Engine{
    p:Object.values(this.players).filter(p=>p.on&&p.x!==null&&p.r===this.room).map(p=>[p.n,Math.round(p.x),Math.round(p.y),Math.round(p.a*100)/100,Math.round(p.hp),p.down,p.w,p.ar]),
    e:this.enemies.map(e=>[e.id,ETK.indexOf(e.t),Math.round(e.x),Math.round(e.y),Math.max(0,Math.round(100*e.hp/e.max)),e.t==="boss"&&this.keys<this.need?1:0]),
    c:this.coins.map(c=>[c.id,Math.round(c.x),Math.round(c.y)]),ep:this.epBuf,sh:this.shBuf};
+  if(this.game==="defend"){const nw=performance.now();s.df=[Math.round(this.fhp),this.fmax,this.dw,DWAVES.length,this.breakAt?Math.max(0,Math.ceil((this.breakAt-nw)/1000)):0,this.dq.length,nw-(this.fortHitT||0)<300?1:0];s.tw=this.towers.map(t=>[t.id,Math.round(t.x),Math.round(t.y),Math.max(0,Math.ceil((t.until-nw)/1000)),t.n]);s.tb=this.tbBuf;this.tbBuf=[]}
   this.epBuf=[];this.shBuf=[];
   this.all(s);this.onSnap(s);
  }
 }
 
 /* ================= VIEWER (render state shared by host + players) ================= */
-function newViewer(){return{room:-1,grid:null,gate:false,open:false,t0:performance.now(),enemies:new Map(),others:new Map(),coins:new Map(),eproj:[],vb:[],fx:[],roster:{},info:null,bg:null,myN:-1,me:null,mb:[]}}
+function newViewer(){return{tb:[],tw:[],df:null,room:-1,grid:null,gate:false,open:false,t0:performance.now(),enemies:new Map(),others:new Map(),coins:new Map(),eproj:[],vb:[],fx:[],roster:{},info:null,bg:null,myN:-1,me:null,mb:[]}}
 function viewerRoom(V,i){V.room=i;V.grid=buildGrid(i);V.gate=!ROOMS[i].gate;V.open=false;V.t0=performance.now();V.enemies.clear();V.coins.clear();V.eproj=[];V.vb=[];V.mb=[];V.fx=[];V.bg=null;V.spk=null;V.hz=new Map();V.others.clear()}
 function puff(V,x,y,col,n=10){for(let k=0;k<n;k++){const a=Math.random()*6.28,s=40+Math.random()*90;V.fx.push({k:"p",x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.5,col})}}
 function dmgNum(V,x,y,txt,col){V.fx.push({k:"t",x,y,vy:-40,life:.8,txt,col})}
@@ -1456,6 +1551,7 @@ function applySnap(V,s){
  for(const key of["p","e","c","ep","sh","hz"])if(!Array.isArray(s[key]))s[key]=s[key]?Object.values(s[key]):[];
  {V.hz=V.hz||new Map();const nw=performance.now();for(const h of s.hz){if(!Array.isArray(h))continue;const[id,hx,hy,ms]=h;if(!V.hz.has(id))V.hz.set(id,{x:hx,y:hy,at:nw+ms,hit:false})}}if(!Array.isArray(s.wv))s.wv=[1,1];
  V.info=s;
+ if(Array.isArray(s.df)){V.df=s.df;V.tw=Array.isArray(s.tw)?s.tw:[];if(s.df[6])V.fortHit=performance.now();if(Array.isArray(s.tb))for(const b of s.tb)if(Array.isArray(b))V.tb.push({x:b[0],y:b[1],x2:b[2],y2:b[3],life:.16})}else{V.df=null;V.tw=[]}
  const seen=new Set();
  for(const[id,ti,x,y,hp,sh]of s.e){seen.add(id);let e=V.enemies.get(id);if(!e){e={id,t:ETK[ti],x,y,flash:0};V.enemies.set(id,e);puff(V,x,y,"rgba(255,255,255,.7)",6)}e.tx=x;e.ty=y;if(hp<e.hp)e.flash=.12;e.hp=hp;e.sh=sh}
  for(const[id,e]of V.enemies)if(!seen.has(id)){V.enemies.delete(id);puff(V,e.x,e.y,ET[e.t].col,16)}
@@ -1474,6 +1570,7 @@ function updViewer(V,dt){
  const step=(arr,hitEnemies)=>{for(const b of arr){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(solidT(tileAt(V.grid,b.x,b.y),V.gate,false)){b.life=0;puff(V,b.x,b.y,b.col||"#ddd",3)}if(hitEnemies&&b.life>0)for(const e of V.enemies.values())if(hyp(e.x-b.x,e.y-b.y)<ET[e.t].r+b.r){b.life=0;break}}};
  step(V.vb,true);V.vb=V.vb.filter(b=>b.life>0);
  for(const b of V.eproj){b.col=EP[b.k].c}step(V.eproj,false);V.eproj=V.eproj.filter(b=>b.life>0);
+ V.tb=(V.tb||[]).filter(b=>(b.life-=dt)>0);
  for(const f of V.fx){f.life-=dt;if(f.k==="p"){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.92;f.vy*=.92}else f.y+=f.vy*dt}V.fx=V.fx.filter(f=>f.life>0);
 }
 
@@ -1546,7 +1643,7 @@ function drawBg(V){
  // entrance archway
  if(L.entrance){const e=L.entrance,px=e.x*TS,py=e.y*TS;x.fillStyle="#1a120c";x.fillRect(px,py,TS,e.h*TS);x.fillStyle="#6b4423";for(let k=0;k<3;k++)x.fillRect(px+3+k*10,py,5,10);x.fillStyle="#3a3d44";x.fillRect(px,py,TS,5)}
  // props
- for(const p of L.props)drawProp(x,p,T);
+ for(const p of L.props)if(p.k!=="fort")drawProp(x,p,T);
  // warm light pools under torches
  for(const t of L.torches){const px=(t.x+.5)*TS,py=(t.y+1.2)*TS;const gr=x.createRadialGradient(px,py,4,px,py,TS*3.2);gr.addColorStop(0,"rgba(255,190,90,.28)");gr.addColorStop(1,"rgba(255,190,90,0)");x.fillStyle=gr;x.fillRect(px-TS*3.2,py-TS*3.2,TS*6.4,TS*6.4)}
  V.bg=c;
@@ -1647,6 +1744,7 @@ function drawWorld(ctx,V,cam,now){
    const ry=-t*360;ctx.fillStyle="rgba(0,0,0,.3)";ctx.beginPath();ctx.ellipse(0,4,14*(1-t*.6),6*(1-t*.6),0,0,7);ctx.fill();ctx.fillStyle="#3a3330";ctx.beginPath();ctx.arc(0,ry,13,0,7);ctx.fill();ctx.fillStyle="#ff6d00";ctx.beginPath();ctx.arc(-3,ry-3,5,0,7);ctx.fill();ctx.fillStyle="rgba(255,140,0,.35)";ctx.beginPath();ctx.ellipse(0,ry-26,7,22,0,0,7);ctx.fill()}
   else{const k=Math.min(1,-t*1700/600);ctx.fillStyle=`rgba(255,${120-80*k|0},0,${.8*(1-k)})`;ctx.beginPath();ctx.arc(0,0,20+40*k,0,7);ctx.fill();ctx.fillStyle=`rgba(255,220,120,${.9*(1-k)})`;ctx.beginPath();ctx.arc(0,0,10+16*k,0,7);ctx.fill()}
   ctx.restore()}
+ if(LL.fort)drawFort(ctx,V,LL,now);
  // coins
  for(const c of V.coins.values()){const b=Math.sin(now/200+c.ph)*2;ctx.fillStyle="#b8860b";ctx.beginPath();ctx.arc(c.x,c.y+b+1,8,0,7);ctx.fill();ctx.fillStyle="#ffd43b";ctx.beginPath();ctx.arc(c.x,c.y+b,7,0,7);ctx.fill();ctx.strokeStyle="#e0a800";ctx.lineWidth=2;ctx.beginPath();ctx.arc(c.x,c.y+b,4,0,7);ctx.stroke()}
  // enemies
@@ -1655,6 +1753,8 @@ function drawWorld(ctx,V,cam,now){
  const all=[...V.others.values()].map(p=>({...p,name:V.roster[p.n]?.[0]||"",skin:V.roster[p.n]?.[1]||"honu",role:V.roster[p.n]?.[2]}));
  if(V.me&&V.me.x!=null)all.push({role:P.role,...V.me,me:true});
  for(const p of all)drawPlayer(ctx,p,now);
+ if(V.tw&&V.tw.length)for(const t of V.tw)drawTower(ctx,V,t,now);
+ if(V.tb&&V.tb.length){ctx.lineCap="round";for(const b of V.tb){ctx.strokeStyle=WORLD==="space"?"rgba(76,201,240,.9)":WORLD==="volcano"?"rgba(255,170,40,.9)":"rgba(255,210,60,.95)";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(b.x,b.y-14);ctx.lineTo(b.x2,b.y2);ctx.stroke();ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(b.x2,b.y2,4,0,7);ctx.fill()}}
  // bullets
  for(const b of V.vb.concat(V.mb)){ctx.fillStyle=b.col;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,7);ctx.fill()}
  for(const b of V.eproj){const E=EP[b.k];ctx.fillStyle=E.c;ctx.beginPath();ctx.arc(b.x,b.y,E.r,0,7);ctx.fill();ctx.strokeStyle="rgba(0,0,0,.4)";ctx.lineWidth=2;ctx.stroke()}
@@ -1662,6 +1762,46 @@ function drawWorld(ctx,V,cam,now){
  ctx.textAlign="center";
  for(const f of V.fx){ctx.globalAlpha=Math.max(0,f.life*2);if(f.k==="p"){ctx.fillStyle=f.col;ctx.beginPath();ctx.arc(f.x,f.y,3,0,7);ctx.fill()}else{ctx.font="bold 16px Nunito,sans-serif";ctx.fillStyle=f.col;ctx.strokeStyle="#000";ctx.lineWidth=3;ctx.strokeText(f.txt,f.x,f.y);ctx.fillText(f.txt,f.x,f.y)}}
  ctx.globalAlpha=1;
+}
+
+function drawFort(ctx,V,L,now){
+ const F=L.fort,df=V.df,pct=df?df[0]/Math.max(1,df[1]):1,hit=now-(V.fortHit||0)<250,sp=WORLD==="space",vo=WORLD==="volcano";
+ // portals
+ for(const p of L.portals||[]){const pu=.5+.5*Math.sin(now/260+p.x);ctx.save();ctx.translate(p.x,p.y);const gr=ctx.createRadialGradient(0,0,4,0,0,54);gr.addColorStop(0,sp?"rgba(114,9,183,.75)":vo?"rgba(255,80,0,.7)":"rgba(90,40,20,.7)");gr.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=gr;ctx.beginPath();ctx.arc(0,0,54,0,7);ctx.fill();ctx.strokeStyle=sp?`rgba(247,37,133,${.5+.4*pu})`:vo?`rgba(255,190,0,${.5+.4*pu})`:`rgba(180,40,40,${.5+.4*pu})`;ctx.lineWidth=4;ctx.setLineDash([10,8]);ctx.lineDashOffset=-now/40;ctx.beginPath();ctx.ellipse(0,0,30,30,0,0,7);ctx.stroke();ctx.setLineDash([]);ctx.restore()}
+ ctx.save();if(hit)ctx.translate((Math.random()-.5)*4,(Math.random()-.5)*3);
+ const x=F.x,y=F.y,w=F.w,h=F.h,wall=sp?"#8a96a3":vo?"#5a4a42":"#9aa0a6",dark=sp?"#4a5568":vo?"#2b2523":"#6c7079",lite=sp?"#cfd9e3":vo?"#8a6a5a":"#c9ccd1";
+ ctx.fillStyle="rgba(0,0,0,.3)";ctx.beginPath();ctx.ellipse(x+w/2,y+h+6,w*.55,14,0,0,7);ctx.fill();
+ ctx.fillStyle=dark;ctx.fillRect(x-4,y+18,w+8,h-14);ctx.fillStyle=wall;ctx.fillRect(x,y+20,w,h-20);
+ ctx.strokeStyle="rgba(0,0,0,.18)";ctx.lineWidth=2;for(let r=0;r<6;r++){const yy=y+30+r*22;if(yy>y+h-4)break;ctx.beginPath();ctx.moveTo(x,yy);ctx.lineTo(x+w,yy);ctx.stroke();for(let c=(r%2)*20;c<w;c+=40){ctx.beginPath();ctx.moveTo(x+c,yy);ctx.lineTo(x+c,yy+22);ctx.stroke()}}
+ // battlements
+ ctx.fillStyle=lite;for(let k=0;k<6;k++)ctx.fillRect(x-4+k*((w+8-18)/5),y+4,18,18);ctx.fillRect(x-4,y+16,w+8,8);
+ // corner towers
+ for(const tx of[x-14,x+w-18]){ctx.fillStyle=dark;ctx.fillRect(tx,y-6,32,h+10);ctx.fillStyle=wall;ctx.fillRect(tx+3,y-3,26,h+4);ctx.fillStyle=sp?"#00b4d8":vo?"#ff6d00":"#b3202b";ctx.beginPath();ctx.moveTo(tx-2,y-4);ctx.lineTo(tx+16,y-30);ctx.lineTo(tx+34,y-4);ctx.fill()}
+ // gate
+ ctx.fillStyle="#3d2614";ctx.beginPath();ctx.moveTo(x+w/2-24,y+h);ctx.lineTo(x+w/2-24,y+h-36);ctx.quadraticCurveTo(x+w/2,y+h-62,x+w/2+24,y+h-36);ctx.lineTo(x+w/2+24,y+h);ctx.fill();ctx.fillStyle="#6b4423";for(let k=-18;k<=14;k+=10)ctx.fillRect(x+w/2+k,y+h-44,5,44);
+ // flag + Mr. M waving from the top
+ const fw=Math.sin(now/180)*4;ctx.fillStyle="#4a3020";ctx.fillRect(x+w/2+30,y-40,4,48);ctx.fillStyle="#ffd43b";ctx.beginPath();ctx.moveTo(x+w/2+34,y-40);ctx.quadraticCurveTo(x+w/2+50,y-36+fw,x+w/2+64,y-32);ctx.lineTo(x+w/2+34,y-22);ctx.fill();
+ if(mrmImg.complete){const b=Math.sin(now/300)*2;ctx.drawImage(mrmImg,x+w/2-30,y-42+b,52,52)}
+ // cracks as it gets hurt
+ ctx.strokeStyle="rgba(20,10,0,.7)";ctx.lineWidth=2.5;const cr=Math.floor((1-pct)*7);const seeds=[[.2,.5],[.75,.35],[.4,.8],[.85,.75],[.15,.25],[.6,.6],[.3,.4]];
+ for(let k=0;k<cr;k++){const[a,b]=seeds[k];let px=x+a*w,py=y+20+b*(h-20);ctx.beginPath();ctx.moveTo(px,py);for(let j=0;j<4;j++){px+=(tileHash(k,j)-.5)*26;py+=8+tileHash(j,k)*8;ctx.lineTo(px,py)}ctx.stroke()}
+ if(pct<.35){for(let k=0;k<3;k++){const t=(now/900+k/3)%1;ctx.fillStyle=`rgba(80,80,80,${.45*(1-t)})`;ctx.beginPath();ctx.arc(x+w*(.3+k*.2),y-10-t*60,10+t*16,0,7);ctx.fill()}}
+ if(hit){ctx.fillStyle="rgba(255,60,60,.25)";ctx.fillRect(x-14,y-30,w+28,h+40)}
+ ctx.restore();
+ // health bar
+ const bw=w+60,bx=x+w/2-bw/2,by=y-64;ctx.fillStyle="rgba(0,0,0,.6)";ctx.fillRect(bx-3,by-3,bw+6,16);ctx.fillStyle=pct>.5?"#2dc653":pct>.25?"#ffb703":"#e63946";ctx.fillRect(bx,by,bw*Math.max(0,pct),10);
+ ctx.font="bold 13px Nunito,sans-serif";ctx.textAlign="center";ctx.fillStyle="#fff";ctx.strokeStyle="#000";ctx.lineWidth=3;const lab=`FORT ${df?df[0]:"?"} / ${df?df[1]:"?"}`;ctx.strokeText(lab,x+w/2,by-6);ctx.fillText(lab,x+w/2,by-6);
+}
+function drawTower(ctx,V,t,now){
+ const[id,x,y,left,n]=t;let a=-Math.PI/2,bd=270;for(const e of V.enemies.values()){const d=hyp(e.x-x,e.y-y);if(d<bd){bd=d;a=Math.atan2(e.y-y,e.x-x)}}
+ const sp=WORLD==="space",vo=WORLD==="volcano",mine=n===V.myN;ctx.save();ctx.translate(x,y);
+ ctx.fillStyle="rgba(0,0,0,.25)";ctx.beginPath();ctx.ellipse(0,12,18,6,0,0,7);ctx.fill();
+ ctx.fillStyle=sp?"#4a5568":vo?"#3a3330":"#6b4423";ctx.beginPath();ctx.moveTo(-16,12);ctx.lineTo(-11,-6);ctx.lineTo(11,-6);ctx.lineTo(16,12);ctx.closePath();ctx.fill();
+ ctx.fillStyle=sp?"#8a96a3":vo?"#ff6d00":"#f4a300";ctx.beginPath();ctx.arc(0,-8,11,0,7);ctx.fill();ctx.strokeStyle="rgba(0,0,0,.35)";ctx.lineWidth=2;ctx.stroke();
+ ctx.save();ctx.translate(0,-8);ctx.rotate(a);ctx.fillStyle=sp?"#4cc9f0":"#3d2614";ctx.fillRect(4,-3.5,16,7);ctx.restore();
+ ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(0,-8,3.5,0,7);ctx.fill();
+ const pct=Math.max(0,Math.min(1,left/90));ctx.strokeStyle=mine?"#ffd43b":"rgba(255,255,255,.7)";ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,-8,15,-Math.PI/2,-Math.PI/2+pct*Math.PI*2);ctx.stroke();
+ ctx.restore();
 }
 function hpBar(ctx,x,y,w,pct,col){ctx.fillStyle="rgba(0,0,0,.5)";ctx.fillRect(x-w/2-1,y-1,w+2,7);ctx.fillStyle=col;ctx.fillRect(x-w/2,y,w*pct/100,5)}
 function drawEnemy(ctx,e,now,V){
@@ -1711,7 +1851,7 @@ function animOf(key,x,y,now){let a=ANIM.get(key);if(!a){a={x,y,t:now,sp:0,ph:0,v
  const vx=(x-a.x)/dt,vy=(y-a.y)/dt,sp=Math.hypot(vx,vy);a.sp+=(sp-a.sp)*Math.min(1,dt*12);a.vx+=(vx-a.vx)*Math.min(1,dt*12);a.vy+=(vy-a.vy)*Math.min(1,dt*12);if(Math.abs(a.vx)>15)a.face=a.vx<0?-1:1;
  if(a.sp>18){const before=Math.floor(a.ph/Math.PI);a.ph+=dt*Math.min(16,6+a.sp/18);a.stepped=Math.floor(a.ph/Math.PI)!==before}else{a.ph+= (Math.round(a.ph/Math.PI)*Math.PI-a.ph)*Math.min(1,dt*10);a.stepped=false}
  a.x=x;a.y=y;a.t=now;return a}
-function drawFeet(ctx,a,y0,scale){const walk=a.sp>18,s=Math.sin(a.ph),dx=a.sp>1?a.vx/a.sp:0,dy=a.sp>1?a.vy/a.sp:0;scale=scale||1;
+function drawFeet(ctx,a,y0,scale){return;const walk=a.sp>18,s=Math.sin(a.ph),dx=a.sp>1?a.vx/a.sp:0,dy=a.sp>1?a.vy/a.sp:0;scale=scale||1;
  for(const side of[-1,1]){const st=walk?s*side*9*scale:0;const fx=side*8*scale+dx*st,fy=y0+dy*st-(walk&&s*side>0?3*scale*Math.abs(s):0);ctx.fillStyle="#2b1d14";ctx.strokeStyle="#fff";ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(fx,fy,7*scale,4.6*scale,0,0,7);ctx.fill();ctx.stroke();ctx.fillStyle="rgba(255,255,255,.25)";ctx.beginPath();ctx.ellipse(fx-1.5*scale,fy-1.2*scale,2*scale,1.2*scale,0,0,7);ctx.fill()}}
 function drawPlayer(ctx,p,now){
  const down=p.me?p.down:p.dn;const Wp=WEAPONS[p.w|0]||WEAPONS[0],A=ARMOR[p.ar|0]||ARMOR[0];
@@ -1724,7 +1864,7 @@ function drawPlayer(ctx,p,now){
  if(p.me&&!down){ctx.save();ctx.rotate(a);ctx.setLineDash([4,8]);ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(46,0);ctx.lineTo(150,0);ctx.stroke();ctx.setLineDash([]);ctx.strokeStyle="rgba(255,255,255,.8)";ctx.beginPath();ctx.arc(160,0,7,0,7);ctx.moveTo(150,0);ctx.lineTo(170,0);ctx.moveTo(160,-10);ctx.lineTo(160,10);ctx.stroke();ctx.restore()}
  const an=animOf(p.me?"me":"p"+p.n,p.x,p.y,now);if(!down)drawFeet(ctx,an,15,1.05);
  if(an.stepped&&typeof V!=="undefined"&&V.fx&&Math.random()<.7)V.fx.push({k:"p",x:p.x+(Math.random()-.5)*10,y:p.y+14,vx:(Math.random()-.5)*30,vy:-10,life:.3,col:"rgba(210,200,180,.8)"});
- const im=charImg(p.skin,p.ar);if(im.complete){const walk=!down&&an.sp>18;const bob=walk?Math.abs(Math.sin(an.ph))*3.5:Math.sin(now/400)*.8;const tilt=walk?Math.max(-.12,Math.min(.12,an.vx/1500))+Math.sin(an.ph)*.05:0;ctx.save();ctx.translate(0,-bob);ctx.rotate(tilt);const sq=walk?1+Math.abs(Math.cos(an.ph))*.04:1;ctx.scale(an.face*(1/sq),sq);ctx.drawImage(im,-21,-26,42,42);ctx.restore()}
+ const im=charImg(p.skin,p.ar);if(im.complete){const walk=!down&&an.sp>18;const bob=walk?Math.abs(Math.sin(an.ph))*3.5:Math.sin(now/400)*.8;const tilt=walk?Math.max(-.12,Math.min(.12,an.vx/1500))+Math.sin(an.ph)*.1:0;ctx.save();ctx.translate(0,-bob);ctx.rotate(tilt);const sq=walk?1+Math.abs(Math.cos(an.ph))*.04:1;ctx.scale(an.face*(1/sq),sq);ctx.drawImage(im,-21,-26,42,42);ctx.restore()}
  const RO=ROLES[p.role];if(RO){ctx.fillStyle=RO.col;ctx.beginPath();ctx.arc(15,10,7,0,7);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=1.5;ctx.stroke();ctx.fillStyle="#fff";ctx.font="bold 10px Nunito,sans-serif";ctx.textAlign="center";ctx.fillText(RO.ch,15,13.5)}
  if(Math.sin(a)>=-.3)drawGun();
  ctx.restore();
@@ -1957,7 +2097,7 @@ function onHostMsg(m){
  switch(m.t){
   case"welcome":
    if((m.world||"castle")!==WORLD||V.world!==WORLD){setWorld(m.world||"castle");V.world=WORLD;V.room=-1;V.bg=null}
-   P.n=m.n;V.myN=m.n;P.words=(m.words||ALL).filter(w=>W[w]);if(!P.words.length)P.words=ALL;P.wait=m.wait==null?3:+m.wait;P.game=m.game==="race"?"race":"castle";if(P.game!=="race"){RC.on=false;document.body.classList.remove("racing")}P.mode=m.mode==="math"?"math":"vocab";P.stationsOn=m.stations!==false;V.stationsOn=P.stationsOn;P.topics=Array.isArray(m.topics)&&m.topics.length?m.topics:["mul","int","eq"];applyMode();
+   P.n=m.n;V.myN=m.n;P.words=(m.words||ALL).filter(w=>W[w]);if(!P.words.length)P.words=ALL;P.wait=m.wait==null?3:+m.wait;P.game=m.game==="race"?"race":m.game==="defend"?"defend":"castle";if(P.game!=="race"){RC.on=false;document.body.classList.remove("racing")}document.body.classList.toggle("defending",P.game==="defend");P.mode=m.mode==="math"?"math":"vocab";P.stationsOn=m.stations!==false;V.stationsOn=P.stationsOn;P.topics=Array.isArray(m.topics)&&m.topics.length?m.topics:["mul","int","eq"];applyMode();
    if(m.restore){const r=m.restore;Object.assign(P,{e:r.e|0,c:r.c|0,bl:r.bl|0,w:r.w|0,ar:r.ar|0});if(r.own&&Array.isArray(r.own.w))P.own={w:r.own.w.map(Number),a:(r.own.a||[0]).map(Number)};P.correct=m.correct|0;P.total=m.total|0}
    $("waitMe").innerHTML=skinSVG(P.skin)+`<span class="lil" style="font-size:26px">${esc(P.name)}</span>`;
    if(!P.playing)show("wait");break;
@@ -1980,15 +2120,25 @@ function onHostMsg(m){
   case"msg":if(m.kind==="bonus"){P.e+=m.energy;P.c+=m.coins;beep("win")}toast(m.text,5000);hud();break;
   case"gate":toast("The gate is open! 🔑");beep("win");break;
   case"open":toast("Room cleared! Head through the door on the right ➜",4000);beep("win");break;
-  case"wave":toast(`Wave ${m.w} of ${m.of} incoming!`);break;
+  case"wave":if(m.def){toast(m.w===m.of?`FINAL WAVE! Barnaby is coming himself!`:`⚔️ Wave ${m.w} of ${m.of}! Defend the fort!`,3500);beep("bad");shakeT=.3}else toast(`Wave ${m.w} of ${m.of} incoming!`);break;
+  case"dbreak":if(m.bonus){P.c+=m.bonus;addXP(10);hud()}if(m.first)overlay(`<h2>Defend the fort!</h2><p>${esc(ROOMS[DEF].desc)}</p><p>🏹 Press <b>B</b> (or tap <b>Build turret</b>) to build a turret where you stand for ${TOWER_COST} coins. Turrets shoot for 90 seconds.</p><p>The first wave comes in <b>${m.s} seconds</b>.</p>`,7000);else toast(`${m.bonus?`Wave cleared! +${m.bonus} coins. `:""}Wave ${m.w} comes in ${m.s} seconds. Build turrets and repair the fort!`,4500);beep("win");break;
+  case"dinfo":break;
+  case"rep":{const nw=performance.now();if(ME.x!=null)dmgNum(V,ME.x,ME.y-46,"🔧 +"+m.v,"#7ee081");if(nw-(P.repT||0)>6000){P.repT=nw;toast(`🔧 Your correct answer repaired the fort! +${m.v}`,2200)}}break;
+  case"bres":if(!m.ok){P.c+=TOWER_COST;hud();toast(m.why||"Can't build there.",2800);beep("bad")}else{toast("🏹 Turret built! It shoots for 90 seconds.",2000);beep("coin")}break;
   case"keysdone":toast(m.boss?"Barnaby's armor is CRACKED! Attack!":"All keys found!",4000);beep("win");break;
   case"roar":toast("ROOOAR! Barnaby called for backup!");shakeT=.5;break;
-  case"cleared":if(m.bonus&&!m.last){P.c+=m.bonus;addXP(20);hud()}if(!m.last){overlay(`<h2>Room cleared!</h2><p>Team bonus: <b>+${m.bonus||0} coins</b> each</p><p>Next: <b>${esc(ROOMS[m.room+1].name)}</b></p>`,2400)}else overlay(`<h2>Barnaby is down!</h2><p>Freeing Mr. Moustakas…</p>`,2400);beep("win");break;
+  case"cleared":if(m.bonus&&!m.last){P.c+=m.bonus;addXP(20);hud()}if(!m.last){overlay(`<h2>Room cleared!</h2><p>Team bonus: <b>+${m.bonus||0} coins</b> each</p><p>Next: <b>${esc(ROOMS[m.room+1].name)}</b></p>`,2400)}else overlay(m.def?`<h2>Barnaby is down!</h2><p>His army runs away. The fort is safe!</p>`:`<h2>Barnaby is down!</h2><p>Freeing Mr. Moustakas…</p>`,2400);beep("win");break;
   case"pause":P.paused=m.v;if(m.v)overlay(`<h2>Paused</h2><p>Eyes on your teacher.</p>`);else closeOverlay();break;
   case"over":P.playing=false;if(m.race){RC.on=false;document.body.classList.remove("racing");showRaceEnd(m.race,false);break}if(m.won)addXP(100);{addXP(20);const pr=PROG.get();pr.games=(pr.games||0)+1;PROG.set(pr);if(ACC.d)ACC.save(true)}showEnd(m.won,false);break;
   case"kicked":P.net=null;P.playing=false;show("home");toast("You were removed from the game.",5000);break;
  }
 }
+function buildTurret(){
+ if(P.game!=="defend"||!P.playing||ME.down||ME.x==null)return;
+ if(P.c<TOWER_COST){toast(`A turret costs ${TOWER_COST} coins. You have ${P.c}. Answer questions and grab coins!`,2600);beep("bad");return}
+ P.c-=TOWER_COST;hud();send({t:"build",x:Math.round(ME.x),y:Math.round(ME.y)});
+}
+$("buildBtn").addEventListener("click",e=>{e.preventDefault();buildTurret();$("cv").focus()});
 function enterRoom(i,force){
  if(V.room!==i||force)viewerRoom(V,i);
  const first=!P.playing;P.playing=true;
@@ -2004,6 +2154,7 @@ addEventListener("keydown",e=>{
  if(!P.playing||typing(e))return;
  if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault();
  keys.add(e.code);
+ if(e.code==="KeyB"&&P.game==="defend"&&!e.repeat)buildTurret();
  if(/^Digit[1-4]$/.test(e.code)&&!$("pane-q").classList.contains("hide")){const b=$("qOpts").children[+e.code.slice(5)-1];if(b)b.click()}
 });
 addEventListener("keyup",e=>keys.delete(e.code));
@@ -2130,6 +2281,7 @@ function hud(){
 }
 function objective(s){
  if(!s)return"";const R=ROOMS[s.r];
+ if(Array.isArray(s.df)){const[hp,mx,w,of,br,q]=s.df;const left=s.e.length+(q|0);return`🏰 Fort ${hp}/${mx} · Wave ${Math.max(1,br?w+1:w)}/${of} · `+(br?`Next wave in ${br}s · Build turrets (B)!`:`${left} enem${left===1?"y":"ies"} left`)}
  if(s.wp)return`TEAM DOWN! Answer questions to get back up: ${s.wp}s`;
  if(R.boss)return s.k<s.kn?`Crack Barnaby's armor with power ${(H?H.eng.mode:P.mode)==="math"?"problems":"sentences"}: ${s.k}/${s.kn}`:`Armor broken! Defeat Barnaby!`;
  if(s.o)return"Door open! Head right ➜";
@@ -2219,7 +2371,7 @@ function startSolo(){
  P.pid="solo";
  const sm=(document.querySelector("input[name=soloMode]:checked")||{}).value==="math"?"math":"vocab";
  const slv=($("soloLv")||{}).value||"basic";
- soloEngine=new Engine({game:(document.querySelector("input[name=soloGame]:checked")||{}).value==="race"?"race":"castle",time:0,world:(document.querySelector("input[name=soloWorld]:checked")||{}).value||"castle",words:ALL,mode:sm,topics:slv==="basic"?["mul","int","eq"]:[slv],mult:.6},(pid,m)=>setTimeout(()=>onHostMsg(m),0));
+ soloEngine=new Engine({game:(document.querySelector("input[name=soloGame]:checked")||{}).value||"castle",time:0,world:(document.querySelector("input[name=soloWorld]:checked")||{}).value||"castle",words:ALL,mode:sm,topics:slv==="basic"?["mul","int","eq"]:[slv],mult:.6},(pid,m)=>setTimeout(()=>onHostMsg(m),0));
  P.net={send:m=>setTimeout(()=>soloEngine&&soloEngine.handle("solo",m),0)};
  soloEngine.handle("solo",{t:"join",name:P.name,skin:P.skin,role:P.role,rank:PROG.rank(PROG.get().xp)});
  setTimeout(()=>soloEngine.start(),60);
@@ -2297,7 +2449,7 @@ function renderHost(){
  if(lastRoomUi!==e.room){lastRoomUi=e.room;$("hRoom").textContent=`${e.room+1}. ${R.name}`;$("hDesc").textContent=e.mode==="math"?R.desc.replace(/power sentences|sentence keys|sentences/g,"power problems"):R.desc;const mm=e.mode==="math";$("feedTitle").textContent=mm?"Power problem feed":"Sentence feed";$("feedHelp").classList.toggle("hide",mm);$("lbW").textContent=mm?"Power":"Writing"}
  $("hObj").textContent=objective(H.V.info);
  {const g=e.goalStep*(e.goalLvl+1);$("hGoalTxt").textContent=`Class goal: ${e.goalCount} / ${g} questions${e.goalLvl?` (${e.goalLvl} reached!)`:""} · reward +100 coins each`;$("hGoalFill").style.width=Math.min(100,100*(e.goalCount-e.goalStep*e.goalLvl)/e.goalStep)+"%"}
- $("hMap").innerHTML=ROOMS.map((s,i)=>`<div class="${i<e.room?"done":i===e.room?"now":""}">${i+1}. ${s.name}</div>`).join("");
+ $("hMap").innerHTML=e.game==="defend"?DWAVES.map((w,i)=>`<div class="${i<e.dw-1||(i===e.dw-1&&e.breakAt)?"done":i===e.dw-1?"now":""}">Wave ${i+1}${i===DWAVES.length-1?": Barnaby!":w.some(x=>x[0].endsWith("!"))?": big enemy":""}</div>`).join(""):ROOMS.slice(0,6).map((s,i)=>`<div class="${i<e.room?"done":i===e.room?"now":""}">${i+1}. ${s.name}</div>`).join("");
  const top=ps.slice().sort((a,b)=>b.dmg-a.dmg).slice(0,8);
  $("hLb").innerHTML=top.map(p=>`<tr><td>${skinSVG(p.skin)}</td><td>${esc(p.name)}</td><td>${p.kills}</td><td>${p.coinsEarned}</td><td>${p.correct}/${p.total}</td><td>${p.sents?(e.mode==="math"?Math.round(10*p.wpts/p.sents)+"%":(p.wpts/p.sents).toFixed(1)):"–"}</td></tr>`).join("");
  const f=e.feed;if(f.length){const html=f.slice(0,40).map(it=>{if(it.state==="math")return `<div class="fi"><div class="meta"><span>${esc(it.name)}</span><span class="score ${it.ok?"s-hi":"s-lo"}">${it.ok?"✔ correct":"✘ wrong"}</span></div><p>${esc(it.word)} &nbsp;→&nbsp; <b>${esc(it.text)}</b>${it.ok?"":` <span class="muted">(answer: ${esc(sgn(it.ans))})</span>`}</p></div>`;const cls=it.score>=8?"s-hi":it.score>=6?"s-mid":"s-lo";return `<div class="fi"><div class="meta"><span>${esc(it.name)} · <span style="color:var(--red)">${esc(it.word)}</span></span><span class="score ${cls}">${it.score}/10</span></div><p>${esc(it.text)}</p>${it.state?`<span class="muted" style="font-weight:800">${it.state==="star"?"⭐ Bonus given":"↺ Redo requested"}</span>`:`<div class="row" style="gap:6px"><button class="btn green small" data-rev="star" data-id="${it.id}">⭐ Bonus</button><button class="btn ghost small" data-rev="redo" data-id="${it.id}">Redo</button></div>`}</div>`}).join("");if($("hFeed").dataset.h!==html){$("hFeed").innerHTML=html;$("hFeed").dataset.h=html}}
@@ -2307,7 +2459,8 @@ function renderHost(){
 function showEnd(won,isHost){
  closeOverlay();window.onbeforeunload=null;P.playing=false;
  $("rImg").src=won?MEDIA.mrm:MEDIA.bear;
- $("rTitle").textContent=won?"Mr. Moustakas is FREE!":"Barnaby got away…";
+ const dfd=(isHost&&H?H.eng.game:P.game)==="defend";
+ $("rTitle").textContent=dfd?(won?"The fort held! Barnaby's army ran away!":"The fort fell… Barnaby took Mr. Moustakas!"):won?"Mr. Moustakas is FREE!":"Barnaby got away…";
  $("rSub").textContent=(isHost&&H&&H.eng.wipes?`Team knockouts: ${H.eng.wipes}. `:"")+(won?"Your team fought through every room of the castle, cracked Barnaby's armor and sent him tumbling, just like on the deck. Mr. Moustakas is free, honey jars and all. Mahalo, rescuers!":"Mr. Moustakas is still locked in the castle. Sharpen those vocabulary words and try again!");
  if(won)beep("win");
  if(isHost&&H){
@@ -2337,10 +2490,20 @@ $("copyRes").onclick=()=>{const ps=Object.values(H.eng.players);copyText(["Playe
 $("copySent").onclick=()=>{const ps=Object.values(H.eng.players);copyText([H.eng.mode==="math"?"Player\tProblem\tScore\tAnswer given":"Player\tWord\tScore\tSentence",...ps.flatMap(p=>p.list.map(l=>[p.name,l.word,l.score,l.text.replace(/\t|\n/g," ")].join("\t")))].join("\n"))};
 
 /* ================= RACE TO THE TOP ================= */
-const RW=640,RSH=1600,RNS=5;
-const RPH={g:2900,run:215,acc:2200,air:1500,jump:820,dj:730,maxFall:1000,w:22,h:28,wallJ:780,wallKick:235,spring:1250};
-const RNAMES={castle:["Garden Wall","Spike Battlements","Clockwork Tower","Crumbling Keep","Barnaby's Rooftop"],volcano:["Lava Foothills","Spiky Slopes","Steam Vents","Crumbling Crater","Fire Peak"],space:["Launch Pad","Laser Spikes","Gravity Lab","Asteroid Belt","Satellite Summit"]};
-const RPOOLS=[["steps","cross_spikes","spring","cross_conv","elevator","blink"],["steps_spike","cross_mace","spring","cross_saw","steps_ice","cross_fire","firebar"],["hmover","cross_mover","elevator","fan","cross_cannon","blink","cross_conv"],["steps_crumble","cross_bees","rocks","chimney","cross_spikes","steps_ice","fan"],["firebar","cross_cannon","chimney","cross_mace","blink","cross_fire","steps_crumble","cross_saw"]];
+const RW=640,RSH=1600,RNS=10;
+const RPH={g:2900,run:195,acc:2400,air:2600,jump:820,dj:730,maxFall:880,w:22,h:28,wallJ:780,wallKick:220,spring:1250,edge:4};
+const RNAMES={castle:["Garden Wall","Ivy Trellis","Spike Battlements","Banner Hall","Clockwork Tower","Gear Shaft","Crumbling Keep","Bat Belfry","Storm Ramparts","Barnaby's Rooftop"],volcano:["Lava Foothills","Ash Fields","Spiky Slopes","Obsidian Cliffs","Steam Vents","Geyser Gorge","Crumbling Crater","Magma Falls","Ember Ridge","Fire Peak"],space:["Launch Pad","Cargo Bay","Laser Spikes","Reactor Ring","Gravity Lab","Antenna Array","Asteroid Belt","Comet Trail","Solar Panels","Satellite Summit"]};
+const RPOOLS=[["steps","cross_spikes","spring","cross_conv","elevator","blink"],
+ ["steps_conv","spring","cross_spikes","hmover","steps","elevator"],
+ ["steps_spike","cross_mace","spring","cross_saw","steps_ice","cross_fire","firebar"],
+ ["switch_spikes_saw","elev2","steps_spike","cross_mace","blink","fan"],
+ ["hmover","cross_mover","elevator","fan","cross_cannon","blink","cross_conv"],
+ ["spring2","chimney","cross_cannon","steps_ice","switch_conv_fire","firebar"],
+ ["steps_crumble","cross_bees","rocks","chimney","cross_spikes","steps_ice","fan"],
+ ["switch_mace_bees","elev2","rocks","blink","steps_crumble","cross_saw"],
+ ["firebar","cross_cannon","chimney","cross_mace","blink","cross_fire","steps_crumble","spring2"],
+ ["switch_saw_cannon","chimney","elev2","firebar","switch_mace_fire","steps_crumble","rocks","fan"]];
+function RS(i){const L=RSTY[WORLD]||RSTY.castle;return L[Math.min(L.length-1,Math.floor(i*L.length/RNS))]}
 const RTHEME={castle:{sky1:"#8fd0f5",sky2:"#2b2d6b",wall:"#6d7380",wall2:"#565b66",plat:"#8b5a2b",plat2:"#6b4423",floor:"#7d8491",cr:"#c9a66b",sp:"#d9dde3",acc:"#ffd43b",fire:"#ff8800"},
  volcano:{sky1:"#ff7b00",sky2:"#2b0a0a",wall:"#3a3330",wall2:"#2b2523",plat:"#5a4a42",plat2:"#2b2523",floor:"#3d3634",cr:"#8a5a44",sp:"#ff6d00",acc:"#ff6d00",fire:"#ffbd00"},
  space:{sky1:"#1a1446",sky2:"#02010a",wall:"#3a4152",wall2:"#232838",plat:"#8a96a3",plat2:"#4a5568",floor:"#5c677d",cr:"#b8c0cc",sp:"#f72585",acc:"#4cc9f0",fire:"#f72585"}};
@@ -2414,9 +2577,12 @@ function genTower(seed){
     if(haz==="bees")for(let i=0;i<plats.length-1;i++){const q=plats[i];T.bees.push({x0:q.x+q.w/2+side*70,y:q.y-55,amp:R(40,70),spd:R(1.2,1.8),ph:R(0,6),vert:1})}
     return next(p,R(62,80),R(15,35),120,{},side)},
    rocks(c){let p=c;for(let i=0;i<3;i++){p=next(p,R(62,82),R(15,45),R(105,125));T.rocks.push({x:p.x+p.w/2,y0:p.y-260,y1:p.y,per:R(2.4,3.0),ph:R(0,3)})}return next(p,R(62,80),R(15,40),120)},
+   elev2(c){return M.elevator(M.elevator(c))},
+   spring2(c){const a=M.spring(c);return M.spring(a)},
+   switchback(c,h1,h2){const a=M.cross(c,h1);return M.cross(a,h2)},
    bees(c){let p=c;for(let i=0;i<3;i++){p=next(p,R(65,85),R(15,45),R(100,125));T.bees.push({x0:p.x+p.w/2,y:p.y-50,amp:R(70,130),spd:R(1,1.6),ph:R(0,6)})}return next(p,R(62,80),R(15,40),120)}
   };
-  const run=k=>k==="steps"?M.steps(cur,""):k==="steps_conv"?M.steps(cur,"conv"):k==="steps_ice"?M.steps(cur,"ice"):k==="steps_spike"?M.steps(cur,"spike"):k==="steps_crumble"?M.steps(cur,"crumble"):k.startsWith("cross_")?M.cross(cur,k.slice(6)):M[k](cur);
+  const run=k=>k.startsWith("switch_")?M.switchback(cur,...k.slice(7).split("_")):k==="steps"?M.steps(cur,""):k==="steps_conv"?M.steps(cur,"conv"):k==="steps_ice"?M.steps(cur,"ice"):k==="steps_spike"?M.steps(cur,"spike"):k==="steps_crumble"?M.steps(cur,"crumble"):k.startsWith("cross_")?M.cross(cur,k.slice(6)):M[k](cur);
   const pool=RPOOLS[s].slice();for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
   let k=0;
   while(room(cur.y)>420){const nc=run(pool[k%pool.length]);k++;
@@ -2455,7 +2621,7 @@ function platY(p,t){return p.kind==="elev"?p.y+Math.sin(t*p.spd+p.ph)*p.amp:p.y}
 function blinkOn(p,t){if(p.kind!=="blink")return true;return((t+p.ph)%p.per)<p.on}
 function raceSolid(x,y0,y1,t){
  const T=RC.T;let best=null;
- const test=(px,pw,py,obj,tol)=>{if(x+RPH.w/2>px&&x-RPH.w/2<px+pw&&y0<=py+(tol||.01)&&y1>=py&&(best===null||py<best.y))best={y:py,obj}};
+ const test=(px,pw,py,obj,tol)=>{if(x+RPH.w/2+RPH.edge>px&&x-RPH.w/2-RPH.edge<px+pw&&y0<=py+(tol||.01)&&y1>=py&&(best===null||py<best.y))best={y:py,obj}};
  for(const p of T.plats){if(p.kind==="crumble"&&RP.crumb[p.id]&&RP.crumb[p.id].gone)continue;if(!blinkOn(p,t))continue;test(platX(p,t),p.w,platY(p,t),p,p.kind==="elev"?12:0)}
  for(const f of T.floors)for(const[a,b]of f.segs)test(a,b-a,f.y,{floor:1});
  for(const h of T.hatches)test(h.x,h.w,h.y,{hatch:h});
@@ -2474,7 +2640,7 @@ function raceStep(dt,now){
  if(P.role==="medic"){RP.regen=(RP.regen||0)+dt;if(RP.regen>=15){RP.regen=0;P.e++;RC.parts.push({x:RP.x,y:RP.y-50,vx:0,vy:-40,t:.9,c:"#2dc653",txt:"+1 ⚡"})}}
  const frz=performance.now()<(P.frozenUntil||0);let mx=0;if(!frz){if(keys.has("KeyA")||keys.has("ArrowLeft"))mx--;if(keys.has("KeyD")||keys.has("ArrowRight"))mx++;mx+=joy.x;mx=Math.max(-1,Math.min(1,mx))}
  const jh=!frz&&(keys.has("Space")||keys.has("KeyW")||keys.has("ArrowUp")||keys.has("KeyK")||RC.tj);
- if(jh&&!RP.jh)RP.buf=.13;RP.jh=jh;RP.buf-=dt;
+ if(jh&&!RP.jh)RP.buf=.18;RP.jh=jh;RP.buf-=dt;
  const g0=RP.ground;
  // ride platforms
  if(g0&&g0.kind==="move"){RP.x+=platX(g0,t)-platX(g0,t-dt)}
@@ -2483,8 +2649,8 @@ function raceStep(dt,now){
  const ice=g0&&g0.kind==="ice";
  const acc=g0?(ice?700:RPH.acc):RPH.air;const target=mx*RPH.run*(P.role==="scout"?1.1:1);
  if(Math.abs(mx)>.1){RP.vx+=Math.sign(target-RP.vx)*Math.min(Math.abs(target-RP.vx),acc*dt);RP.face=Math.sign(mx)}
- else RP.vx*=g0?(ice?Math.max(0,1-dt*1.2):Math.max(0,1-dt*14)):Math.max(0,1-dt*2);
- if(g0)RP.coy=.1;else RP.coy-=dt;
+ else RP.vx*=g0?(ice?Math.max(0,1-dt*1.2):Math.max(0,1-dt*16)):Math.max(0,1-dt*7);
+ if(g0)RP.coy=.15;else RP.coy-=dt;
  // wall contact
  RP.wall=0;for(const w of T.walls){if(!w.grip)continue;if(RP.y>w.y+6&&RP.y-RPH.h<w.y+w.h){if(Math.abs((RP.x-RPH.w/2)-(w.x+w.w))<3)RP.wall=-1;if(Math.abs((RP.x+RPH.w/2)-w.x)<3)RP.wall=1}}
  if(RP.buf>0){
@@ -2568,10 +2734,10 @@ const RSTY={
   {n:"lab",sky:["#e9f5f9","#b8dbe6"],wall:"#d5e3ea",brick:"#c3d3dc",top:"#2a9d8f",body:"#7a96a3",deco:"lab"},
   {n:"astro",sky:["#100a2e","#02010a"],wall:null,brick:null,top:"#6c757d",body:"#3d3f45",deco:"asteroids"},
   {n:"sat",sky:["#02010a","#000"],wall:null,brick:null,top:"#ffd166",body:"#495057",deco:"earth"}]};
-function rsty(y){const s=Math.min(RNS-1,raceStage(y));return(RSTY[WORLD]||RSTY.castle)[s]}
+function rsty(y){const s=Math.min(RNS-1,raceStage(y));return RS(s)}
 function shadeC(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;r=Math.max(0,Math.min(255,r*f));g=Math.max(0,Math.min(255,g*f));b=Math.max(0,Math.min(255,b*f));return`rgb(${r|0},${g|0},${b|0})`}
 function drawRaceBg(ctx,T,st,y0,y1,t,now){ // in world coords
- const sty=(RSTY[WORLD]||RSTY.castle)[st.i],top=st.y1,bot=st.y0,a=Math.max(y0,top-40),b=Math.min(y1,bot+40);if(a>=b)return;
+ const sty=RS(st.i),top=st.y1,bot=st.y0,a=Math.max(y0,top-40),b=Math.min(y1,bot+40);if(a>=b)return;
  const g=ctx.createLinearGradient(0,top,0,bot);g.addColorStop(0,sty.sky[1]);g.addColorStop(1,sty.sky[0]);ctx.fillStyle=g;ctx.fillRect(-400,a,RW+800,b-a);
  const px=.55; // parallax factor
  if(sty.wall){ctx.fillStyle=sty.wall;ctx.fillRect(0,a,RW,b-a);ctx.fillStyle=sty.brick;
@@ -2635,7 +2801,7 @@ function drawRace(ctx,now){
  ctx.setTransform(s*dpr,0,0,s*dpr,ox*dpr,(H_/2-cy*s)*dpr);
  const vy0=cy-H_/2/s-60,vy1=cy+H_/2/s+60;const vis=y=>y>vy0&&y<vy1;
  T.stages.forEach((st,i)=>drawRaceBg(ctx,T,{...st,i},vy0,vy1,t,now));
- if(vy0<T.stages[RNS-1].y1){const sty=(RSTY[WORLD]||RSTY.castle)[RNS-1];ctx.fillStyle=sty.sky[1];ctx.fillRect(-400,vy0,RW+800,T.stages[RNS-1].y1-vy0)}
+ if(vy0<T.stages[RNS-1].y1){const sty=RS(RNS-1);ctx.fillStyle=sty.sky[1];ctx.fillRect(-400,vy0,RW+800,T.stages[RNS-1].y1-vy0)}
  // outer tower walls
  const wc=th.wall;ctx.fillStyle=wc;ctx.fillRect(-400,vy0,400,vy1-vy0);ctx.fillRect(RW,vy0,400,vy1-vy0);
  ctx.fillStyle=th.wall2;for(let y=Math.floor(vy0/32)*32;y<vy1;y+=32){for(const x0 of[-400,RW]){ctx.fillRect(x0,y,400,2);for(let x=x0+((y/32)%2?16:0);x<x0+400;x+=48)ctx.fillRect(x,y,2,32)}}
@@ -2684,7 +2850,7 @@ function drawRace(ctx,now){
  if(RP.dead<=0&&!(RP.inv>0&&Math.floor(now/80)%2)){const im=charImg(P.skin,0);ctx.save();ctx.translate(RP.x,RP.y);
   ctx.fillStyle="rgba(0,0,0,.25)";if(RP.ground){ctx.beginPath();ctx.ellipse(0,1,13,3.5,0,0,7);ctx.fill()}
   const run=RP.ground&&Math.abs(RP.vx)>30;const land=Math.max(0,(RP.landT||0)-now)/120;let sx=1,sy=1;if(land>0){sx=1+.25*land;sy=1-.25*land}else if(!RP.ground){sy=RP.vy<0?1.1:.95;sx=2-sy}
-  const ran=animOf('race-me',RP.x,0,now);ran.vy=0;if(RP.ground)drawFeet(ctx,{...ran,sp:Math.abs(RP.vx)>30?ran.sp:0,vy:0},-1,1);else{ctx.fillStyle='#3d2b1f';ctx.beginPath();ctx.ellipse(-7,-2,5.5,3.6,-.3,0,7);ctx.ellipse(7,-4,5.5,3.6,.3,0,7);ctx.fill()}
+  const ran=animOf('race-me',RP.x,0,now);ran.vy=0;if(RP.ground)drawFeet(ctx,{...ran,sp:Math.abs(RP.vx)>30?ran.sp:0,vy:0},-1,1);
   const bob=run?Math.abs(Math.sin(ran.ph))*3.5:0;ctx.translate(0,-bob);if(RP.spinT&&now<RP.spinT){ctx.translate(0,-19);ctx.rotate((1-(RP.spinT-now)/350)*Math.PI*2*RP.face);ctx.translate(0,19)}
   if(run){ctx.rotate(RP.face*.08)}ctx.scale(RP.face<0?-sx:sx,sy);if(im.complete)ctx.drawImage(im,-19,-38,38,38);ctx.restore();
   ctx.fillStyle="#fff";ctx.strokeStyle="#000";ctx.lineWidth=3;ctx.font="bold 13px Nunito,sans-serif";ctx.strokeText(P.name,RP.x,RP.y-44);ctx.fillText(P.name,RP.x,RP.y-44);
