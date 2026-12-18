@@ -107,8 +107,8 @@ label{font-weight:800;display:block;margin:12px 0 6px}
       <label>Which world?</label><div class="seg"><label><input type="radio" name="soloWorld" value="castle" checked> 🏰 Castle</label><label><input type="radio" name="soloWorld" value="volcano"> 🌋 Volcano Island</label><label><input type="radio" name="soloWorld" value="space"> 🚀 Space Station</label></div></div>
       <div class="acct" id="acctOut">
         <b>Student account</b> <span class="muted">— sign in to save your points and buy skins</span>
-        <div class="row" style="gap:8px;margin-top:6px"><input id="aCls" placeholder="Class code" maxlength="6" autocomplete="off" style="flex:1.3;min-width:110px;text-transform:uppercase"><input id="aId" placeholder="Student ID" maxlength="12" autocomplete="off" style="flex:2;min-width:120px"><input id="aPin" placeholder="4-digit PIN" inputmode="numeric" maxlength="4" type="password" autocomplete="off" style="flex:1;min-width:100px"></div>
-        <div class="row" style="gap:8px;margin-top:8px"><button class="btn small" type="button" id="acctSignIn">Sign in</button><button class="btn ghost small" type="button" id="acctCreate">Create account</button><span class="muted" style="font-size:13px">New? Type your name below, then Create account. Pick a PIN you'll remember. Your teacher can see it if you forget.</span></div>
+        <div class="row" style="gap:8px;margin-top:6px"><input id="aCls" placeholder="Class code (1st time only)" maxlength="6" autocomplete="off" style="flex:1.3;min-width:110px;text-transform:uppercase"><input id="aId" placeholder="Student ID" maxlength="12" autocomplete="off" style="flex:2;min-width:120px"><input id="aPin" placeholder="4-digit PIN" inputmode="numeric" maxlength="4" type="password" autocomplete="off" style="flex:1;min-width:100px"></div>
+        <div class="row" style="gap:8px;margin-top:8px"><button class="btn small" type="button" id="acctSignIn">Sign in</button><button class="btn ghost small" type="button" id="acctCreate">Create account</button><span class="muted" style="font-size:13px">Signing in again? Just your student ID and PIN. New? Type your class code and name, then Create account.</span></div>
         <div id="acctMsg" style="color:#c1121f;font-weight:800;margin-top:6px"></div>
       </div>
       <div class="acct in hide" id="acctIn">Signed in as <b id="acctName"></b> · <b>⭐ <span id="acctPts">0</span> points</b> <button class="btn ghost small" type="button" id="acctOutBtn">Sign out</button></div>
@@ -1229,6 +1229,10 @@ function moveC(o,dx,dy,r,g,gate,door){if(!blocked(g,o.x+dx,o.y,r,gate,door))o.x+
 function spikesUp(t){return(t/1000)%3.2<1.4}
 
 /* ================= HOST ENGINE ================= */
+// Background-tab-safe timers: browsers slow down setInterval in hidden tabs, which froze minions for students
+const WT={w:null,n:0,cb:new Map(),ok:true};
+function wInterval(fn,ms){if(WT.ok){try{if(!WT.w){const src="const t={};onmessage=e=>{const d=e.data;if(d.c==='s')t[d.id]=setInterval(()=>postMessage(d.id),d.ms);else{clearInterval(t[d.id]);delete t[d.id]}}";WT.w=new Worker(URL.createObjectURL(new Blob([src],{type:"text/javascript"})));WT.w.onmessage=e=>{const f=WT.cb.get(e.data);if(f)f()};WT.w.onerror=()=>{WT.ok=false}}const id=++WT.n;WT.cb.set(id,fn);WT.w.postMessage({c:"s",id,ms});return"w"+id}catch(e){WT.ok=false}}return setInterval(fn,ms)}
+function wClear(h){if(typeof h==="string"&&h[0]==="w"){const id=+h.slice(1);WT.cb.delete(id);try{WT.w&&WT.w.postMessage({c:"c",id})}catch(e){}}else clearInterval(h)}
 class Engine{
  constructor(opt,out){this.wait=opt.wait==null?3:Math.max(0,Math.min(10,+opt.wait||0));this.game=opt.game==="race"?"race":"castle";this.timeLimit=opt.time|0;this.seed=(Math.random()*1e9)|0;this.places=0;this.world=WORLDS[opt.world]?opt.world:"castle";setWorld(this.world);this.hz=[];this.hzId=1;this.erT=4;this.words=opt.words;this.mode=opt.mode||"vocab";this.topics=opt.topics||[];this.stations=opt.stations!==false&&opt.game!=="race";this.mult=opt.mult;this.goalCount=0;this.goalLvl=0;this.goalStep=20;this.freezeUntil=0;this.out=out;this.players={};this.nextN=1;this.banned=new Set();this.phase="lobby";this.paused=false;this.feed=[];this.enemies=[];this.coins=[];this.epBuf=[];this.shBuf=[];this.eid=1;this.cid=1;this.room=-1;this.onChange=()=>{};this.onSnap=()=>{};this.result=null}
  send(pid,m){this.out(pid,m)}
@@ -1291,10 +1295,10 @@ class Engine{
   if(m.f&&p.finT==null){p.finT=this.raceT();p.place=++this.places;p.ht=1000;p.stg=RNS;this.all({t:"rfin",n:p.n,name:p.name,place:p.place});this.onChange();if(Object.values(this.players).filter(q=>q.on).every(q=>q.finT!=null))setTimeout(()=>this.finish(true),2500)}}
  raceRank(){return Object.values(this.players).slice().sort((a,b)=>(a.finT!=null)!==(b.finT!=null)?(a.finT!=null?-1:1):a.finT!=null?a.finT-b.finT:(b.ht|0)-(a.ht|0))}
  start(){if(this.game==="race"){this.phase="play";this.t0=performance.now();this.pausedAt=0;this.places=0;for(const p of Object.values(this.players)){p.finT=null;p.ht=0;p.stg=0}
-   this.all({t:"rstart",seed:this.seed,time:this.timeLimit,world:this.world});clearInterval(this.simT);clearInterval(this.bcT);
-   this.simT=setInterval(()=>{if(this.timeLimit&&!this.paused&&this.raceLeft()<=0)this.finish(true)},250);
-   this.bcT=setInterval(()=>{if(this.phase!=="play")return;this.all({t:"rw",tl:this.raceLeft(),ps:this.paused?1:0,p:Object.values(this.players).filter(p=>p.on&&p.rx!=null).map(p=>[p.n,Math.round(p.rx),Math.round(p.ry),p.stg|0,p.ht|0,p.finT!=null?p.place:0])})},this.bcast?250:150);this.onChange();return}
-  this.goalStep=Math.max(15,Math.round(20*this.count()*this.mult));this.phase="play";this.setRoom(0);clearInterval(this.simT);clearInterval(this.bcT);let last=performance.now();this.simT=setInterval(()=>{const now=performance.now();this.sim(Math.min(.1,(now-last)/1000),now);last=now},33);this.bcT=setInterval(()=>this.broadcast(),this.bcast?200:100)}
+   this.all({t:"rstart",seed:this.seed,time:this.timeLimit,world:this.world});wClear(this.simT);wClear(this.bcT);
+   this.simT=wInterval(()=>{if(this.timeLimit&&!this.paused&&this.raceLeft()<=0)this.finish(true)},250);
+   this.bcT=wInterval(()=>{if(this.phase!=="play")return;this.all({t:"rw",tl:this.raceLeft(),ps:this.paused?1:0,p:Object.values(this.players).filter(p=>p.on&&p.rx!=null).map(p=>[p.n,Math.round(p.rx),Math.round(p.ry),p.stg|0,p.ht|0,p.finT!=null?p.place:0])})},this.bcast?250:150);this.onChange();return}
+  this.goalStep=Math.max(15,Math.round(20*this.count()*this.mult));this.phase="play";this.setRoom(0);wClear(this.simT);wClear(this.bcT);let last=performance.now();this.simT=wInterval(()=>{const now=performance.now();this.sim(Math.min(.1,(now-last)/1000),now);last=now},33);this.bcT=wInterval(()=>this.broadcast(),this.bcast?200:100)}
  setRoom(i){
   const R=ROOMS[i];this.room=i;this.grid=buildGrid(i);this.gateOpen=!R.gate;this.open=false;this.flowT=0;this.flow=null;this.postI=0;this.enemies=[];this.coins=[];this.epBuf=[];
   this.wave=-1;this.nextWave=performance.now()+1800;this.keys=0;this.t0=performance.now();this.phase="play";
@@ -1425,7 +1429,7 @@ class Engine{
   this.onChange();
  }
  pause(v){if(this.game==="race"){if(v&&!this.pausedAt)this.pausedAt=performance.now();if(!v&&this.pausedAt){this.t0+=performance.now()-this.pausedAt;this.pausedAt=0}}this.paused=v;this.all({t:"pause",v});this.onChange()}
- finish(won){if(this.phase==="over")return;this.phase="over";clearInterval(this.simT);clearInterval(this.bcT);this.result=won;
+ finish(won){if(this.phase==="over")return;this.phase="over";wClear(this.simT);wClear(this.bcT);this.result=won;
   if(this.game==="race"){this.rank=this.raceRank().map((p,i)=>({n:p.n,name:p.name,skin:p.skin,place:i+1,fin:p.finT!=null?Math.round(p.finT):null,stg:p.stg|0,ht:p.ht|0}));this.all({t:"over",won:true,race:this.rank.slice(0,60)})}
   else this.all({t:"over",won});this.onChange()}
  addTime(s){if(!this.timeLimit)return;this.timeLimit=Math.max(30,this.timeLimit+s);this.onChange()}
@@ -1446,6 +1450,7 @@ function viewerRoom(V,i){V.room=i;V.grid=buildGrid(i);V.gate=!ROOMS[i].gate;V.op
 function puff(V,x,y,col,n=10){for(let k=0;k<n;k++){const a=Math.random()*6.28,s=40+Math.random()*90;V.fx.push({k:"p",x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.5,col})}}
 function dmgNum(V,x,y,txt,col){V.fx.push({k:"t",x,y,vy:-40,life:.8,txt,col})}
 function applySnap(V,s){
+ V.lastSnap=performance.now();
  if(s.r!==V.room)viewerRoom(V,s.r);
  const g=!!s.g,o=!!s.o;if(g!==V.gate||o!==V.open){V.gate=g;V.open=o;V.bg=null}
  for(const key of["p","e","c","ep","sh","hz"])if(!Array.isArray(s[key]))s[key]=s[key]?Object.values(s[key]):[];
@@ -1701,6 +1706,13 @@ function drawAltEnemy(ctx,e,kind,r,now,V,x,y){
 }
 function eyes(ctx,x1,y1,x2,y2,r){ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(x1,y1,r+1.5,0,7);ctx.arc(x2,y2,r+1.5,0,7);ctx.fill();ctx.fillStyle="#111";ctx.beginPath();ctx.arc(x1+.5,y1+.5,r*.6,0,7);ctx.arc(x2+.5,y2+.5,r*.6,0,7);ctx.fill()}
 function nearestP(V,x,y){let b=null,bd=1e9;const ps=[...V.others.values()];if(V.me&&V.me.x!=null)ps.push(V.me);for(const p of ps){if(p.dn||p.down)continue;const d=hyp(p.x-x,p.y-y);if(d<bd){bd=d;b=p}}return b}
+const ANIM=new Map();
+function animOf(key,x,y,now){let a=ANIM.get(key);if(!a){a={x,y,t:now,sp:0,ph:0,vx:0,vy:0,face:1,steps:0};ANIM.set(key,a)}const dt=Math.max(.001,(now-a.t)/1000);if(dt>.5){a.x=x;a.y=y;a.t=now;return a}
+ const vx=(x-a.x)/dt,vy=(y-a.y)/dt,sp=Math.hypot(vx,vy);a.sp+=(sp-a.sp)*Math.min(1,dt*12);a.vx+=(vx-a.vx)*Math.min(1,dt*12);a.vy+=(vy-a.vy)*Math.min(1,dt*12);if(Math.abs(a.vx)>15)a.face=a.vx<0?-1:1;
+ if(a.sp>18){const before=Math.floor(a.ph/Math.PI);a.ph+=dt*Math.min(16,6+a.sp/18);a.stepped=Math.floor(a.ph/Math.PI)!==before}else{a.ph+= (Math.round(a.ph/Math.PI)*Math.PI-a.ph)*Math.min(1,dt*10);a.stepped=false}
+ a.x=x;a.y=y;a.t=now;return a}
+function drawFeet(ctx,a,y0,scale){const walk=a.sp>18,s=Math.sin(a.ph),dx=a.sp>1?a.vx/a.sp:0,dy=a.sp>1?a.vy/a.sp:0;scale=scale||1;
+ for(const side of[-1,1]){const st=walk?s*side*9*scale:0;const fx=side*8*scale+dx*st,fy=y0+dy*st-(walk&&s*side>0?3*scale*Math.abs(s):0);ctx.fillStyle="#2b1d14";ctx.strokeStyle="#fff";ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(fx,fy,7*scale,4.6*scale,0,0,7);ctx.fill();ctx.stroke();ctx.fillStyle="rgba(255,255,255,.25)";ctx.beginPath();ctx.ellipse(fx-1.5*scale,fy-1.2*scale,2*scale,1.2*scale,0,0,7);ctx.fill()}}
 function drawPlayer(ctx,p,now){
  const down=p.me?p.down:p.dn;const Wp=WEAPONS[p.w|0]||WEAPONS[0],A=ARMOR[p.ar|0]||ARMOR[0];
  ctx.save();ctx.translate(p.x,p.y);if(down)ctx.globalAlpha=.5;
@@ -1710,7 +1722,9 @@ function drawPlayer(ctx,p,now){
  const drawGun=()=>{if(down||!wim.complete)return;ctx.save();ctx.translate(0,2);ctx.rotate(a);if(left)ctx.scale(1,-1);ctx.drawImage(wim,4,-8,40,15);ctx.restore()};
  if(Math.sin(a)<-.3)drawGun();
  if(p.me&&!down){ctx.save();ctx.rotate(a);ctx.setLineDash([4,8]);ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(46,0);ctx.lineTo(150,0);ctx.stroke();ctx.setLineDash([]);ctx.strokeStyle="rgba(255,255,255,.8)";ctx.beginPath();ctx.arc(160,0,7,0,7);ctx.moveTo(150,0);ctx.lineTo(170,0);ctx.moveTo(160,-10);ctx.lineTo(160,10);ctx.stroke();ctx.restore()}
- const im=charImg(p.skin,p.ar);if(im.complete)ctx.drawImage(im,-21,-26,42,42);
+ const an=animOf(p.me?"me":"p"+p.n,p.x,p.y,now);if(!down)drawFeet(ctx,an,15,1.05);
+ if(an.stepped&&typeof V!=="undefined"&&V.fx&&Math.random()<.7)V.fx.push({k:"p",x:p.x+(Math.random()-.5)*10,y:p.y+14,vx:(Math.random()-.5)*30,vy:-10,life:.3,col:"rgba(210,200,180,.8)"});
+ const im=charImg(p.skin,p.ar);if(im.complete){const walk=!down&&an.sp>18;const bob=walk?Math.abs(Math.sin(an.ph))*3.5:Math.sin(now/400)*.8;const tilt=walk?Math.max(-.12,Math.min(.12,an.vx/1500))+Math.sin(an.ph)*.05:0;ctx.save();ctx.translate(0,-bob);ctx.rotate(tilt);const sq=walk?1+Math.abs(Math.cos(an.ph))*.04:1;ctx.scale(an.face*(1/sq),sq);ctx.drawImage(im,-21,-26,42,42);ctx.restore()}
  const RO=ROLES[p.role];if(RO){ctx.fillStyle=RO.col;ctx.beginPath();ctx.arc(15,10,7,0,7);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=1.5;ctx.stroke();ctx.fillStyle="#fff";ctx.font="bold 10px Nunito,sans-serif";ctx.textAlign="center";ctx.fillText(RO.ch,15,13.5)}
  if(Math.sin(a)>=-.3)drawGun();
  ctx.restore();
@@ -1803,14 +1817,19 @@ const CODE_CH="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const ACC={key:null,d:null,saveT:null,cls:null,
  async hash(cls,id,pin){const t=new TextEncoder().encode("rmm-v2|"+cls.toUpperCase()+"|"+id.trim().toLowerCase()+"|"+pin);const h=await crypto.subtle.digest("SHA-256",t);return[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,"0")).join("").slice(0,40)},
  ref(k){return fdb().ref("acct/"+(k||this.key))},
+ async idxKey(id,pin){const t=new TextEncoder().encode("rmm-idx|"+id.trim().toLowerCase()+"|"+pin);const h=await crypto.subtle.digest("SHA-256",t);return[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,"0")).join("").slice(0,40)},
+ async saveIdx(cls,id,pin){try{await fdb().ref("acct/"+await this.idxKey(id,pin)).set({name:"_idx",pts:0,xp:0,cls:cls.toUpperCase()})}catch(e){}},
  async open(cls,id,pin,create,name){
   cls=(cls||"").trim().toUpperCase();id=(id||"").trim();
-  if(!/^[A-Z0-9]{6}$/.test(cls))throw"Type the 6-letter class code from your teacher.";
   if(!/^[A-Za-z0-9]{3,12}$/.test(id))throw"Student ID should be 3–12 letters or numbers.";
   if(!/^\d{4}$/.test(pin))throw"PIN must be exactly 4 numbers.";
+  if(cls&&!/^[A-Z0-9]{6}$/.test(cls))throw"The class code has 6 letters and numbers. Check it with your teacher.";
   if(!(window.crypto&&crypto.subtle))throw"This browser can't sign in here. Use the class link.";
   if(!await loadFirebase())throw"Can't reach the account server. Play as a guest for now.";
   const T8=p=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r("timeout"),9000))]);
+  if(!cls){if(create)throw"To make a new account, type your class code too (you only need it the first time).";
+   const ix=(await T8(fdb().ref("acct/"+await this.idxKey(id,pin)).once("value")).catch(()=>{throw"The account server isn't answering. Check your Wi-Fi."})).val();
+   if(!ix||!ix.cls)throw"We couldn't find that student ID and PIN. The first time you sign in, also type your class code.";cls=ix.cls}
   const pub=(await T8(fdb().ref("pub/"+cls).once("value")).catch(()=>{throw"The account server isn't answering. Check your Wi-Fi."})).val();
   if(!pub)throw"No class with that code. Check the code with your teacher.";
   const key=await this.hash(cls,id,pin);
@@ -1820,6 +1839,7 @@ const ACC={key:null,d:null,saveT:null,cls:null,
    if(!name)throw"Type your name first (first name + last initial).";
    try{await T8(fdb().ref(`classes/${cls}/roster/${id.toLowerCase()}`).set({id,name:name.slice(0,18),pin,key,made:Date.now()}))}catch(e){throw"That student ID already has an account in this class. Ask your teacher for your PIN."}
    d={name:name.slice(0,18),pts:0,xp:0,games:0,owned:{},skin:"honu",cls,sid:id.toLowerCase(),made:Date.now()};await T8(this.ref(key).set(d));made=true}
+  this.saveIdx(cls,id,pin);store.set('bbr-sid',id);
   this.key=key;this.cls=cls;this._base={pts:d.pts|0,xp:d.xp|0};d.owned=d.owned||{};d.pts=d.pts|0;d.xp=d.xp|0;d.games=d.games|0;this.d=d;store.set("bbr-acct",key);store.set("bbr-cls",cls);return made},
  async resume(){const k=store.get("bbr-acct");if(!k)return;if(!await loadFirebase())return;try{const v=(await this.ref(k).once("value")).val();if(v){this.key=k;this._base={pts:v.pts|0,xp:v.xp|0};this.cls=v.cls||store.get("bbr-cls");v.owned=v.owned||{};this.d=v;afterSignIn()}else store.set("bbr-acct",null)}catch(e){}},
  save(now){if(!this.key||!this.d)return;clearTimeout(this.saveT);const k=this.key,d=this.d;const go=async()=>{try{const cur=(await this.ref(k).once("value")).val();if(!cur){toast("Your teacher changed your account. Please sign in again.",5000);this.out(true);acctUI();return}
@@ -1878,7 +1898,7 @@ $("tMkCls").addEventListener("click",async()=>{const name=$("tNewCls").value.tri
 $("tcBack").addEventListener("click",()=>{TD.cls=null;teachView()});
 const rankOf=xp=>RANKS[PROG.rank(xp|0)].name;
 async function loadClass(){const c=TD.cls;const v=(await fdb().ref("classes/"+c).once("value")).val();if(!v){toast("That class is gone.");TD.cls=null;return teachView()}
- TD.info=v;TD.roster=v.roster||{};$("tcName").textContent=v.name;$("tcCode").textContent=c;$("tcOpen").checked=!!v.open;
+ TD.info=v;TD.roster=v.roster||{};TD.idxDone=TD.idxDone||{};if(!TD.idxDone[c]){TD.idxDone[c]=1;for(const sid in TD.roster){const r=TD.roster[sid];if(r.pin)ACC.saveIdx(c,r.id||sid,r.pin)}}$("tcName").textContent=v.name;$("tcCode").textContent=c;$("tcOpen").checked=!!v.open;
  const ids=Object.keys(TD.roster);const res=await Promise.all(ids.map(id=>fdb().ref("acct/"+TD.roster[id].key).once("value").then(s=>s.val()).catch(()=>null)));TD.accts={};ids.forEach((id,i)=>TD.accts[id]=res[i]);renderRoster()}
 function renderRoster(){const ids=Object.keys(TD.roster).sort((a,b)=>String(TD.roster[a].name).localeCompare(String(TD.roster[b].name)));
  const ago=t=>{if(!t)return"never";const d=(Date.now()-t)/864e5;return d<1?"today":d<2?"yesterday":Math.floor(d)+" days ago"};
@@ -1893,15 +1913,15 @@ $("tcDelete").addEventListener("click",async()=>{if(prompt(`This deletes the cla
 const newPin=()=>String(Math.floor(Math.random()*10000)).padStart(4,"0");
 $("tcAdd").addEventListener("click",async()=>{const lines=$("tcPaste").value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);let ok=0,skip=[];$("tcAdd").disabled=true;
  for(const l of lines){const m=l.split(/\t|,|;/).map(x=>x.trim());let id=m[0],name=m.slice(1).join(" ").trim();if(!/^[A-Za-z0-9]{3,12}$/.test(id||"")){skip.push(l+" (ID must be 3–12 letters/numbers)");continue}if(!name)name=id;const sid=id.toLowerCase();if(TD.roster[sid]){skip.push(id+" (already in class)");continue}
-  const pin=newPin(),key=await ACC.hash(TD.cls,id,pin);try{await fdb().ref(`classes/${TD.cls}/roster/${sid}`).set({id,name:name.slice(0,18),pin,key,made:Date.now()});await fdb().ref("acct/"+key).set({name:name.slice(0,18),pts:0,xp:0,games:0,owned:{},skin:"honu",cls:TD.cls,sid,made:Date.now()});TD.roster[sid]={id,name,pin,key};ok++}catch(e){skip.push(id+" ("+(e.message||e)+")")}}
+  const pin=newPin(),key=await ACC.hash(TD.cls,id,pin);try{await fdb().ref(`classes/${TD.cls}/roster/${sid}`).set({id,name:name.slice(0,18),pin,key,made:Date.now()});ACC.saveIdx(TD.cls,id,pin);await fdb().ref("acct/"+key).set({name:name.slice(0,18),pts:0,xp:0,games:0,owned:{},skin:"honu",cls:TD.cls,sid,made:Date.now()});TD.roster[sid]={id,name,pin,key};ok++}catch(e){skip.push(id+" ("+(e.message||e)+")")}}
  $("tcAdd").disabled=false;$("tcAddMsg").textContent=`Added ${ok} student${ok===1?"":"s"}.`+(skip.length?` Skipped: ${skip.join("; ")}`:"");if(ok)$("tcPaste").value="";loadClass()});
 $("tcTable").addEventListener("click",async e=>{const b=e.target.closest("button[data-act]");if(!b)return;const sid=b.closest("tr").dataset.id,r=TD.roster[sid],a=TD.accts[sid];const act=b.dataset.act;
  try{
  if(act==="pin"){const p=prompt(`New 4-digit PIN for ${r.name} (leave blank for a random one):`,"");if(p===null)return;const pin=p.trim()||newPin();if(!/^\d{4}$/.test(pin)){toast("A PIN must be exactly 4 numbers.");return}
-  const key=await ACC.hash(TD.cls,r.id||sid,pin);const cur=(await fdb().ref("acct/"+r.key).once("value")).val()||{name:r.name,pts:0,xp:0,games:0,owned:{},skin:"honu",cls:TD.cls,sid};await fdb().ref("acct/"+key).set(cur);await fdb().ref(`classes/${TD.cls}/roster/${sid}`).update({pin,key});if(key!==r.key)await fdb().ref("acct/"+r.key).remove();toast(`${r.name}'s new PIN is ${pin}`,6000)}
+  const key=await ACC.hash(TD.cls,r.id||sid,pin);const cur=(await fdb().ref("acct/"+r.key).once("value")).val()||{name:r.name,pts:0,xp:0,games:0,owned:{},skin:"honu",cls:TD.cls,sid};await fdb().ref("acct/"+key).set(cur);await fdb().ref(`classes/${TD.cls}/roster/${sid}`).update({pin,key});if(key!==r.key)await fdb().ref("acct/"+r.key).remove();if(r.pin!==pin)fdb().ref("acct/"+await ACC.idxKey(r.id||sid,r.pin)).remove().catch(()=>{});ACC.saveIdx(TD.cls,r.id||sid,pin);toast(`${r.name}'s new PIN is ${pin}`,6000)}
  else if(act==="pts"){const p=prompt(`${r.name} has ${a?a.pts|0:0} points. Type a number to add (use - to take away, e.g. 100 or -50):`,"");if(p===null||!p.trim())return;const n=parseInt(p,10);if(isNaN(n)){toast("Type a number.");return}const cur=(await fdb().ref("acct/"+r.key).once("value")).val();if(!cur){toast("No account data found.");return}await fdb().ref("acct/"+r.key+"/pts").set(Math.max(0,(cur.pts|0)+n));toast(`${r.name} now has ${Math.max(0,(cur.pts|0)+n)} points.`)}
  else if(act==="name"){const n=prompt("New name (first name + last initial):",r.name);if(!n||!n.trim())return;const name=n.trim().slice(0,18);await fdb().ref(`classes/${TD.cls}/roster/${sid}/name`).set(name);await fdb().ref("acct/"+r.key+"/name").set(name)}
- else if(act==="del"){if(!confirm(`Remove ${r.name} from this class? Their points and skins will be deleted. This can't be undone.`))return;await fdb().ref("acct/"+r.key).remove();await fdb().ref(`classes/${TD.cls}/roster/${sid}`).remove()}
+ else if(act==="del"){if(!confirm(`Remove ${r.name} from this class? Their points and skins will be deleted. This can't be undone.`))return;await fdb().ref("acct/"+r.key).remove();fdb().ref("acct/"+await ACC.idxKey(r.id||sid,r.pin)).remove().catch(()=>{});await fdb().ref(`classes/${TD.cls}/roster/${sid}`).remove()}
  }catch(err){toast("That didn't work: "+(err.message||err),5000)}
  loadClass()});
 $("tcCsv").addEventListener("click",()=>{const rows=[["Student ID","Name","PIN","Points","Rank","Skins","Games"]];for(const sid of Object.keys(TD.roster)){const r=TD.roster[sid],a=TD.accts[sid]||{};rows.push([r.id||sid,r.name,r.pin,a.pts|0,rankOf(a.xp),Object.keys(a.owned||{}).length,a.games|0])}
@@ -2091,6 +2111,7 @@ function drawOverlay(ctx,now){
  if(P.stationsOn&&ME.x!=null&&!ME.down&&P.e<WEAPONS[P.w].en*2){const n=nearStation();if(n.s&&n.d>STATION_R){const sx=(n.s.x-cam.cx)*cam.s+cam.w/2,sy=(n.s.y-cam.cy)*cam.s+cam.h/2;const a=Math.atan2(sy-cam.h/2,sx-cam.w/2),r=Math.min(cam.w,cam.h)/2-70;const ax=cam.w/2+Math.cos(a)*Math.min(r,hyp(sx-cam.w/2,sy-cam.h/2)),ay=cam.h/2+Math.sin(a)*Math.min(r,hyp(sx-cam.w/2,sy-cam.h/2));
   ctx.save();ctx.translate(ax,ay);ctx.rotate(a);ctx.fillStyle="#ffb703";ctx.strokeStyle="#5a3800";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(-9,-11);ctx.lineTo(-4,0);ctx.lineTo(-9,11);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();ctx.font="bold 12px Nunito,sans-serif";ctx.textAlign="center";ctx.fillStyle="#fff";ctx.strokeStyle="#000";ctx.lineWidth=3;ctx.strokeText("RECHARGE",ax,ay+26);ctx.fillText("RECHARGE",ax,ay+26)}}
  {const fzm=(P.frozenUntil||0)-performance.now();if(fzm>0){ctx.fillStyle="rgba(120,190,255,.18)";ctx.fillRect(0,0,cam.w,cam.h);ctx.font="bold 24px Nunito,sans-serif";ctx.textAlign="center";ctx.lineWidth=5;ctx.strokeStyle="rgba(0,0,0,.5)";const tx=`Wrong answer! Frozen for ${Math.ceil(fzm/1000)}…`;ctx.strokeText(tx,cam.w/2,70);ctx.fillStyle="#fff";ctx.fillText(tx,cam.w/2,70)}}
+ if(!P.solo&&V.lastSnap&&performance.now()-V.lastSnap>2500){ctx.fillStyle="rgba(0,0,0,.55)";ctx.beginPath();ctx.roundRect(cam.w/2-170,cam.h-70,340,40,12);ctx.fill();ctx.fillStyle="#fff";ctx.font="bold 15px Nunito,sans-serif";ctx.textAlign="center";ctx.fillText("Waiting for the teacher's game to update…",cam.w/2,cam.h-45)}
  if(V.info&&V.info.fz){ctx.font="bold 18px Nunito,sans-serif";ctx.textAlign="center";ctx.fillStyle="#bde0fe";ctx.strokeStyle="#000";ctx.lineWidth=4;ctx.strokeText(`MINIONS FROZEN: ${V.info.fz}s`,cam.w/2,34);ctx.fillText(`MINIONS FROZEN: ${V.info.fz}s`,cam.w/2,34)}
  const DD=level(V.room).door;if(V.open&&DD&&ME.x!=null){
   const tx=(DD.x+.5)*TS,ty=(DD.y+1.5)*TS,sx=(tx-cam.cx)*cam.s+cam.w/2,sy=(ty-cam.cy)*cam.s+cam.h/2;
@@ -2658,12 +2679,13 @@ function drawRace(ctx,now){
   if(!RC.fin){ctx.strokeStyle="#adb5bd";ctx.lineWidth=4;for(let q=-40;q<=40;q+=16){ctx.beginPath();ctx.moveTo(f.x+q,f.y-100);ctx.lineTo(f.x+q,f.y);ctx.stroke()}ctx.beginPath();ctx.arc(f.x,f.y-100,40,Math.PI,0);ctx.stroke()}
   ctx.font="bold 22px 'Lilita One',Nunito,sans-serif";ctx.textAlign="center";ctx.lineWidth=5;ctx.strokeStyle="rgba(0,0,0,.5)";ctx.strokeText(RC.fin?"FREE!":"FINISH",f.x,f.y-112);ctx.fillStyle="#fff";ctx.fillText(RC.fin?"FREE!":"FINISH",f.x,f.y-112)}}
  ctx.font="bold 12px Nunito,sans-serif";ctx.textAlign="center";
- for(const g2 of RC.ghosts.values()){if(!vis(g2.y))continue;const im=charImg(g2.skin||"honu",0);ctx.globalAlpha=.45;if(im.complete)ctx.drawImage(im,g2.x-17,g2.y-34,34,34);ctx.globalAlpha=.85;ctx.fillStyle="#fff";ctx.strokeStyle="#000";ctx.lineWidth=3;ctx.strokeText(g2.name,g2.x,g2.y-38);ctx.fillText(g2.name,g2.x,g2.y-38);ctx.globalAlpha=1}
+ for(const[gn,g2]of RC.ghosts){if(!vis(g2.y))continue;const im=charImg(g2.skin||"honu",0);const ga=animOf('ghost'+gn,g2.x,0,now);ctx.globalAlpha=.45;ctx.save();ctx.translate(g2.x,g2.y);drawFeet(ctx,{...ga,vy:0},-1,.9);ctx.translate(0,-(ga.sp>18?Math.abs(Math.sin(ga.ph))*3:0));ctx.scale(ga.face,1);if(im.complete)ctx.drawImage(im,-17,-34,34,34);ctx.restore();ctx.globalAlpha=.85;ctx.fillStyle="#fff";ctx.strokeStyle="#000";ctx.lineWidth=3;ctx.strokeText(g2.name,g2.x,g2.y-38);ctx.fillText(g2.name,g2.x,g2.y-38);ctx.globalAlpha=1}
  // me
  if(RP.dead<=0&&!(RP.inv>0&&Math.floor(now/80)%2)){const im=charImg(P.skin,0);ctx.save();ctx.translate(RP.x,RP.y);
   ctx.fillStyle="rgba(0,0,0,.25)";if(RP.ground){ctx.beginPath();ctx.ellipse(0,1,13,3.5,0,0,7);ctx.fill()}
   const run=RP.ground&&Math.abs(RP.vx)>30;const land=Math.max(0,(RP.landT||0)-now)/120;let sx=1,sy=1;if(land>0){sx=1+.25*land;sy=1-.25*land}else if(!RP.ground){sy=RP.vy<0?1.1:.95;sx=2-sy}
-  const bob=run?Math.abs(Math.sin(now/70))*3:0;ctx.translate(0,-bob);if(RP.spinT&&now<RP.spinT){ctx.translate(0,-19);ctx.rotate((1-(RP.spinT-now)/350)*Math.PI*2*RP.face);ctx.translate(0,19)}
+  const ran=animOf('race-me',RP.x,0,now);ran.vy=0;if(RP.ground)drawFeet(ctx,{...ran,sp:Math.abs(RP.vx)>30?ran.sp:0,vy:0},-1,1);else{ctx.fillStyle='#3d2b1f';ctx.beginPath();ctx.ellipse(-7,-2,5.5,3.6,-.3,0,7);ctx.ellipse(7,-4,5.5,3.6,.3,0,7);ctx.fill()}
+  const bob=run?Math.abs(Math.sin(ran.ph))*3.5:0;ctx.translate(0,-bob);if(RP.spinT&&now<RP.spinT){ctx.translate(0,-19);ctx.rotate((1-(RP.spinT-now)/350)*Math.PI*2*RP.face);ctx.translate(0,19)}
   if(run){ctx.rotate(RP.face*.08)}ctx.scale(RP.face<0?-sx:sx,sy);if(im.complete)ctx.drawImage(im,-19,-38,38,38);ctx.restore();
   ctx.fillStyle="#fff";ctx.strokeStyle="#000";ctx.lineWidth=3;ctx.font="bold 13px Nunito,sans-serif";ctx.strokeText(P.name,RP.x,RP.y-44);ctx.fillText(P.name,RP.x,RP.y-44);
   if(!RP.ground&&!RP.dj&&P.e>=1){ctx.fillStyle="rgba(124,200,245,.8)";ctx.beginPath();ctx.arc(RP.x,RP.y+6,4,0,7);ctx.fill()}
@@ -2711,10 +2733,10 @@ $("goHost").onclick=()=>show("hostSetup");
 $("joinForm").addEventListener("submit",doJoin);
 $("heroPic").style.backgroundImage=`url(${MEDIA.hero})`;$("waitVid").src=MEDIA.video;$("hVid").src=MEDIA.video;bearImg.src=MEDIA.bear;mrmImg.src=MEDIA.mrm;
 const me=store.get("bbr-me");if(me){$("jName").value=me.name||"";P.skin=me.skin||"honu"}P.role=store.get("bbr-role")||"scout";
-buildSkins();buildSets();buildTopics();$("soloLv").innerHTML=`<option value="basic">Basic: multiplication, integers, equations</option>`+Object.entries(PM_LEVELS).map(([k,v])=>`<option value="${k}">${v.name}: ${v.sub}</option>`).join("");document.querySelectorAll("input[name=soloMode]").forEach(i=>i.addEventListener("change",()=>$("soloLvRow").classList.toggle("hide",document.querySelector("input[name=soloMode]:checked").value!=="math")));applyA11y();ACC.resume();{const c=store.get("bbr-cls");if(c)$("aCls").value=c}
+buildSkins();buildSets();buildTopics();$("soloLv").innerHTML=`<option value="basic">Basic: multiplication, integers, equations</option>`+Object.entries(PM_LEVELS).map(([k,v])=>`<option value="${k}">${v.name}: ${v.sub}</option>`).join("");document.querySelectorAll("input[name=soloMode]").forEach(i=>i.addEventListener("change",()=>$("soloLvRow").classList.toggle("hide",document.querySelector("input[name=soloMode]:checked").value!=="math")));applyA11y();ACC.resume();{const c=store.get("bbr-cls");if(c)$("aCls").value=c;const sid=store.get("bbr-sid");if(sid)$("aId").value=sid}
 if(location.hash==="#join")$("goJoin").click();if(location.hash==="#host")$("goHost").click();
 loadFirebase();
-window.__game={pmVisual,fracHTML,pmGen,pmCheck,PM_LEVELS,keys,RC,RP,genTower,raceStart,raceProg,TD,loadClass,setWorld,getWorld:()=>WORLD,ACC,acctUI,afterSignIn,addXP,PROG,A11Y,nearStation,canAnswer,mathQuestion,genMath,mathAnswer,mathText,fdb:()=>window.firebase&&firebase.database(),level,ROOMS,COLS,ROWS,Engine,scoreSentence,W,P,ME,getV:()=>V,getH:()=>H,getS:()=>soloEngine,keys};
+window.__game={cam,WT,pmVisual,fracHTML,pmGen,pmCheck,PM_LEVELS,keys,RC,RP,genTower,raceStart,raceProg,TD,loadClass,setWorld,getWorld:()=>WORLD,ACC,acctUI,afterSignIn,addXP,PROG,A11Y,nearStation,canAnswer,mathQuestion,genMath,mathAnswer,mathText,fdb:()=>window.firebase&&firebase.database(),level,ROOMS,COLS,ROWS,Engine,scoreSentence,W,P,ME,getV:()=>V,getH:()=>H,getS:()=>soloEngine,keys};
 }
 </script>
 </body>
