@@ -365,6 +365,9 @@ body.big .q-prompt{font-size:30px}body.big .opt{font-size:21px;min-height:64px}b
 .ctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 @media(max-width:1000px){.lobby,.hgame{grid-template-columns:1fr}.map{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
+<style>.livecode{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff6dc;border:3px solid #ffd166;border-radius:12px;padding:6px 12px;margin-bottom:10px;font:800 15px Nunito,sans-serif}.livecode .lcCode{font-family:"Lilita One",sans-serif;font-weight:400;font-size:32px;letter-spacing:.18em;color:#7a4b00;line-height:1}.livecode .lcUrl{font-weight:900;word-break:break-all}
+#bigCode{position:fixed;inset:0;z-index:90;background:rgba(15,30,20,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;cursor:pointer}#bigCode.hide{display:none}#bigCode .bc{font-family:"Lilita One",sans-serif;font-size:min(26vw,240px);letter-spacing:.12em;color:#ffd43b;line-height:1}#bigCode p{font:800 clamp(18px,2.6vw,34px) Nunito,sans-serif;margin:10px}</style>
+<div id="bigCode" class="hide"><p>Join at <span id="bcUrl"></span></p><div class="bc" id="bcCode"></div><p style="font-size:18px;opacity:.8">Tap anywhere to close</p></div>
 <section id="host" class="hide">
   <div id="hLobby" class="lobby">
     <div class="card joinbox">
@@ -382,13 +385,13 @@ body.big .q-prompt{font-size:30px}body.big .opt{font-size:21px;min-height:64px}b
     </div>
   </div>
   <div id="hRace" class="hide" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px;padding:12px">
-    <div class="card" style="padding:12px"><div class="row" style="justify-content:space-between"><h2 style="margin:0">🧗 Race to the Top</h2><b class="lil" id="hrTime" style="font-size:34px;color:#c1121f"></b></div>
+    <div class="card" style="padding:12px"><div class="livecode"><span>Join at <b class="lcUrl"></b> · code</span><b class="lcCode">-----</b><button class="btn ghost small lcCopy" type="button">Copy join link</button><button class="btn ghost small lcBig" type="button">Show code big</button></div><div class="row" style="justify-content:space-between"><h2 style="margin:0">🧗 Race to the Top</h2><b class="lil" id="hrTime" style="font-size:34px;color:#c1121f"></b></div>
       <div style="height:62vh;border-radius:14px;overflow:hidden;margin-top:8px"><canvas id="hrcv" style="width:100%;height:100%;display:block"></canvas></div>
       <div class="ctl"><button class="btn ghost small" id="hrPause">Pause</button><button class="btn ghost small" id="hrAdd">+1 minute</button><button class="btn ghost small" id="hrSub">−1 minute</button><button class="btn green small" id="hrBoost">+6 ⚡ for all</button><button class="btn red small" id="hrEnd">End race</button></div></div>
     <div class="card" style="padding:14px;max-height:80vh;overflow:auto"><h3>Leaderboard</h3><table class="lb"><thead><tr><th>#</th><th></th><th>Player</th><th>Progress</th><th>Correct</th></tr></thead><tbody id="hrList"></tbody></table></div>
   </div>
   <div id="hGame" class="hgame hide">
-    <div class="card" style="padding:12px">
+    <div class="card" style="padding:12px"><div class="livecode"><span>Join at <b class="lcUrl"></b> · code</span><b class="lcCode">-----</b><button class="btn ghost small lcCopy" type="button">Copy join link</button><button class="btn ghost small lcBig" type="button">Show code big</button></div>
       <div class="row" style="justify-content:space-between"><h2 id="hRoom" style="margin:0"></h2><span class="obj" id="hObj" style="margin:0;font-size:17px"></span></div>
       <p class="muted" id="hDesc" style="margin:2px 0 8px;font-weight:700"></p>
       <div class="row" style="gap:10px;margin:0 0 8px"><b class="lil" style="font-size:20px;color:#7a4b00" id="hGoalTxt">Class goal</b><span class="goalbar" style="height:18px;border-radius:10px"><b id="hGoalFill" style="width:0%"></b></span></div>
@@ -1565,7 +1568,7 @@ function applySnap(V,s){
  if(Array.isArray(s.df)){V.df=s.df;V.tw=Array.isArray(s.tw)?s.tw:[];if(s.df[6])V.fortHit=performance.now();if(Array.isArray(s.tb))for(const b of s.tb)if(Array.isArray(b))V.tb.push({x:b[0],y:b[1],x2:b[2],y2:b[3],life:.16})}else{V.df=null;V.tw=[]}
  const seen=new Set();
  for(const[id,ti,x,y,hp,sh]of s.e){seen.add(id);let e=V.enemies.get(id);if(!e){e={id,t:ETK[ti],x,y,flash:0};V.enemies.set(id,e);puff(V,x,y,"rgba(255,255,255,.7)",6)}e.tx=x;e.ty=y;if(hp<e.hp)e.flash=.12;e.hp=hp;e.sh=sh}
- for(const[id,e]of V.enemies)if(!seen.has(id)){V.enemies.delete(id);puff(V,e.x,e.y,ET[e.t].col,16)}
+ for(const[id,e]of V.enemies)if(!seen.has(id)){V.enemies.delete(id);const big=ET[e.t].mini||e.t==="boss";puff(V,e.x,e.y,ET[e.t].col,big?40:20);puff(V,e.x,e.y,"#fff",big?14:6);V.fx.push({k:"ring",x:e.x,y:e.y,life:.45,r0:ET[e.t].r,col:ET[e.t].col,vy:0});if(big)shakeT=Math.max(shakeT,.35)}
  const ps=new Set();
  for(const[n,x,y,a,hp,dn,w,ar]of s.p){if(n===V.myN)continue;ps.add(n);let p=V.others.get(n);if(!p){p={n,x,y};V.others.set(n,p)}Object.assign(p,{tx:x,ty:y,a,hp,dn,w,ar})}
  for(const n of V.others.keys())if(!ps.has(n))V.others.delete(n);
@@ -1576,13 +1579,13 @@ function applySnap(V,s){
 }
 function updViewer(V,dt){
  const k=Math.min(1,dt*9);
- for(const e of V.enemies.values()){e.x+=(e.tx-e.x)*k;e.y+=(e.ty-e.y)*k;e.flash=Math.max(0,e.flash-dt)}
+ for(const e of V.enemies.values()){const ox=e.x,oy=e.y;e.x+=(e.tx-e.x)*k;e.y+=(e.ty-e.y)*k;e.flash=Math.max(0,e.flash-dt);const sp=hyp(e.x-ox,e.y-oy)/Math.max(dt,.001);e.spd=(e.spd||0)*.85+sp*.15;if(Math.abs(e.x-ox)>.05)e.face=e.x>ox?1:-1;e.wp=(e.wp||0)+dt*Math.min(14,e.spd/14)}
  for(const p of V.others.values()){p.x+=(p.tx-p.x)*k;p.y+=(p.ty-p.y)*k}
  const step=(arr,hitEnemies)=>{for(const b of arr){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(solidT(tileAt(V.grid,b.x,b.y),V.gate,false)){b.life=0;puff(V,b.x,b.y,b.col||"#ddd",3)}if(hitEnemies&&b.life>0)for(const e of V.enemies.values())if(hyp(e.x-b.x,e.y-b.y)<ET[e.t].r+b.r){b.life=0;break}}};
  step(V.vb,true);V.vb=V.vb.filter(b=>b.life>0);
  for(const b of V.eproj){b.col=EP[b.k].c}step(V.eproj,false);V.eproj=V.eproj.filter(b=>b.life>0);
  V.tb=(V.tb||[]).filter(b=>(b.life-=dt)>0);
- for(const f of V.fx){f.life-=dt;if(f.k==="p"){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.92;f.vy*=.92}else f.y+=f.vy*dt}V.fx=V.fx.filter(f=>f.life>0);
+ for(const f of V.fx){f.life-=dt;if(f.k==="p"){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.92;f.vy*=.92}else if(f.k!=="ring")f.y+=f.vy*dt}V.fx=V.fx.filter(f=>f.life>0);
 }
 
 /* ================= DRAWING ================= */
@@ -1655,6 +1658,11 @@ function drawBg(V){
  if(L.entrance){const e=L.entrance,px=e.x*TS,py=e.y*TS;x.fillStyle="#1a120c";x.fillRect(px,py,TS,e.h*TS);x.fillStyle="#6b4423";for(let k=0;k<3;k++)x.fillRect(px+3+k*10,py,5,10);x.fillStyle="#3a3d44";x.fillRect(px,py,TS,5)}
  // props
  for(const p of L.props)if(p.k!=="fort")drawProp(x,p,T);
+ // soft contact shadows under walls and props, light rim on wall tops
+ for(let ty=1;ty<ROWS;ty++)for(let tx=0;tx<COLS;tx++){const t=g[ty*COLS+tx];if(solidT(t,true,false))continue;
+  if(solidT(T_(tx,ty-1),true,false)){const gr=x.createLinearGradient(0,ty*TS,0,ty*TS+15);gr.addColorStop(0,"rgba(0,0,0,.30)");gr.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=gr;x.fillRect(tx*TS,ty*TS,TS,15)}
+  if(solidT(T_(tx-1,ty),true,false)){const gr=x.createLinearGradient(tx*TS,0,tx*TS+9,0);gr.addColorStop(0,"rgba(0,0,0,.18)");gr.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=gr;x.fillRect(tx*TS,ty*TS,9,TS)}
+  if(ty+1<ROWS&&wallish(T_(tx,ty+1))){x.fillStyle="rgba(255,255,255,.10)";x.fillRect(tx*TS,(ty+1)*TS,TS,3)}}
  // warm light pools under torches
  for(const t of L.torches){const px=(t.x+.5)*TS,py=(t.y+1.2)*TS;const gr=x.createRadialGradient(px,py,4,px,py,TS*3.2);gr.addColorStop(0,"rgba(255,190,90,.28)");gr.addColorStop(1,"rgba(255,190,90,0)");x.fillStyle=gr;x.fillRect(px-TS*3.2,py-TS*3.2,TS*6.4,TS*6.4)}
  V.bg=c;
@@ -1757,7 +1765,8 @@ function drawWorld(ctx,V,cam,now){
   ctx.restore()}
  if(LL.fort)drawFort(ctx,V,LL,now);
  // coins
- for(const c of V.coins.values()){const b=Math.sin(now/200+c.ph)*2;ctx.fillStyle="#b8860b";ctx.beginPath();ctx.arc(c.x,c.y+b+1,8,0,7);ctx.fill();ctx.fillStyle="#ffd43b";ctx.beginPath();ctx.arc(c.x,c.y+b,7,0,7);ctx.fill();ctx.strokeStyle="#e0a800";ctx.lineWidth=2;ctx.beginPath();ctx.arc(c.x,c.y+b,4,0,7);ctx.stroke()}
+ for(const c of V.coins.values()){const b=Math.sin(now/200+c.ph)*2,sw=Math.abs(Math.cos(now/260+c.ph));ctx.fillStyle="rgba(0,0,0,.2)";ctx.beginPath();ctx.ellipse(c.x,c.y+9,6,2.5,0,0,7);ctx.fill();ctx.fillStyle="rgba(255,215,60,.25)";ctx.beginPath();ctx.arc(c.x,c.y+b,13,0,7);ctx.fill();ctx.fillStyle="#b8860b";ctx.beginPath();ctx.ellipse(c.x,c.y+b+1,8*(.35+.65*sw),8,0,0,7);ctx.fill();ctx.fillStyle="#ffd43b";ctx.beginPath();ctx.ellipse(c.x,c.y+b,7*(.35+.65*sw),7,0,0,7);ctx.fill();
+  const gl=(now/700+c.ph)%3;if(gl<.35){const a=gl/.35*Math.PI;ctx.strokeStyle=`rgba(255,255,255,${Math.sin(a)})`;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(c.x+3,c.y+b-10);ctx.lineTo(c.x+3,c.y+b-2);ctx.moveTo(c.x-1,c.y+b-6);ctx.lineTo(c.x+7,c.y+b-6);ctx.stroke()}}
  // enemies
  for(const e of V.enemies.values())drawEnemy(ctx,e,now,V);
  // players
@@ -1767,12 +1776,33 @@ function drawWorld(ctx,V,cam,now){
  if(V.tw&&V.tw.length)for(const t of V.tw)drawTower(ctx,V,t,now);
  if(V.tb&&V.tb.length){ctx.lineCap="round";for(const b of V.tb){ctx.strokeStyle=WORLD==="space"?"rgba(76,201,240,.9)":WORLD==="volcano"?"rgba(255,170,40,.9)":"rgba(255,210,60,.95)";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(b.x,b.y-14);ctx.lineTo(b.x2,b.y2);ctx.stroke();ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(b.x2,b.y2,4,0,7);ctx.fill()}}
  // bullets
- for(const b of V.vb.concat(V.mb)){ctx.fillStyle=b.col;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,7);ctx.fill()}
- for(const b of V.eproj){const E=EP[b.k];ctx.fillStyle=E.c;ctx.beginPath();ctx.arc(b.x,b.y,E.r,0,7);ctx.fill();ctx.strokeStyle="rgba(0,0,0,.4)";ctx.lineWidth=2;ctx.stroke()}
+ ctx.lineCap="round";
+ for(const b of V.vb.concat(V.mb)){const l=Math.min(.035,1.5-b.life+.001);ctx.strokeStyle=b.col;ctx.globalAlpha=.35;ctx.lineWidth=b.r*1.6;ctx.beginPath();ctx.moveTo(b.x-b.vx*l,b.y-b.vy*l);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.globalAlpha=.3;ctx.fillStyle=b.col;ctx.beginPath();ctx.arc(b.x,b.y,b.r*2.1,0,7);ctx.fill();ctx.globalAlpha=1;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,7);ctx.fill();ctx.fillStyle="rgba(255,255,255,.75)";ctx.beginPath();ctx.arc(b.x-b.r*.3,b.y-b.r*.3,b.r*.45,0,7);ctx.fill()}
+ for(const b of V.eproj){const E=EP[b.k],pu=.75+.25*Math.sin(now/60+b.x);ctx.globalAlpha=.28*pu;ctx.fillStyle=E.c;ctx.beginPath();ctx.arc(b.x,b.y,E.r*2.2,0,7);ctx.fill();ctx.globalAlpha=1;ctx.beginPath();ctx.arc(b.x,b.y,E.r,0,7);ctx.fill();ctx.strokeStyle="rgba(0,0,0,.45)";ctx.lineWidth=2;ctx.stroke()}
  // fx
  ctx.textAlign="center";
- for(const f of V.fx){ctx.globalAlpha=Math.max(0,f.life*2);if(f.k==="p"){ctx.fillStyle=f.col;ctx.beginPath();ctx.arc(f.x,f.y,3,0,7);ctx.fill()}else{ctx.font="bold 16px Nunito,sans-serif";ctx.fillStyle=f.col;ctx.strokeStyle="#000";ctx.lineWidth=3;ctx.strokeText(f.txt,f.x,f.y);ctx.fillText(f.txt,f.x,f.y)}}
+ for(const f of V.fx){ctx.globalAlpha=Math.max(0,f.life*2);if(f.k==="ring"){const t=1-f.life/.45;ctx.globalAlpha=Math.max(0,1-t);ctx.strokeStyle=f.col||"#fff";ctx.lineWidth=5*(1-t)+1;ctx.beginPath();ctx.arc(f.x,f.y,f.r0+t*46,0,7);ctx.stroke();continue}if(f.k==="p"){ctx.fillStyle=f.col;ctx.beginPath();ctx.arc(f.x,f.y,1.5+f.life*4,0,7);ctx.fill()}else{ctx.font="bold 16px Nunito,sans-serif";ctx.fillStyle=f.col;ctx.strokeStyle="#000";ctx.lineWidth=3;ctx.strokeText(f.txt,f.x,f.y);ctx.fillText(f.txt,f.x,f.y)}}
  ctx.globalAlpha=1;
+ drawAtmos(ctx,V,cam,now);
+}
+const AMB={list:[],w:null,t:0};
+function drawAtmos(ctx,V,cam,now){
+ const{s,cx,cy,w,h}=cam,vw=w/s,vh=h/s,x0=cx-vw/2,y0=cy-vh/2,dt=Math.min(.05,(now-(AMB.t||now))/1000);AMB.t=now;
+ if(AMB.w!==WORLD){AMB.w=WORLD;AMB.list=[]}
+ const N=WORLD==="space"?45:WORLD==="volcano"?55:38;
+ while(AMB.list.length<N)AMB.list.push({x:x0+Math.random()*vw,y:y0+Math.random()*vh,z:.4+Math.random()*.6,ph:Math.random()*7,k:Math.random()});
+ for(const p of AMB.list){
+  if(WORLD==="volcano"){p.y-=(18+30*p.z)*dt;p.x+=Math.sin(now/900+p.ph)*10*dt}else if(WORLD==="space"){p.x+=Math.sin(now/3000+p.ph)*6*dt;p.y+=Math.cos(now/3500+p.ph)*6*dt}else{p.x+=(10+12*p.z)*dt;p.y+=(8+10*p.z)*dt+Math.sin(now/700+p.ph)*8*dt}
+  if(p.x<x0-20)p.x+=vw+40;if(p.x>x0+vw+20)p.x-=vw+40;if(p.y<y0-20)p.y+=vh+40;if(p.y>y0+vh+20)p.y-=vh+40;
+  if(WORLD==="volcano"){if(p.k<.65){const f=.55+.45*Math.sin(now/140+p.ph);ctx.fillStyle=`rgba(255,${120+90*f|0},40,${.75*f})`;ctx.beginPath();ctx.arc(p.x,p.y,1.4+p.z*1.8,0,7);ctx.fill()}else{ctx.fillStyle="rgba(90,85,85,.45)";ctx.fillRect(p.x,p.y,2.5*p.z+1,2.5*p.z+1)}}
+  else if(WORLD==="space"){const tw=.35+.65*Math.abs(Math.sin(now/600+p.ph));ctx.fillStyle=p.k<.25?`rgba(200,160,255,${.6*tw})`:`rgba(180,230,255,${.5*tw})`;ctx.beginPath();ctx.arc(p.x,p.y,.8+p.z*1.4,0,7);ctx.fill()}
+  else{if(p.k<.55){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(now/600*p.z+p.ph);ctx.fillStyle=p.k<.3?"rgba(120,170,60,.7)":"rgba(230,190,70,.7)";ctx.beginPath();ctx.ellipse(0,0,4*p.z+1.5,2*p.z+.8,0,0,7);ctx.fill();ctx.restore()}else{const f=.4+.6*Math.abs(Math.sin(now/500+p.ph));ctx.fillStyle=`rgba(255,250,180,${.55*f})`;ctx.beginPath();ctx.arc(p.x,p.y,1.5+p.z,0,7);ctx.fill()}}
+ }
+ // screen-space light: soft vignette tinted per world, brighter around the camera centre
+ const cv=ctx.canvas,key=cv.width+"x"+cv.height+WORLD;
+ if(!V._vig||V._vigK!==key){const c=document.createElement("canvas");c.width=cv.width;c.height=cv.height;const x=c.getContext("2d");const R=Math.hypot(c.width,c.height)/2;const gr=x.createRadialGradient(c.width/2,c.height/2,R*.35,c.width/2,c.height/2,R);
+  const tint=WORLD==="volcano"?"60,10,0":WORLD==="space"?"5,8,35":"10,25,10";gr.addColorStop(0,`rgba(${tint},0)`);gr.addColorStop(.7,`rgba(${tint},.16)`);gr.addColorStop(1,`rgba(${tint},.48)`);x.fillStyle=gr;x.fillRect(0,0,c.width,c.height);V._vig=c;V._vigK=key}
+ ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(V._vig,0,0);ctx.restore();
 }
 
 function drawFort(ctx,V,L,now){
@@ -1818,8 +1848,11 @@ function hpBar(ctx,x,y,w,pct,col){ctx.fillStyle="rgba(0,0,0,.5)";ctx.fillRect(x-
 function drawEnemy(ctx,e,now,V){
  const T=ET[e.t],r=T.r,x=e.x,y=e.y,kind=e.t==="kingslime"?"slime":e.t==="captain"?"raccoon":e.t;
  ctx.save();ctx.translate(x,y);
- ctx.fillStyle="rgba(0,0,0,.2)";ctx.beginPath();ctx.ellipse(0,r*.8,r,r*.35,0,0,7);ctx.fill();
- if(e.flash>0)ctx.filter="brightness(2.2)";
+ const mv=Math.min(1,(e.spd||0)/40),hop=e.t==="bee"||e.t==="turret"||e.t==="hive"||e.t==="boss"?0:Math.abs(Math.sin(e.wp||0))*4*mv;
+ ctx.fillStyle="rgba(0,0,0,.22)";ctx.beginPath();ctx.ellipse(0,r*.8,r*(1-hop*.04),r*.35*(1-hop*.04),0,0,7);ctx.fill();
+ if(e.t==="bee"){ctx.translate(0,Math.sin(now/160+e.id)*3)}
+ ctx.translate(0,-hop);if(mv>.2&&e.t!=="boss")ctx.rotate((e.face||1)*Math.sin(e.wp||0)*.07*mv);
+ if(e.flash>0){const q=1+e.flash*1.2;ctx.scale(q,2-q);ctx.filter="brightness(2.2)"}
  if(WORLD!=="castle"&&e.t!=="boss")drawAltEnemy(ctx,e,kind,r,now,V,x,y);
  else if(kind==="slime"){const sq=1+Math.sin(now/180+e.id)*.1;ctx.scale(1/sq,sq);ctx.fillStyle="#f4a300";ctx.beginPath();ctx.arc(0,0,r,Math.PI,0);ctx.lineTo(r,r*.6);ctx.quadraticCurveTo(0,r*1.1,-r,r*.6);ctx.fill();ctx.fillStyle="rgba(255,240,170,.8)";ctx.beginPath();ctx.arc(-5,-5,4,0,7);ctx.fill();eyes(ctx,-5,0,5,0,3)}
  else if(e.t==="bee"){const fl=Math.sin(now/30)*3;ctx.fillStyle="rgba(255,255,255,.8)";ctx.beginPath();ctx.ellipse(-4,-r+fl*.3,6,4+fl*.3,-.5,0,7);ctx.ellipse(4,-r-fl*.3,6,4-fl*.3,.5,0,7);ctx.fill();ctx.fillStyle="#ffd60a";ctx.beginPath();ctx.ellipse(0,0,r+2,r-1,0,0,7);ctx.fill();ctx.fillStyle="#222";ctx.fillRect(-3,-r+1,3,2*r-2);ctx.fillRect(4,-r+2,3,2*r-4);eyes(ctx,-7,-2,-2,-2,2)}
@@ -2425,6 +2458,9 @@ async function openHost(words,mult,mode="vocab",topics=[],stations=true,world="c
  eng.onChange=()=>renderHost();
  eng.onSnap=s=>{hv.roster={};for(const[n,name,skin,role,rank]of eng.rosterCache||[])hv.roster[n]=[name,skin,role,rank];hv.stationsOn=eng.stations;applySnap(hv,s)};
  $("hCode").textContent=code;$("hUrl").textContent=location.href.split("#")[0];
+ const jurl=location.href.split(/[?#]/)[0]+"?join="+code;document.querySelectorAll(".lcCode").forEach(e=>e.textContent=code);document.querySelectorAll(".lcUrl").forEach(e=>e.textContent=location.href.split(/[?#]/)[0].replace(/^https?:\/\//,""));$("bcCode").textContent=code;$("bcUrl").textContent=location.href.split(/[?#]/)[0].replace(/^https?:\/\//,"");
+ document.querySelectorAll(".lcCopy").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(jurl);toast("Join link copied. Paste it to students: "+jurl,4000)}catch(e){prompt("Copy this join link for students:",jurl)}});
+ document.querySelectorAll(".lcBig").forEach(b=>b.onclick=()=>$("bigCode").classList.remove("hide"));
  $("hLobby").classList.remove("hide");$("hGame").classList.add("hide");show("host");renderHost();
  window.onbeforeunload=()=>"Leaving will end the game.";
 }
@@ -2914,6 +2950,8 @@ $("joinForm").addEventListener("submit",doJoin);
 $("heroPic").style.backgroundImage=`url(${MEDIA.hero})`;$("waitVid").src=MEDIA.video;$("hVid").src=MEDIA.video;bearImg.src=MEDIA.bear;mrmImg.src=MEDIA.mrm;
 const me=store.get("bbr-me");if(me){$("jName").value=me.name||"";P.skin=me.skin||"honu"}P.role=store.get("bbr-role")||"scout";
 buildSkins();buildSets();buildTopics();$("soloLv").innerHTML=`<option value="basic">Basic: multiplication, integers, equations</option>`+Object.entries(PM_LEVELS).map(([k,v])=>`<option value="${k}">${v.name}: ${v.sub}</option>`).join("");document.querySelectorAll("input[name=soloMode]").forEach(i=>i.addEventListener("change",()=>$("soloLvRow").classList.toggle("hide",document.querySelector("input[name=soloMode]:checked").value!=="math")));applyA11y();ACC.resume();{const c=store.get("bbr-cls");if(c)$("aCls").value=c;const sid=store.get("bbr-sid");if(sid)$("aId").value=sid}
+$("bigCode").onclick=()=>$("bigCode").classList.add("hide");
+{const jc=(location.search.match(/[?&]join=(\d{5,6})/)||[])[1];if(jc){$("goJoin").click();$("jCode").value=jc;setTimeout(()=>$(store.get("bbr-sid")?"aPin":"jName").focus(),60)}}
 if(location.hash==="#join")$("goJoin").click();if(location.hash==="#host")$("goHost").click();
 loadFirebase();
 window.__game={cam,WT,pmVisual,fracHTML,pmGen,pmCheck,PM_LEVELS,keys,RC,RP,genTower,raceStart,raceProg,TD,loadClass,setWorld,getWorld:()=>WORLD,ACC,acctUI,afterSignIn,addXP,PROG,A11Y,nearStation,canAnswer,mathQuestion,genMath,mathAnswer,mathText,fdb:()=>window.firebase&&firebase.database(),level,ROOMS,COLS,ROWS,Engine,scoreSentence,W,P,ME,getV:()=>V,getH:()=>H,getS:()=>soloEngine,keys};
