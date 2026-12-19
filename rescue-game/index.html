@@ -328,7 +328,17 @@ body.big .q-prompt{font-size:30px}body.big .opt{font-size:21px;min-height:64px}b
     <p class="muted" style="font-weight:700;margin:4px 0 0">Students can't move or answer during the wait. Easy mode halves it.</p>
     <label>Recharge stations</label>
     <div class="seg"><label><input type="radio" name="stations" value="1" checked> On: students walk to a honey station to answer</label><label><input type="radio" name="stations" value="0"> Off: answer anywhere</label></div>
-    <label>Difficulty and length</label>
+    <label>Difficulty <span class="muted" style="font-weight:700">(you can change it during the game)</span></label>
+    <div class="seg" id="diffPick">
+      <label><input type="radio" name="diff" value="1"> 🐣 Very easy</label>
+      <label><input type="radio" name="diff" value="2"> 🙂 Easy</label>
+      <label><input type="radio" name="diff" value="3" checked> 😎 Normal</label>
+      <label><input type="radio" name="diff" value="4"> 😤 Hard</label>
+      <label><input type="radio" name="diff" value="5"> 🔥 Very hard</label>
+      <label><input type="radio" name="diff" value="0"> 📈 Gets harder each room</label>
+    </div>
+    <p class="muted" style="font-weight:700;margin:4px 0 0">Changes enemy health, speed, damage, how often they shoot, and how many come.</p>
+    <label>Length</label>
     <div class="seg">
       <label><input type="radio" name="len" value="0.6"> Short (about 10 min)</label>
       <label><input type="radio" name="len" value="1" checked> Standard (about 20 min)</label>
@@ -368,6 +378,7 @@ body.big .q-prompt{font-size:30px}body.big .opt{font-size:21px;min-height:64px}b
 <style>.livecode{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff6dc;border:3px solid #ffd166;border-radius:12px;padding:6px 12px;margin-bottom:10px;font:800 15px Nunito,sans-serif}.livecode .lcCode{font-family:"Lilita One",sans-serif;font-weight:400;font-size:32px;letter-spacing:.18em;color:#7a4b00;line-height:1}.livecode .lcUrl{font-weight:900;word-break:break-all}
 #bigCode{position:fixed;inset:0;z-index:90;background:rgba(15,30,20,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;cursor:pointer}#bigCode.hide{display:none}#bigCode .bc{font-family:"Lilita One",sans-serif;font-size:min(26vw,240px);letter-spacing:.12em;color:#ffd43b;line-height:1}#bigCode p{font:800 clamp(18px,2.6vw,34px) Nunito,sans-serif;margin:10px}</style>
 <div id="bigCode" class="hide"><p>Join at <span id="bcUrl"></span></p><div class="bc" id="bcCode"></div><p style="font-size:18px;opacity:.8">Tap anywhere to close</p></div>
+<style>.diffctl{display:flex;align-items:center;gap:8px;font:800 15px Nunito,sans-serif;margin:0}.diffctl select{font:800 15px Nunito,sans-serif;padding:6px 10px;border-radius:10px;border:2px solid #d5ddd9}</style>
 <section id="host" class="hide">
   <div id="hLobby" class="lobby">
     <div class="card joinbox">
@@ -398,7 +409,7 @@ body.big .q-prompt{font-size:30px}body.big .opt{font-size:21px;min-height:64px}b
       <div class="hcv"><canvas id="hcv"></canvas></div>
       <div class="map" id="hMap"></div>
       <div class="ctl"><button class="btn ghost small" id="pauseBtn">Pause</button><button class="btn ghost small" id="skipBtn">Skip this room</button><button class="btn ghost small" id="storyBtn">Show story video</button><button class="btn red small" id="endBtn">End game</button></div>
-      <div class="ctl"><button class="btn green small" id="boostBtn">Power-up for all</button><button class="btn ghost small" id="freezeBtn">Freeze minions 30s</button><button class="btn ghost small" id="coinBtn">+50 coins for all</button></div>
+      <div class="ctl"><button class="btn green small" id="boostBtn">Power-up for all</button><button class="btn ghost small" id="freezeBtn">Freeze minions 30s</button><button class="btn ghost small" id="coinBtn">+50 coins for all</button></div><div class="ctl"><label class="diffctl"><b>Difficulty</b> <select class="diffSel"><option value="1">🐣 Very easy</option><option value="2">🙂 Easy</option><option value="3">😎 Normal</option><option value="4">😤 Hard</option><option value="5">🔥 Very hard</option><option value="0">📈 Gets harder each room</option></select> <span class="diffNow muted"></span></label></div>
     </div>
     <div style="display:grid;gap:12px;align-content:start">
       <div class="card" style="padding:14px"><h3>Top rescuers</h3><table class="lb"><thead><tr><th></th><th>Player</th><th>KOs</th><th>Coins</th><th>Correct</th><th id="lbW">Writing</th></tr></thead><tbody id="hLb"></tbody></table></div>
@@ -567,6 +578,7 @@ const DEFROOMS={castle:{name:"Defend the Fort",theme:"grass",layout:"defend",see
 const DWAVES=[[["slime",1.4]],[["slime",1.4],["bee",.8]],[["slime",1.1],["raccoon",.6],["bee",.8]],[["kingslime!"],["slime",1.3]],[["raccoon",1.1],["bee",1.3]],
  [["slime",1.6],["raccoon",1],["bee",1]],[["captain!"],["raccoon",.9],["slime",1]],[["kingslime!"],["bee",1.6],["slime",1.2]],[["captain!"],["kingslime!"],["raccoon",1.2],["bee",1]],[["boss!"],["slime",1.2],["bee",.9],["raccoon",.6]]];
 const TOWER_COST=60;
+const DIFFS={1:{name:"Very easy",hp:.6,spd:.72,dmg:.45,fire:1.7,cnt:.65},2:{name:"Easy",hp:.8,spd:.86,dmg:.7,fire:1.3,cnt:.82},3:{name:"Normal",hp:1,spd:1,dmg:1,fire:1,cnt:1},4:{name:"Hard",hp:1.3,spd:1.12,dmg:1.3,fire:.8,cnt:1.2},5:{name:"Very hard",hp:1.7,spd:1.24,dmg:1.65,fire:.64,cnt:1.45}};
 let WORLD="castle";
 function setWorld(w){if(!WORLDS[w])w="castle";WORLD=w;ROOMS.length=0;ROOMS.push(...WORLDS[w].rooms);ROOMS[DEF]=DEFROOMS[w]}
 function miniName(t){const m={volcano:{kingslime:"Magma King",captain:"Imp Captain"},space:{kingslime:"Mega Goo",captain:"Alien Commander"}}[WORLD];return(m&&m[t])||ET[t].mini}
@@ -1271,7 +1283,7 @@ const WT={w:null,n:0,cb:new Map(),ok:true};
 function wInterval(fn,ms){if(WT.ok){try{if(!WT.w){const src="const t={};onmessage=e=>{const d=e.data;if(d.c==='s')t[d.id]=setInterval(()=>postMessage(d.id),d.ms);else{clearInterval(t[d.id]);delete t[d.id]}}";WT.w=new Worker(URL.createObjectURL(new Blob([src],{type:"text/javascript"})));WT.w.onmessage=e=>{const f=WT.cb.get(e.data);if(f)f()};WT.w.onerror=()=>{WT.ok=false}}const id=++WT.n;WT.cb.set(id,fn);WT.w.postMessage({c:"s",id,ms});return"w"+id}catch(e){WT.ok=false}}return setInterval(fn,ms)}
 function wClear(h){if(typeof h==="string"&&h[0]==="w"){const id=+h.slice(1);WT.cb.delete(id);try{WT.w&&WT.w.postMessage({c:"c",id})}catch(e){}}else clearInterval(h)}
 class Engine{
- constructor(opt,out){this.wait=opt.wait==null?3:Math.max(0,Math.min(10,+opt.wait||0));this.game=opt.game==="race"?"race":opt.game==="defend"?"defend":"castle";this.timeLimit=opt.time|0;this.seed=(Math.random()*1e9)|0;this.places=0;this.world=WORLDS[opt.world]?opt.world:"castle";setWorld(this.world);this.hz=[];this.hzId=1;this.erT=4;this.words=opt.words;this.mode=opt.mode||"vocab";this.topics=opt.topics||[];this.stations=opt.stations!==false&&opt.game!=="race";this.mult=opt.mult;this.goalCount=0;this.goalLvl=0;this.goalStep=20;this.freezeUntil=0;this.out=out;this.players={};this.nextN=1;this.banned=new Set();this.phase="lobby";this.paused=false;this.feed=[];this.enemies=[];this.coins=[];this.epBuf=[];this.shBuf=[];this.eid=1;this.cid=1;this.room=-1;this.onChange=()=>{};this.onSnap=()=>{};this.result=null}
+ constructor(opt,out){this.wait=opt.wait==null?3:Math.max(0,Math.min(10,+opt.wait||0));this.game=opt.game==="race"?"race":opt.game==="defend"?"defend":"castle";this.timeLimit=opt.time|0;this.seed=(Math.random()*1e9)|0;this.places=0;this.world=WORLDS[opt.world]?opt.world:"castle";setWorld(this.world);this.hz=[];this.hzId=1;this.erT=4;this.words=opt.words;this.mode=opt.mode||"vocab";this.topics=opt.topics||[];this.stations=opt.stations!==false&&opt.game!=="race";this.mult=opt.mult;this.dlv=[0,1,2,3,4,5].includes(+opt.diff)?+opt.diff:3;this.goalCount=0;this.goalLvl=0;this.goalStep=20;this.freezeUntil=0;this.out=out;this.players={};this.nextN=1;this.banned=new Set();this.phase="lobby";this.paused=false;this.feed=[];this.enemies=[];this.coins=[];this.epBuf=[];this.shBuf=[];this.eid=1;this.cid=1;this.room=-1;this.onChange=()=>{};this.onSnap=()=>{};this.result=null}
  send(pid,m){this.out(pid,m)}
  all(m){if(this.bcast){this.bcast(m);return}for(const pid in this.players)if(this.players[pid].on)this.send(pid,m)}
  handle(pid,m){
@@ -1287,6 +1299,9 @@ class Engine{
   else if(m.t==="pp"&&this.mode==="math")this.power(pid,p,m);
   else if(m.t==="build")this.build(p,m);
  }
+ diffLv(){if(this.dlv)return this.dlv;if(this.game==="defend")return this.dw<=3?2:this.dw<=6?3:4;const r=Math.max(0,this.room);return r<=1?2:r<=3?3:4}
+ D(){return DIFFS[this.diffLv()]}
+ setDiff(v){v=+v;if(![0,1,2,3,4,5].includes(v))return;const a=this.D().hp;this.dlv=v;const b=this.D().hp;for(const e of this.enemies){e.hp=Math.max(1,Math.round(e.hp*b/a));e.max=Math.max(1,Math.round(e.max*b/a))}this.all({t:"diff",name:v?DIFFS[v].name:"Gets harder each room ("+this.D().name+" now)"});this.onChange()}
  join(pid,m){
   if(this.banned.has(pid)){this.send(pid,{t:"kicked"});return}
   const name=String(m.name||"Player").replace(/[<>]/g,"").slice(0,18).trim()||"Player";
@@ -1349,7 +1364,7 @@ class Engine{
  }
  spawnWave(){
   const R=ROOMS[this.room];this.wave++;const list=R.waves[this.wave];const n=this.count();
-  const per=Math.max(1,Math.round((.65+.45*n)*this.mult));let made=0;
+  const per=Math.max(1,Math.round((.65+.45*n)*this.mult*this.D().cnt));let made=0;
   for(const item of list){
    if(item.endsWith("!")){const t=item.slice(0,-1),sp=this.spawnPoint();this.addEnemy(t,sp.x,sp.y);this.all({t:"mini",name:miniName(t)});continue}
    const [t,pos]=item.split("@");
@@ -1360,7 +1375,7 @@ class Engine{
  }
  addEnemy(t,x,y,owner){
   const T=ET[t];const n=this.count();
-  let hp=Math.round(T.hp*(.7+.3*this.mult));if(T.mini)hp=Math.round(T.hp*(1+.3*(n-1))*(.7+.3*this.mult));if(t==="boss")hp=Math.round(T.hp*(1+.38*(n-1))*this.mult);
+  let hp=Math.round(T.hp*(.7+.3*this.mult));if(T.mini)hp=Math.round(T.hp*(1+.3*(n-1))*(.7+.3*this.mult));if(t==="boss")hp=Math.round(T.hp*(1+.38*(n-1))*this.mult);hp=Math.max(1,Math.round(hp*this.D().hp));
   const e={id:this.eid++,t,x,y,hp,max:hp,cd:(T.shoot||2)*Math.random()+1,owner:owner||0,mode:"chase",mt:3,cyc:0,dir:Math.random()<.5?1:-1};
   this.enemies.push(e);return e;
  }
@@ -1408,9 +1423,9 @@ class Engine{
     if(e.t==="bee"){const s=Math.sin(now/220+e.id)*.9;vx+=-dy/d*s;vy+=dx/d*s}
     if((e.t==="raccoon"||e.t==="captain")&&d<190&&sees){vx=-dy/d*e.dir-dx/d*.3;vy=dx/d*e.dir-dy/d*.3;if(Math.random()<.01)e.dir*=-1}
     for(const o of this.enemies){if(o===e)continue;const ox=e.x-o.x,oy=e.y-o.y,od=hyp(ox,oy);if(od>0&&od<T.r+ET[o.t].r){vx+=ox/od*.6;vy+=oy/od*.6}}
-    const vl=hyp(vx,vy)||1;moveC(e,vx/vl*T.spd*dt,vy/vl*T.spd*dt,T.r-2,this.grid,this.gateOpen,false);
+    const vl=hyp(vx,vy)||1;{const sm=this.D().spd;moveC(e,vx/vl*T.spd*sm*dt,vy/vl*T.spd*sm*dt,T.r-2,this.grid,this.gateOpen,false)}
    }
-   if(T.shoot){e.cd-=dt;if(e.cd<=0&&sees){e.cd=T.shoot*(.8+Math.random()*.4);const a=Math.atan2(tg.p.y-e.y,tg.p.x-e.x);if(e.t==="captain"){for(const da of[-.25,0,.25])this.fire(e.x,e.y,a+da,0,250)}else this.fire(e.x,e.y,a,e.t==="turret"?1:0,e.t==="turret"?250:230)}}
+   if(T.shoot){e.cd-=dt;if(e.cd<=0&&sees){e.cd=T.shoot*this.D().fire*(.8+Math.random()*.4);const a=Math.atan2(tg.p.y-e.y,tg.p.x-e.x);if(e.t==="captain"){for(const da of[-.25,0,.25])this.fire(e.x,e.y,a+da,0,250)}else this.fire(e.x,e.y,a,e.t==="turret"?1:0,e.t==="turret"?250:230)}}
    if(e.t==="hive"){e.cd-=dt;if(e.cd<=0){e.cd=5.5;if(this.enemies.filter(b=>b.owner===e.id).length<3)this.addEnemy("bee",e.x+(Math.random()-.5)*40,e.y+30,e.id)}}
   }
  }
@@ -1440,7 +1455,7 @@ class Engine{
  }
  portal(k){const L=level(this.room),P_=L.portals[k%L.portals.length];return{x:P_.x+(Math.random()-.5)*70*(P_.d==="N"||P_.d==="S"?1:.2),y:P_.y+(Math.random()-.5)*70*(P_.d==="W"||P_.d==="E"?1:.2)}}
  dStartWave(now){
-  const list=DWAVES[this.dw];this.dw++;const n=this.count();const per=Math.max(1,(2.2+.8*n)*Math.max(.6,this.mult)*(1+this.dw*.08));
+  const list=DWAVES[this.dw];this.dw++;const n=this.count();const per=Math.max(1,(2.2+.8*n)*Math.max(.6,this.mult)*(1+this.dw*.08)*this.D().cnt);
   const singles=[],groups=[];for(const it of list){if(it[0].endsWith("!"))singles.push(it[0].slice(0,-1));else{const c=Math.max(1,Math.round(it[1]*per));for(let k=0;k<c;k++)groups.push(it[0])}}
   for(let i=groups.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[groups[i],groups[j]]=[groups[j],groups[i]]}
   const all=groups.slice(0,55);const mid=Math.floor(all.length/3);all.splice(mid,0,...singles);
@@ -1470,11 +1485,11 @@ class Engine{
      if(best){const cx=(best[0]+.5)*TS,cy=(best[1]+.5)*TS,l=hyp(cx-e.x,cy-e.y)||1;vx=(cx-e.x)/l;vy=(cy-e.y)/l}else{const l=hyp(F.cx-e.x,F.cy-e.y)||1;vx=(F.cx-e.x)/l;vy=(F.cy-e.y)/l}}
     if(e.t==="bee"&&(vx||vy)){const s=Math.sin(now/220+e.id)*.7;const ox=vx;vx+=-vy*s;vy+=ox*s}
     for(const o of this.enemies){if(o===e)continue;const ox=e.x-o.x,oy=e.y-o.y,od=hyp(ox,oy);if(od>0&&od<T.r+ET[o.t].r){vx+=ox/od*.6;vy+=oy/od*.6}}
-    const vl=hyp(vx,vy);if(vl>.01)moveC(e,vx/vl*T.spd*dt,vy/vl*T.spd*dt,T.r-2,this.grid,true,false)}
-   if(fd<T.r+8){this.fhp-=T.cd*.55*dt;this.fortHitT=now}
+    const vl=hyp(vx,vy),sm=this.D().spd;if(vl>.01)moveC(e,vx/vl*T.spd*sm*dt,vy/vl*T.spd*sm*dt,T.r-2,this.grid,true,false)}
+   if(fd<T.r+8){this.fhp-=T.cd*.55*this.D().dmg*dt;this.fortHitT=now}
    if(T.shoot){e.cd-=dt;if(e.cd<=0){
-    if(chase||(tg&&tg.d<420&&los(this.grid,e.x,e.y,tg.p.x,tg.p.y,true))){e.cd=T.shoot*(.8+Math.random()*.4);const a=Math.atan2(tg.p.y-e.y,tg.p.x-e.x);if(e.t==="captain"){for(const da of[-.25,0,.25])this.fire(e.x,e.y,a+da,0,250)}else this.fire(e.x,e.y,a,0,230)}
-    else if(fd<330){e.cd=T.shoot*(.9+Math.random()*.4);const a=Math.atan2(F.cy-e.y,F.cx-e.x);this.fire(e.x,e.y,a,0,230);this.fhp-=e.t==="captain"?9:5;this.fortHitT=now}}}
+    if(chase||(tg&&tg.d<420&&los(this.grid,e.x,e.y,tg.p.x,tg.p.y,true))){e.cd=T.shoot*this.D().fire*(.8+Math.random()*.4);const a=Math.atan2(tg.p.y-e.y,tg.p.x-e.x);if(e.t==="captain"){for(const da of[-.25,0,.25])this.fire(e.x,e.y,a+da,0,250)}else this.fire(e.x,e.y,a,0,230)}
+    else if(fd<330){e.cd=T.shoot*this.D().fire*(.9+Math.random()*.4);const a=Math.atan2(F.cy-e.y,F.cx-e.x);this.fire(e.x,e.y,a,0,230);this.fhp-=e.t==="captain"?9:5;this.fortHitT=now}}}
   }
   if(this.fhp<=0){this.fhp=0;this.finish(false)}
  }
@@ -1546,7 +1561,7 @@ class Engine{
   const s={t:"w",r:this.room,g:this.gateOpen?1:0,o:this.open?1:0,k:this.keys,kn:this.need,wv:[Math.max(1,this.wave+1),ROOMS[this.room].waves.length],ps:this.paused?1:0,cg:[this.goalCount,this.goalStep*(this.goalLvl+1),this.goalLvl],fz:Math.max(0,Math.ceil((this.freezeUntil-performance.now())/1000)),hz:this.hz.map(h=>[h.id,Math.round(h.x),Math.round(h.y),Math.max(0,Math.round(h.at-performance.now()))]),wp:this.wipeT?Math.ceil(15-this.wipeT):0,
    p:Object.values(this.players).filter(p=>p.on&&p.x!==null&&p.r===this.room).map(p=>[p.n,Math.round(p.x),Math.round(p.y),Math.round(p.a*100)/100,Math.round(p.hp),p.down,p.w,p.ar]),
    e:this.enemies.map(e=>[e.id,ETK.indexOf(e.t),Math.round(e.x),Math.round(e.y),Math.max(0,Math.round(100*e.hp/e.max)),e.t==="boss"&&this.keys<this.need?1:0]),
-   c:this.coins.map(c=>[c.id,Math.round(c.x),Math.round(c.y)]),ep:this.epBuf,sh:this.shBuf};
+   c:this.coins.map(c=>[c.id,Math.round(c.x),Math.round(c.y)]),ep:this.epBuf,sh:this.shBuf,dm:this.D().dmg,dl:this.diffLv()};
   if(this.game==="defend"){const nw=performance.now();s.df=[Math.round(this.fhp),this.fmax,this.dw,DWAVES.length,this.breakAt?Math.max(0,Math.ceil((this.breakAt-nw)/1000)):0,this.dq.length,nw-(this.fortHitT||0)<300?1:0];s.tw=this.towers.map(t=>[t.id,Math.round(t.x),Math.round(t.y),Math.max(0,Math.ceil((t.until-nw)/1000)),t.n]);s.tb=this.tbBuf;this.tbBuf=[]}
   this.epBuf=[];this.shBuf=[];
   this.all(s);this.onSnap(s);
@@ -2161,6 +2176,7 @@ function onHostMsg(m){
   case"goal":P.c+=m.coins;P.e+=raceE(m.energy);addXP(25);beep("win");overlay(`<h2>CLASS GOAL REACHED!</h2><p>Your class answered enough questions together. <b>+${m.coins} coins</b> and <b>+${m.energy} energy</b> for everyone!</p>`,3000);hud();break;
   case"boost":if(P.game==="race"){P.e+=6;toast("Your teacher sent a POWER-UP! +6 ⚡",3500);beep("win");break}P.e+=m.energy;if(ME.down)revive();ME.hp=ME.max;beep("win");toast(`Your teacher sent a POWER-UP! Full health and +${m.energy} energy`,4000);hud();break;
   case"bonus":P.c+=m.coins;beep("coin");toast(`Your teacher sent everyone +${m.coins} coins!`,4000);hud();break;
+  case"diff":toast(`Your teacher set the difficulty to ${m.name}.`,3000);break;
   case"freeze":toast(`Your teacher FROZE the minions for ${m.s} seconds!`,4000);break;
   case"mini":toast(`A ${m.name} appeared! Work together to take it down!`,4500);shakeT=.4;break;
   case"ppRes":showPowerRes(m);break;
@@ -2258,8 +2274,8 @@ function stepPlayer(dt,now){
   if(tile===3&&spikesUp(now-V.t0)&&ME.cdS<=0){ME.cdS=.8;takeDmg(12)}
   if(tile===2&&WORLD==="volcano"&&ME.cdS<=0){ME.cdS=.8;takeDmg(7)}
   if(V.hz)for(const[id,h]of V.hz){if(!h.hit&&now>=h.at){h.hit=true;const d=hyp(h.x-ME.x,h.y-ME.y);if(d<52){takeDmg(16);shakeT=.25}else if(d<200)shakeT=Math.max(shakeT,.1)}if(now>h.at+700)V.hz.delete(id)}
-  for(const e of V.enemies.values()){const T=ET[e.t];if(ME.cdC<=0&&hyp(e.x-ME.x,e.y-ME.y)<T.r+12){ME.cdC=.6;takeDmg(T.cd)}}
-  for(const b of V.eproj){if(b.life>0&&hyp(b.x-ME.x,b.y-ME.y)<EP[b.k].r+12){b.life=0;takeDmg(EP[b.k].d)}}
+  for(const e of V.enemies.values()){const T=ET[e.t];if(ME.cdC<=0&&hyp(e.x-ME.x,e.y-ME.y)<T.r+12){ME.cdC=.6;takeDmg(T.cd*((V.info&&V.info.dm)||1))}}
+  for(const b of V.eproj){if(b.life>0&&hyp(b.x-ME.x,b.y-ME.y)<EP[b.k].r+12){b.life=0;takeDmg(EP[b.k].d*((V.info&&V.info.dm)||1))}}
   for(const c of V.coins.values()){if(!net.pending.has(c.id)&&hyp(c.x-ME.x,c.y-ME.y)<(P.role==="scout"?60:28)){net.pending.add(c.id);net.picks.add(c.id)}}
  }
  // my bullets
@@ -2443,21 +2459,22 @@ $("createBtn").addEventListener("click",async()=>{
  const mult=parseFloat(document.querySelector("input[name=len]:checked").value)||1;let words=ALL,topics=[];
  if(hostMode==="vocab"){const sets=[...document.querySelectorAll("#setList input:checked")].map(i=>+i.value);if(!sets.length){$("hostMsg").textContent="Pick at least one set.";return}words=sets.flatMap(i=>SETS[i].words)}
  else{topics=[...document.querySelectorAll("#topicList input:checked")].map(i=>i.value);if(!topics.length){$("hostMsg").textContent="Pick at least one math topic.";return}}
- $("createBtn").disabled=true;$("hostMsg").textContent="Opening the game…";await openHost(words,mult,hostMode,topics,(document.querySelector("input[name=stations]:checked")||{}).value!=="0",hostWorld,hostGame,+$("raceTime").value,+$("wrongWait").value);$("createBtn").disabled=false;$("hostMsg").textContent="";
+ $("createBtn").disabled=true;$("hostMsg").textContent="Opening the game…";await openHost(words,mult,hostMode,topics,(document.querySelector("input[name=stations]:checked")||{}).value!=="0",hostWorld,hostGame,+$("raceTime").value,+$("wrongWait").value,+((document.querySelector("input[name=diff]:checked")||{}).value||3));$("createBtn").disabled=false;$("hostMsg").textContent="";
 });
-async function openHost(words,mult,mode="vocab",topics=[],stations=true,world="castle",game="castle",time=0,wait=3){
+async function openHost(words,mult,mode="vocab",topics=[],stations=true,world="castle",game="castle",time=0,wait=3,diff=3){
  const code=String(Math.floor(10000+Math.random()*90000));
- const eng=new Engine({wait,game,time,world,words,mult,mode,topics,stations:game==="race"?false:stations},(pid,m)=>H.net.api.send(pid,m));
+ const eng=new Engine({wait,game,time,world,words,mult,mode,topics,diff,stations:game==="race"?false:stations},(pid,m)=>H.net.api.send(pid,m));
  const hv=newViewer();
  H={eng,code,net:null,V:hv,lastUi:0};
  const status=s=>{$("hNet").textContent=s==="online"?"Live: students on any device can join with this code.":s==="offline"?"Couldn't reach the game server (Google Firebase) from this page, so only tabs in this same browser can join. Open the hosted game link for class play.":""};
  H.net=hostNetwork(code,(pid,m)=>eng.handle(pid,m),pid=>eng.leave(pid),status);eng.bcast=m=>H.net.api.bcast(m);
  const r=await Promise.race([H.net.ready,new Promise(res=>setTimeout(()=>res("slow"),2500))]);
- if(r==="taken"){H.net.api.close();return openHost(words,mult,mode,topics,stations,world,game,time,wait)}
+ if(r==="taken"){H.net.api.close();return openHost(words,mult,mode,topics,stations,world,game,time,wait,diff)}
  if(r==="slow")$("hNet").textContent="Connecting to the multiplayer server…";
  eng.onChange=()=>renderHost();
  eng.onSnap=s=>{hv.roster={};for(const[n,name,skin,role,rank]of eng.rosterCache||[])hv.roster[n]=[name,skin,role,rank];hv.stationsOn=eng.stations;applySnap(hv,s)};
  $("hCode").textContent=code;$("hUrl").textContent=location.href.split("#")[0];
+ document.querySelectorAll(".diffSel").forEach(sel=>{sel.value=String(eng.dlv);sel.onchange=()=>{eng.setDiff(+sel.value);toast("Difficulty: "+sel.options[sel.selectedIndex].text,2500)}});
  const jurl=location.href.split(/[?#]/)[0]+"?join="+code;document.querySelectorAll(".lcCode").forEach(e=>e.textContent=code);document.querySelectorAll(".lcUrl").forEach(e=>e.textContent=location.href.split(/[?#]/)[0].replace(/^https?:\/\//,""));$("bcCode").textContent=code;$("bcUrl").textContent=location.href.split(/[?#]/)[0].replace(/^https?:\/\//,"");
  document.querySelectorAll(".lcCopy").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(jurl);toast("Join link copied. Paste it to students: "+jurl,4000)}catch(e){prompt("Copy this join link for students:",jurl)}});
  document.querySelectorAll(".lcBig").forEach(b=>b.onclick=()=>$("bigCode").classList.remove("hide"));
@@ -2490,7 +2507,8 @@ $("endBtn").addEventListener("click",()=>{overlay(`<h2>End the game now?</h2><p>
 $("storyBtn").addEventListener("click",()=>{overlay(`<video src="${MEDIA.video}" controls autoplay playsinline style="max-height:70vh;max-width:100%;border-radius:14px"></video><div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="vidClose">Close</button></div>`);$("vidClose").onclick=()=>{$("ovCard").innerHTML="";closeOverlay()}});
 $("hFeed").addEventListener("click",e=>{const b=e.target.closest("[data-rev]");if(b)H.eng.review(b.dataset.id,b.dataset.rev)});
 let lastRoomUi=-2;
-function renderHost(){
+function updDiffNow(){const e=H&&H.eng;if(!e||!e.D)return;document.querySelectorAll(".diffNow").forEach(x=>x.textContent=e.dlv?"":"Now: "+e.D().name)}
+function renderHost(){updDiffNow();
  if(!H)return;const e=H.eng,ps=Object.values(e.players);
  if(e.phase==="lobby"){$("hCount").textContent=ps.length;$("startBtn").disabled=!ps.length;$("hRoster").innerHTML=ps.map(p=>`<div class="pl ${p.on?"":"off"}">${skinSVG(p.skin)}${esc(p.name)}<br><span class="muted" style="font-size:12px">${ROLES[p.role]?.name||""} · ${RANKS[p.rank|0].name}</span><button data-kick="${esc(p.pid)}" aria-label="Remove ${esc(p.name)}">×</button></div>`).join("");return}
  if(e.phase==="over")return e.game==="race"?showRaceEnd(e.rank,true):showEnd(e.result,true);
